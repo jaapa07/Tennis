@@ -56,35 +56,71 @@ Documento de referências e de design do jogo.
 ## 4. O jogo
 
 ### História
-Tuca acabou de entrar na **Academia Maré**, na **Vila Raquete**. Este ano a **Copa Ciano** acontece na Arena, do outro lado do rio. Só disputa a final quem vencer os quatro rivais da vila. A dupla de Tuca é a Lia, que joga na rede e segue Tuca pela vila.
+Tuca acabou de entrar na **Academia Maré**, na **Vila Raquete**. Este ano a **Copa Ciano** acontece na Arena, do outro lado do rio. Só disputa a final quem vencer os **cinco rivais da região**: dois na vila, um no Campo do Lago, um na Praia Coral e um no alto do Pico Ventania. A dupla inicial de Tuca é a Lia, que joga na rede e segue Tuca pelo mapa. Cada rival vencido libera o parceiro dele como nova opção de dupla.
 
-### Mapa: Vila Raquete (40 × 32 tiles)
+### Mapa: cinco regiões (64 × 56 tiles)
 
-| Lugar | O que tem |
-|---|---|
-| Academia Maré (oeste) | Treinadora Marta: introdução, dicas e treino amistoso |
-| Quadra do parque (sudoeste) | Pipo e Nino, rival 1 (quadra dura) |
-| Praça da fonte (centro) | Duda e Zara, rival 2 (grama), e o menino Caio |
-| Lago (sudeste) | Kenji e Rafa, rival 3 (saibro) |
-| Café (leste) | Bia Faísca e Téo, rival 4 (quadra dura, melhor de 5), e a Nina |
-| Ponte sobre o rio | Guarda Rui: libera a passagem depois dos 4 rivais |
-| Arena Ciano (norte) | Otávio Trovão e Vera, a final com torcida |
+| Região | Lugares | Quem está lá |
+|---|---|---|
+| Vila Raquete (centro) | Academia Maré, Casa da Dona Lurdes, Café, Loja, praça com fonte, casas | Treinadora Marta, Dona Lurdes, Dona Cida (loja), Caio, Nina |
+| Vila Raquete, quadras do parque (sul) | Quadra dura e quadra de grama com cercas vivas | Pipo e Nino (rival 1), Duda e Zara (rival 2) |
+| Campo do Lago (sul) | Lago, quadra de saibro | Kenji e Rafa (rival 3) |
+| Praia Coral (leste) | Areia, mar animado, coqueiros, guarda-sóis, Quiosque, calçadão, cais com barco | Iara e Davi (rival 4), Seu Zé, o pescador |
+| Pico Ventania (oeste) | Penhasco com uma passagem, pinheiros, pedras, lagoa, Refúgio, quadra do Pico | Bia Faísca e Téo (rival 5), Velho Tomé |
+| Arena Ciano (norte) | Ponte sobre o rio, estádio | Guarda Rui; Otávio Trovão e Vera, a final |
+
+Placas de madeira indicam o caminho para cada região. Ao entrar numa região aparece o nome dela e a música muda (vila, praia, montanha, arena).
 
 ### Progressão
-- XP por partida. A primeira vitória sobre um rival vale o XP cheio, a revanche vale 40% e a derrota vale 25%.
+- XP e moedas por partida. A primeira vitória sobre um rival vale tudo, a revanche vale 40% e a derrota vale 25% do XP e 5 moedas.
 
-  | Rival | XP |
-  |---|---|
-  | Treino | 20 |
-  | Pipo | 45 |
-  | Duda | 70 |
-  | Kenji | 100 |
-  | Bia | 140 |
-  | Otávio | 260 |
+  | Rival | XP | Moedas |
+  |---|---|---|
+  | Amistoso (Marta) | 20 | 10 |
+  | Pipo | 45 | 30 |
+  | Duda | 70 | 40 |
+  | Kenji | 100 | 50 |
+  | Iara | 125 | 60 |
+  | Bia | 150 | 80 |
+  | Otávio | 260 | 150 |
 
 - O nível N precisa de `40 + 30 × N` XP. Cada nível dá **+3 pontos** para distribuir no menu (Esc).
-- Rivais em ordem: cada um só aceita o desafio depois que você vence o anterior.
-- O progresso é salvo no navegador (`localStorage`, chave `rally-rpg-1`).
+- Rivais em ordem: cada um só aceita o desafio depois que você vence o anterior. A ponte abre depois dos cinco.
+- O progresso é salvo no navegador (`localStorage`, chave `rally-rpg-2`).
+
+### Loja da Dona Cida
+
+| Item | Espaço | Preço | Efeito |
+|---|---|---|---|
+| Raquete Leve | Raquete | 60 | +1 Controle |
+| Raquete Pesada | Raquete | 60 | +1 Força |
+| Raquete Trovão | Raquete | 150 | +2 Força, −1 Controle |
+| Tênis Turbo | Tênis | 80 | +1 Velocidade |
+| Munhequeira | Acessório | 50 | +1 Saque |
+| Tênis Nuvem | Tênis | prêmio da missão | +1 Velocidade, +1 Controle |
+
+Um item de cada espaço fica equipado (menu → Equipamento). O bônus aparece em verde nas barras de atributo.
+
+### Duplas
+Troque de dupla com a Treinadora Marta.
+
+| Dupla | Libera ao vencer | Velocidade | Erro | Força |
+|---|---|---|---|---|
+| Lia | desde o início | 1,00 | 5% | 1,00 |
+| Nino | Pipo | 0,95 | 7% | 1,05 |
+| Zara | Duda | 1,08 | 6% | 0,96 |
+| Rafa | Kenji | 0,96 | 3% | 1,00 |
+| Davi | Iara | 1,04 | 5% | 1,02 |
+| Téo | Bia | 1,08 | 4% | 1,08 |
+
+### Missão: as bolas da Dona Lurdes
+O neto da Dona Lurdes espalhou as 6 bolas da sorte dela pelo mapa: perto do Refúgio, no pé do Pico, na praia ao norte, na praia ao sul, perto do lago e ao lado da quadra de grama. Ao devolver todas: 100 moedas, 60 XP e os Tênis Nuvem.
+
+### Treino de alvos (Academia)
+Inspirado nos minijogos de treino da série. Uma máquina lança 15 bolas e três anéis coloridos aparecem na quadra adversária. A bola que quica dentro de um anel conta como acerto e o anel muda de lugar. Cada acerto vale 3 XP e 2 moedas. O recorde fica salvo, e passar de 8 dá um prêmio de 40 moedas.
+
+### Exibição para 2 jogadores
+No título, **2 jogadores** abre uma partida local no mesmo teclado, em qualquer uma das seis quadras. O J1 joga no fundo de baixo com a Lia, e o J2 joga no fundo de cima com a dupla Rubi e Mel. Os dois parceiros são controlados pelo computador. Os dois jogadores usam atributos iguais (6).
 
 ### Atributos (1 a 10, começam em 3)
 
@@ -103,7 +139,8 @@ Tuca acabou de entrar na **Academia Maré**, na **Vila Raquete**. Este ano a **C
 | Pipo e Nino | Dura | 2 | 0,82 | 17% | 0,90 |
 | Duda e Zara | Grama | 2 | 0,90 | 13% | 0,97 |
 | Kenji e Rafa | Saibro | 2 | 0,98 | 10% | 1,02 |
-| Bia e Téo | Dura | 3 | 1,05 | 7,5% | 1,08 |
+| Iara e Davi | Areia | 2 | 1,00 | 9% | 1,04 |
+| Bia e Téo | Pico | 3 | 1,05 | 7,5% | 1,08 |
 | Otávio e Vera | Dura (Arena) | 3 | 1,12 | 5% | 1,14 |
 
 ### Pisos
@@ -113,6 +150,8 @@ Tuca acabou de entrar na **Academia Maré**, na **Vila Raquete**. Este ano a **C
 | Dura | 1,0× | 1,0× | Ciano |
 | Saibro | 1,12× (alto) | 0,86× (lento) | Laranja, levanta poeira |
 | Grama | 0,80× (baixo) | 1,05× (rápido) | Verde com faixas de corte |
+| Areia | 0,72× (muito baixo) | 0,80× (morre rápido) | Bege com linhas azuis, levanta areia |
+| Pico | 1,04× | 1,08× (o mais rápido) | Lilás |
 
 ### Controles
 
@@ -123,6 +162,8 @@ Tuca acabou de entrar na **Academia Maré**, na **Vila Raquete**. Este ano a **C
 | Correr (vila) / slice | Shift (vila); K ou X | B |
 | Balão | L ou C | Balão |
 | Menu | Esc, M ou Tab | botão Menu |
+| 2 jogadores: J1 | WASD, F (topspin), G (slice), H (balão) | — |
+| 2 jogadores: J2 | Setas, K (topspin), L (slice), O (balão) | — |
 
 - **Mirar:** a direção na hora do golpe escolhe o lado (← →) e a profundidade (↑ fundo, ↓ curto). Slice com ↓ vira curtinha.
 - **Carregar:** segure o botão antes da bola chegar. O personagem pisca, solta faíscas e anda mais devagar.
@@ -136,9 +177,9 @@ Tuca acabou de entrar na **Academia Maré**, na **Vila Raquete**. Este ano a **C
 - A devolução do saque precisa esperar o quique.
 
 ## 5. Visual e áudio
-- **Pixel art procedural:** personagens 24×32 com sombreado de luz e sombra e contorno automático, em quatro direções com passos de caminhada, mais quadros com raquete e golpe para a partida. Tudo é gerado em código (`DataTexture`, filtro *nearest*), sem imagens externas.
-- **Vila 2.5D:** o chão é uma textura pixelada desenhada tile a tile (grama com flores, terra, pedra, água com espuma e brilho animado, ponte de madeira). Prédios 3D com fachadas pixeladas e placas, telhados, fonte com jatos d'água, lampiões, cercas vivas, bandeiras ao vento e árvores em billboard.
-- **Quadras:** três pisos com textura própria. O parque tem cercas e árvores; a arena tem arquibancadas com torcida que pula a cada ponto.
+- **Pixel art procedural:** personagens chibi 32×32 (cabeça grande, olhos com brilho, bochechas, oito estilos de cabelo, faixa e boné) com sombreado e contorno automático, em quatro direções com passos de caminhada, mais quadros com raquete e golpe para a partida. Tudo é gerado em código (`DataTexture`, filtro *nearest*), sem imagens externas.
+- **Mundo 2.5D:** o chão é uma textura pixelada desenhada tile a tile (grama clara e escura com flores, terra, pedra, areia com conchas, mar e rio com espuma e brilho animado, madeira do cais e da ponte). Pinheiros, coqueiros, pedras 3D, guarda-sóis, barco balançando. Prédios 3D com fachadas pixeladas e placas, telhados, fonte com jatos d'água, lampiões, cercas vivas, bandeiras ao vento e árvores em billboard.
+- **Quadras:** cinco pisos com textura própria e cinco cenários: parque (cercas vivas), lago (cerca de madeira), praia (mar, coqueiros e guarda-sóis), montanha (pinheiros, pedras e picos nevados) e arena (arquibancadas com torcida que pula a cada ponto).
 - **Efeitos:**
   - rastro da bola na cor do golpe;
   - faíscas no impacto;
@@ -146,7 +187,7 @@ Tuca acabou de entrar na **Academia Maré**, na **Vila Raquete**. Este ano a **C
   - bola que achata ao quicar;
   - tremor de câmera no smash;
   - sombras pontilhadas (dithering).
-- **Áudio:** música chiptune gerada com WebAudio (tema da vila, tema da partida e fanfarra de vitória) e efeitos de som. Dá para desligar no menu.
+- **Áudio:** música chiptune gerada com WebAudio (temas da vila, da praia, da montanha, da arena e da partida, mais a fanfarra de vitória) e efeitos de som. Dá para desligar no menu.
 - **Render:** resolução interna baixa (240 a 420 px de altura) ampliada com `image-rendering: pixelated`.
 
 ## 6. Arquitetura
@@ -164,12 +205,19 @@ Tuca acabou de entrar na **Academia Maré**, na **Vila Raquete**. Este ano a **C
 
 O loop tem passo fixo de 1/60 s. O three.js r128 é carregado do cdnjs (build UMD).
 
-## 7. Próximos passos
-1. Mais áreas: praia (quadra de areia, quique baixo) e montanha (ar rarefeito, bola rápida).
-2. Escolher a dupla entre personagens desbloqueados, cada um com atributos próprios.
-3. Itens: raquetes e tênis que mudam atributos, comprados no Café.
-4. Multiplayer local (dois jogadores no mesmo teclado).
-5. Diálogos com ramificações e missões paralelas (por exemplo, achar as bolas perdidas da Dona Lurdes).
+## 7. Feito na versão 3
+1. ✅ Mais áreas: Praia Coral (quadra de areia) e Pico Ventania (quadra rápida), mais o Campo do Lago.
+2. ✅ Escolha de dupla entre personagens desbloqueados, cada um com atributos próprios.
+3. ✅ Loja com raquetes, tênis e munhequeira, comprados com moedas.
+4. ✅ Multiplayer local para 2 jogadores no mesmo teclado.
+5. ✅ Missão paralela das bolas da Dona Lurdes.
+6. ✅ Treino de alvos na Academia.
+7. ✅ Personagens redesenhados no estilo chibi.
+
+### Ideias para depois
+- Torneio de simples (1 contra 1) e golpes especiais por personagem.
+- Ciclo de dia e noite e chuva.
+- Mais missões (o barco do Seu Zé, o café da Nina).
 
 ## Fontes
 - [Mario Tennis (Game Boy Color), Super Mario Wiki](https://www.mariowiki.com/Mario_Tennis_(Game_Boy_Color))

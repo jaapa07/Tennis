@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rally Pixel</title>
-<meta name="claude:search" content="RPG de tênis em pixel art 2.5D feito em three.js. O jogador anda pela Vila Raquete, conversa com moradores, desafia duplas rivais para partidas de tênis, ganha XP, sobe de nível e distribui atributos até a final na Arena Ciano. Quadras de piso duro, saibro e grama, torcida, música chiptune e controles por teclado ou toque.">
+<meta name="claude:search" content="RPG de tênis em pixel art 2.5D feito em three.js. O jogador explora a Vila Raquete, a Praia Coral, o Pico Ventania e o Campo do Lago, conversa com moradores, desafia seis duplas rivais, ganha XP e moedas, compra raquetes e tênis, troca de parceira, faz missões e treino de alvos até a final na Arena Ciano. Quadras de piso duro, saibro, grama, areia e montanha, modo 2 jogadores local, música chiptune e controles por teclado ou toque.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -114,9 +114,35 @@ body[data-mode=title] #hud,body[data-mode=title] #right,body[data-mode=title] #h
 #fade{position:absolute;inset:0;background:#06141a;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
 #fade.on{opacity:1}
 
+/* coins, banner, toast, tabs, items, map */
+#coinRow{display:flex;align-items:center;gap:6px;font:10px "Press Start 2P",monospace;color:var(--sun);margin-top:2px}
+.coin{width:10px;height:10px;border-radius:50%;background:var(--sun);box-shadow:inset -2px -2px 0 #c99a10}
+#banner{position:absolute;left:50%;top:18%;transform:translate(-50%,-8px);font-size:clamp(14px,3vw,22px);color:#fff;text-shadow:3px 3px 0 #06202a;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap}
+#banner.on{opacity:1;transform:translate(-50%,0)}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);font-size:10px;line-height:1.6;background:var(--sun);color:#0b2f3a;padding:8px 12px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100% - 24px);text-align:center}
+#toast.on{opacity:1}
+body[data-scene=match] #banner,body[data-scene=match] #toast,body[data-mode=title] #banner{display:none}
+#mTabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+#mTabs button{background:#14485a;border:2px solid #2a6b7e;border-radius:6px;padding:9px 11px;min-height:40px;font:9px "Press Start 2P",monospace}
+#mTabs button.sel{border-color:var(--sun);color:var(--sun)}
+#mBody{min-height:220px}
+.stat em{font-style:normal;color:#7cf2a0}
+.bar i.bn{background:#7cf2a0}
+.note{color:var(--muted);font-size:14px;margin:4px 0}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;border-radius:6px;background:#0f3c4a;margin-bottom:6px}
+.item b{font:10px/1.6 "Press Start 2P",monospace;display:block}.item small{color:var(--muted);font-size:13px}
+.item.on{box-shadow:inset 0 0 0 2px var(--sun)}
+.item button{background:#14485a;border:2px solid #2a6b7e;border-radius:6px;padding:8px 10px;min-height:40px;font-size:13px}
+.map{position:relative;width:min(100%,420px);margin:6px auto 0;aspect-ratio:64/56}
+.map img{width:100%;height:100%;image-rendering:pixelated;border-radius:4px;display:block}
+.map i{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid #06202a}
+.map .me{background:var(--sun);animation:blink 1s steps(2) infinite}.map .rv{background:var(--coral)}
+#dchoices button.off{opacity:.5}
+body[data-p2="1"] .pad{display:none}
+
 /* touch pad */
 .pad{display:none}
-@media (pointer:coarse){.pad{display:block}#hint{display:none}#title .keys{display:none}#tip{bottom:auto;top:12px;left:auto;right:12px;transform:none}#dialog{bottom:180px}}
+@media (pointer:coarse){.pad{display:block}#hint{display:none}#title .keys{display:none}#tip{bottom:auto;top:84px;white-space:normal;max-width:calc(100% - 24px);text-align:center}#dialog{bottom:180px}}
 .dpad{position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);z-index:7}
 .dpad [data-k=u]{grid-area:1/2}.dpad [data-k=l]{grid-area:2/1}.dpad [data-k=r]{grid-area:2/3}.dpad [data-k=d]{grid-area:3/2}
 .btns{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(2,62px);gap:12px;z-index:7}
@@ -125,7 +151,7 @@ body[data-mode=title] #hud,body[data-mode=title] #right,body[data-mode=title] #h
 .btns button{height:62px;border-radius:50%;background:var(--coral);box-shadow:0 4px 0 #a8322a}
 .btns .b{background:#3a9cf0;box-shadow:0 4px 0 #1f5fa8}
 .btns .l{grid-column:span 2;height:42px;border-radius:21px;background:#f2f6f7;color:#0a2630;box-shadow:0 4px 0 #8fb0b8}
-@media (max-width:600px){#hud .nm{font-size:9px}#xpbar{width:90px}#score{font-size:9px}#dtext{font-size:15px}#dface{width:56px;height:56px}.bar i{width:7px}}
+@media (max-width:600px){#right{flex-direction:column-reverse;align-items:flex-end}#trophies{gap:4px;padding:7px 8px}.tr{width:13px;height:15px}#banner{top:24%}#hud .nm{font-size:9px}#xpbar{width:90px}#score{font-size:9px}#dtext{font-size:15px}#dface{width:56px;height:56px}.bar i{width:7px}}
 @media (prefers-reduced-motion:reduce){#msg,#fade,#xpbar i{transition:none}#dnext,#result .go{animation:none}}
 </style>
 </head>
@@ -140,11 +166,14 @@ body[data-mode=title] #hud,body[data-mode=title] #right,body[data-mode=title] #h
       <div class="nm">Tuca<b id="lv">Nv 1</b></div>
       <div id="xpbar"><i></i></div>
       <div id="xpt">0/70 XP</div>
+      <div id="coinRow"><i class="coin"></i><span id="coins">0</span></div>
       <span id="ptsBadge" hidden></span>
     </div>
   </div>
   <div id="right"><div id="trophies" class="panel" aria-label="Rivais vencidos"></div><button id="menuBtn" class="panel">Menu</button></div>
   <div id="hint">A falar · Shift correr · Esc menu</div>
+  <div id="banner" class="px" aria-live="polite"></div>
+  <div id="toast" class="px" aria-live="polite"></div>
 
   <div id="score" class="panel" aria-live="polite">
     <span class="sv" id="s0"></span><span id="n0">Tuca e Lia</span><span class="g" id="g0">0</span><span class="p" id="p0">0</span>
@@ -162,10 +191,8 @@ body[data-mode=title] #hud,body[data-mode=title] #right,body[data-mode=title] #h
   <section id="menu" class="panel modal" hidden>
     <h2>Tuca</h2>
     <div id="mLv"></div>
-    <div id="mPts"></div>
-    <div id="mStats"></div>
-    <h3>Circuito Ciano</h3>
-    <ol id="mRiv"></ol>
+    <nav id="mTabs" aria-label="Seções do menu"></nav>
+    <div id="mBody"></div>
     <div class="row"><button id="mMute">Som</button><button id="mAuto">Golpe automático</button><button id="mReset">Apagar progresso</button><button id="mClose">Fechar</button></div>
   </section>
 
@@ -178,9 +205,9 @@ body[data-mode=title] #hud,body[data-mode=title] #right,body[data-mode=title] #h
   <section id="title">
     <div class="box panel">
       <h1>Rally Pixel</h1>
-      <div class="sub">Circuito Ciano</div>
+      <div class="sub" id="tSub">Circuito Ciano</div>
       <div id="tOpts"></div>
-      <div class="keys"><b>Setas/WASD</b> andar · <b>J</b> ou <b>Espaço</b> A · <b>K</b> B · <b>L</b> balão · <b>Esc</b> menu</div>
+      <div class="keys" id="tKeys"></div>
     </div>
   </section>
 
