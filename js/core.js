@@ -105,4 +105,64 @@ window.RP = {};
     return shT;
   };
   R.shadowMat = () => new THREE.MeshBasicMaterial({ map: R.shadowTex(), transparent: true, opacity: 0.42, depthWrite: false });
+
+  // ---------- sky: time of day, rain, scene tinting ----------
+  // hour 0..24 -> tint colour + night factor (0 day .. 1 night)
+  const SKY = [[0, '#5a68ac', 1], [4.5, '#5a68ac', 1], [5.6, '#a89cc8', 0.6], [6.4, '#ffd0b0', 0.15], [8, '#ffffff', 0], [16.5, '#ffffff', 0], [18, '#ffc08a', 0.1], [19.2, '#a88cc0', 0.55], [20.3, '#5a68ac', 1], [24, '#5a68ac', 1]];
+  R.sky = (hour, rain = 0) => {
+    let i = 0; while (i < SKY.length - 2 && hour >= SKY[i + 1][0]) i++;
+    const [h0, c0, n0] = SKY[i], [h1, c1, n1] = SKY[i + 1], k = (hour - h0) / (h1 - h0 || 1);
+    const c = new THREE.Color(c0).lerp(new THREE.Color(c1), k);
+    if (rain) c.lerp(new THREE.Color('#7c8aa2'), 0.45 * rain);
+    return { tint: c, night: n0 + (n1 - n0) * k };
+  };
+  R.clockText = hour => { const h = Math.floor(hour) % 24, m = Math.floor((hour % 1) * 60 / 10) * 10; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; };
+  // multiply every material colour in a scene by tint (originals cached); userData.noTint skips
+  R.tintScene = (scene, tint, base) => {
+    scene.traverse(o => {
+      if (o.userData.noTint) return;
+      const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+      for (const m of ms) {
+        if (!m.color || m.userData.noTint) continue;
+        if (!m.userData.c0) m.userData.c0 = m.color.clone();
+        m.color.copy(m.userData.c0).multiply(tint);
+      }
+    });
+    if (base) { scene.background.copy(base).multiply(tint); if (scene.fog) scene.fog.color.copy(scene.background); }
+  };
+  // soft round glow (additive) for lamps at night
+  let glT = null;
+  R.glowTex = () => {
+    if (glT) return glT;
+    const b = new Buf(16, 16), B = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const v = (1 - Math.hypot(x - 7.5, y - 7.5) / 8) * 20;
+      if (v > B[y % 4][x % 4]) b.px(x, y, v > 12 ? [255, 236, 170] : [200, 160, 90]);
+    }
+    return (glT = b.tex());
+  };
+  // falling rain streaks around a moving centre
+  R.makeRain = (scene, n = 420, box = 26, top = 14) => {
+    const pos = new Float32Array(n * 6), sp = new Float32Array(n);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.LineBasicMaterial({ color: '#d4e6ff', transparent: true, opacity: 0.55 }); mat.userData.noTint = true;
+    const lines = new THREE.LineSegments(geo, mat); lines.frustumCulled = false; lines.visible = false; scene.add(lines);
+    const seed = () => [Math.random() * box - box / 2, Math.random() * top, Math.random() * box - box / 2];
+    const P = Array.from({ length: n }, (_, i) => { sp[i] = 16 + Math.random() * 8; return seed(); });
+    return {
+      lines,
+      update(dt, cx, cz, amt) {
+        lines.visible = amt > 0.02; if (!lines.visible) return;
+        mat.opacity = 0.55 * amt;
+        const show = Math.floor(n * amt);
+        for (let i = 0; i < n; i++) {
+          const p = P[i]; p[1] -= sp[i] * dt; p[0] -= dt * 2;
+          if (p[1] < 0) { p[1] = top; p[0] = Math.random() * box - box / 2; p[2] = Math.random() * box - box / 2; }
+          const o = i * 6, x = cx + p[0], z = cz + p[2], y = i < show ? p[1] : -50;
+          pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; pos[o + 3] = x + 0.08; pos[o + 4] = y + 0.55; pos[o + 5] = z;
+        }
+        geo.attributes.position.needsUpdate = true;
+      }
+    };
+  };
 }

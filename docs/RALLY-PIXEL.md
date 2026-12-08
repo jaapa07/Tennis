@@ -116,6 +116,46 @@ Troque de dupla com a Treinadora Marta.
 ### Missão: as bolas da Dona Lurdes
 O neto da Dona Lurdes espalhou as 6 bolas da sorte dela pelo mapa: perto do Refúgio, no pé do Pico, na praia ao norte, na praia ao sul, perto do lago e ao lado da quadra de grama. Ao devolver todas: 100 moedas, 60 XP e os Tênis Nuvem.
 
+### Simples, Torneio de Simples e golpes especiais
+- **Simples (1 contra 1):** depois de vencer um rival em duplas, ele também aceita um simples. O primeiro simples vencido contra cada rival vale 60% do prêmio. No simples valem as linhas internas da quadra. A Marta também oferece amistoso de simples.
+- **Torneio de Simples:** depois da Copa Ciano, o Otávio abre um torneio noturno na Arena com três partidas seguidas (Kenji, Bia e Otávio). Uma derrota recomeça o torneio. O prêmio é de 300 moedas e a Raquete Estrela (+1 Força, +1 Controle, +1 Saque).
+- **Golpes especiais:** cada golpe enche a barra de especial ao lado do placar, e ganhar ou perder pontos também enche um pouco. Com a barra cheia, um golpe carregado até o fim vira o especial. Rivais também usam os seus. Devolver um especial é difícil: a IA erra muito mais e o seu golpe sai mais fraco.
+
+  | Especial | Efeito | Como aprender |
+  |---|---|---|
+  | Raio Solar | bola de fogo rapidíssima | desde o início |
+  | Curva Cometa | faz uma curva no ar | vencer a Duda |
+  | Gota de Gelo | quica baixinho e morre | vencer o Kenji |
+  | Trovão | pancada que quica altíssimo | vencer a Bia |
+  | Maré Alta | pancada que quica alto e longe | vencer a Capitã Maré |
+
+  Especial de cada rival: Pipo (Bola Foguete), Duda (Folha Seca), Kenji (Gota de Gelo), Iara (Onda Coral), Bia (Faísca), Otávio (Trovão Ciano), Capitã Maré (Maré Alta). Escolha o seu no menu, em Status.
+
+### Dia, noite e chuva
+- O relógio avança 3 horas por minuto de jogo andando pelo mapa (um dia inteiro dura 8 minutos) e aparece no HUD.
+- A luz muda ao longo do dia: amanhecer rosado, dia claro, entardecer laranja e noite azul com os postes acesos.
+- Cada novo dia tem 40% de chance de chuva por 2 a 4 horas. A chuva cai na vila e nas quadras ao ar livre: a bola quica mais baixo e escorrega mais. A Arena não pega chuva e tem refletores à noite.
+- O Velho Tomé deixa descansar no Refúgio até a noite ou até de manhã.
+
+### Missões paralelas
+| Missão | Como começa | Objetivo | Prêmio |
+|---|---|---|---|
+| Bolas da Dona Lurdes | Dona Lurdes | achar 6 bolas espalhadas | 100 moedas, 60 XP, Tênis Nuvem |
+| Café quentinho | Nina, no Café | entregar 3 cafés (Marta, Guarda Rui e Velho Tomé) em 90 segundos | 70 moedas, 40 XP, Boné da Nina (+1 Controle, +1 Saque) |
+| O barco do Seu Zé | Seu Zé, no cais | buscar a corda com o Velho Tomé e a tinta com a Dona Cida | Raquete Maré (+1 Força, +1 Controle), 60 XP e o segredo da praia |
+| A Capitã Maré | depois do barco | vencer a rival secreta, que só aparece à noite na quadra de areia (simples, 3 games) | 200 moedas, 200 XP e o especial Maré Alta |
+
+### Dificuldade
+- No menu, em Status, dá para escolher **Fácil**, **Normal** ou **Difícil**.
+
+  | Nível | Velocidade da IA | Erros da IA | Força da IA |
+  |---|---|---|---|
+  | Fácil | ×0,90 | ×1,5 | ×0,93 |
+  | Normal | ×1,00 | ×1,0 | ×1,00 |
+  | Difícil | ×1,06 | ×0,7 | ×1,05 |
+
+- **Ajuda discreta:** cada derrota seguida para o mesmo rival deixa ele 2,5% mais lento e com 15% mais erros, até 3 derrotas. Vencer zera o ajuste. Depois de duas derrotas, a dupla sugere treinar, equipar itens ou mudar a dificuldade.
+
 ### Treino de alvos (Academia)
 Inspirado nos minijogos de treino da série. Uma máquina lança 15 bolas e três anéis coloridos aparecem na quadra adversária. A bola que quica dentro de um anel conta como acerto e o anel muda de lugar. Cada acerto vale 3 XP e 2 moedas. O recorde fica salvo, e passar de 8 dá um prêmio de 40 moedas.
 
@@ -164,6 +204,7 @@ No título, **2 jogadores** abre uma partida local no mesmo teclado, em qualquer
 | Menu | Esc, M ou Tab | botão Menu |
 | 2 jogadores: J1 | WASD, F (topspin), G (slice), H (balão) | — |
 | 2 jogadores: J2 | Setas, K (topspin), L (slice), O (balão) | — |
+| Golpe especial | barra cheia + segurar o golpe até carregar | igual |
 
 - **Mirar:** a direção na hora do golpe escolhe o lado (← →) e a profundidade (↑ fundo, ↓ curto). Slice com ↓ vira curtinha.
 - **Carregar:** segure o botão antes da bola chegar. O personagem pisca, solta faíscas e anda mais devagar.
@@ -205,19 +246,21 @@ No título, **2 jogadores** abre uma partida local no mesmo teclado, em qualquer
 
 O loop tem passo fixo de 1/60 s. O three.js r128 é carregado do cdnjs (build UMD).
 
-## 7. Feito na versão 3
-1. ✅ Mais áreas: Praia Coral (quadra de areia) e Pico Ventania (quadra rápida), mais o Campo do Lago.
-2. ✅ Escolha de dupla entre personagens desbloqueados, cada um com atributos próprios.
-3. ✅ Loja com raquetes, tênis e munhequeira, comprados com moedas.
-4. ✅ Multiplayer local para 2 jogadores no mesmo teclado.
-5. ✅ Missão paralela das bolas da Dona Lurdes.
-6. ✅ Treino de alvos na Academia.
-7. ✅ Personagens redesenhados no estilo chibi.
+## 7. Histórico
+### Versão 3
+1. ✅ Mais áreas: Praia Coral (quadra de areia), Pico Ventania (quadra rápida) e Campo do Lago.
+2. ✅ Escolha de dupla entre personagens desbloqueados.
+3. ✅ Loja com raquetes, tênis e munhequeira.
+4. ✅ Multiplayer local para 2 jogadores.
+5. ✅ Missão das bolas da Dona Lurdes e treino de alvos.
+6. ✅ Personagens chibi.
 
-### Ideias para depois
-- Torneio de simples (1 contra 1) e golpes especiais por personagem.
-- Ciclo de dia e noite e chuva.
-- Mais missões (o barco do Seu Zé, o café da Nina).
+### Versão 4
+1. ✅ Partidas de simples (1 contra 1), Torneio de Simples e simples no modo 2 jogadores.
+2. ✅ Golpes especiais com barra de energia, cinco especiais para aprender e um especial por rival.
+3. ✅ Ciclo de dia e noite, postes acesos, chuva com efeito na física e descanso no Refúgio.
+4. ✅ Missões do café da Nina e do barco do Seu Zé, e a rival secreta Capitã Maré.
+5. ✅ Ajuste de dificuldade: três níveis e ajuda discreta depois de derrotas.
 
 ## Fontes
 - [Mario Tennis (Game Boy Color), Super Mario Wiki](https://www.mariowiki.com/Mario_Tennis_(Game_Boy_Color))

@@ -149,7 +149,9 @@ RP.World = (() => {
   const add = (geo, mat, x, y, z) => { const m = new T3.Mesh(geo, mat); m.position.set(x, y, z); scene.add(m); return m; };
   const lam = c => new T3.MeshLambertMaterial({ color: c });
   let built = false, ground;
-  const flags = [], waters = [], spray = [], pickups = [], ents = [], npcs = [], trail = [];
+  const flags = [], waters = [], spray = [], pickups = [], ents = [], npcs = [], trail = [], glows = [];
+  const BASE_BG = new T3.Color('#2d7a3e');
+  let rain = null, rainAmt = 0, rainTo = 0;
   let player = null, follower = null, bubble, bubbleTx = {};
 
   function wallTex(B, front) {
@@ -245,10 +247,12 @@ RP.World = (() => {
     add(new T3.CylinderGeometry(0.45, 0.28, 0.16, 12), stoneM, 32, 1.15, 24);
     const sq = R.squareTex();
     for (let i = 0; i < 12; i++) { const s = new T3.Sprite(new T3.SpriteMaterial({ map: sq, color: '#cfeeff' })); s.scale.set(0.09, 0.09, 1); scene.add(s); spray.push({ s, t: i / 12, a: i * 2.1 }); }
-    const woodM = lam('#8a5a32'), lampM = lam('#2b3a4a'), glowM = new T3.MeshBasicMaterial({ color: '#fff2b0' });
+    const woodM = lam('#8a5a32'), lampM = lam('#2b3a4a'), glowM = new T3.MeshBasicMaterial({ color: '#fff2b0' }); glowM.userData.noTint = true;
+    const glowS = new T3.SpriteMaterial({ map: R.glowTex(), blending: T3.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }); glowS.userData.noTint = true;
     [30.95, 33.05].forEach(x => { add(new T3.BoxGeometry(0.12, 0.12, 2.2), woodM, x, 0.55, 12); [10.95, 12, 13.05].forEach(z => add(new T3.BoxGeometry(0.16, 0.6, 0.16), woodM, x, 0.3, z)); });
     for (let x = 56; x <= 63; x += 1.5) [41.9, 44.1].forEach(z => add(new T3.BoxGeometry(0.18, 0.9, 0.18), woodM, x, 0.2, z));
-    [[25.6, 21.6], [38.4, 21.6], [25.6, 26.4], [21.4, 9.6], [42.6, 9.6], [17.6, 34.6], [45.4, 34.6], [30.4, 44.6], [11.4, 27.6], [52.6, 28.4]].forEach(([x, z]) => { add(new T3.CylinderGeometry(0.06, 0.08, 1.8, 6), lampM, x, 0.9, z); add(new T3.BoxGeometry(0.28, 0.32, 0.28), glowM, x, 1.9, z); blob(x, z, 0.6); });
+    [[25.6, 21.6], [38.4, 21.6], [25.6, 26.4], [21.4, 9.6], [42.6, 9.6], [17.6, 34.6], [45.4, 34.6], [30.4, 44.6], [11.4, 27.6], [52.6, 28.4]].forEach(([x, z]) => { add(new T3.CylinderGeometry(0.06, 0.08, 1.8, 6), lampM, x, 0.9, z); add(new T3.BoxGeometry(0.28, 0.32, 0.28), glowM, x, 1.9, z); blob(x, z, 0.6); const g = new T3.Sprite(glowS); g.scale.set(1.5, 1.5, 1); g.position.set(x, 1.9, z); scene.add(g); glows.push(g); });
+    rain = R.makeRain(scene);
     const ur = R.seed(41);
     [[47.5, 40], [50.5, 42.5], [53.5, 40.5], [47, 46], [52, 47.5], [55.5, 45], [48.5, 23.5], [55.5, 24]].forEach(([x, z], i) => {
       const cc = ['#ff5d4f', '#ffd23f', '#3aa0ff', '#36c46e'][i % 4];
@@ -314,7 +318,7 @@ RP.World = (() => {
   function blocked(x, y, self) {
     const r = 0.3;
     for (const [dx, dy] of [[-r, -0.15], [r, -0.15], [-r, 0.18], [r, 0.18]]) if (solid(x + dx, y + dy)) return true;
-    for (const n of npcs) if (n !== self && Math.hypot(n.x - x, n.y - y) < (n.sign ? 0.5 : 0.62)) return true;
+    for (const n of npcs) if (n !== self && !n.hidden && Math.hypot(n.x - x, n.y - y) < (n.sign ? 0.5 : 0.62)) return true;
     return false;
   }
   function setFrame(e) {
@@ -324,6 +328,7 @@ RP.World = (() => {
       e.sh.position.set(e.x, 0.02, e.y);
     }
     e.spr.position.set(e.x, 0, e.y);
+    e.spr.visible = !e.hidden; if (e.sh) e.sh.visible = !e.hidden;
   }
   const REGION = { north: 'Arena Ciano', mountain: 'Pico Ventania', beach: 'Praia Coral', meadow: 'Campo do Lago', village: 'Vila Raquete' };
   const regionAt = (x, y) => (y < 11 ? 'north' : x < 17 ? 'mountain' : x >= 46 ? 'beach' : y >= 45 ? 'meadow' : 'village');
@@ -360,6 +365,15 @@ RP.World = (() => {
       camX = x; camY = y; region = null;
     },
     setBridge(open) { bridgeOpen = open; },
+    show(id, on) { const n = this.npc(id); if (n) n.hidden = !on; },
+    // hour 0..24, rain 0..1 target; tints the whole town, lights the lamps at night
+    setSky(hour, rainOn) {
+      rainTo = rainOn ? 1 : 0;
+      const sk = R.sky(hour, rainAmt);
+      R.tintScene(scene, sk.tint, BASE_BG);
+      glows.forEach(g => { g.material.opacity = Math.min(1, sk.night * 1.2) * 0.55; });
+      return sk;
+    },
     moveNPC(id, x, y, dir) { const n = this.npc(id); if (n) { n.x = x; n.y = y; n.home = [x, y]; if (dir) n.dir = dir; } },
     face(n, e) { if (!n.sign) n.dir = dirOf(e.x - n.x, e.y - n.y); },
     target: () => target,
@@ -409,6 +423,7 @@ RP.World = (() => {
       const f = FACE[player.dir];
       let best = 1.6;
       for (const n of npcs) {
+        if (n.hidden) continue;
         const dx = n.x - player.x, dy = n.y - player.y, d = Math.hypot(dx, dy);
         if (d < best && (dx * f[0] + dy * f[1]) / (d || 1) > 0.35) { best = d; target = n; }
       }
@@ -422,6 +437,8 @@ RP.World = (() => {
       waters.forEach((w, i) => { w.m.material.map.offset.set(t * 0.03 * (w.dir || 0.5), Math.sin(t * 0.6 + i) * 0.04 + (w.dir < 0 ? t * 0.02 : 0)); });
       spray.forEach(p => { const k = (t * 0.9 + p.t) % 1; p.s.position.set(32 + Math.cos(p.a) * k * 0.7, 1.25 + k * 0.9 - k * k * 1.3, 24 + Math.sin(p.a) * k * 0.7); });
       scene.fog.near = 18; scene.fog.far = 38;
+      rainAmt = R.clamp(rainAmt + Math.sign(rainTo - rainAmt) * dt * 0.4, 0, 1);
+      rain.update(dt, camX, camY - 2, rainAmt);
       camX = R.lerp(camX, R.clamp(player.x, 9, W - 7), 0.1);
       camY = R.lerp(camY, R.clamp(player.y, 4, H - 4), 0.1);
       cam.position.set(camX, 10.5 * aspectK, camY + 9.4 * aspectK);

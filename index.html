@@ -47,7 +47,7 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 #hint{position:absolute;right:12px;bottom:12px;font:9px/1.6 "Press Start 2P",monospace;color:var(--ink);background:rgba(6,32,42,.75);padding:7px 10px;border-radius:6px}
 
 /* match HUD */
-#score{position:absolute;left:12px;top:12px;padding:9px 11px;font:10px/1 "Press Start 2P",monospace;display:grid;grid-template-columns:8px auto auto auto;gap:9px 10px;align-items:center}
+#score{position:absolute;left:12px;top:12px;padding:9px 11px;font:10px/1 "Press Start 2P",monospace;display:grid;grid-template-columns:8px auto auto auto 40px;gap:9px 10px;align-items:center}
 .sv{width:8px;height:8px;border-radius:50%}
 .sv.on{background:var(--sun)}
 .g{color:var(--muted);text-align:right}
@@ -114,6 +114,12 @@ body[data-mode=title] #hud,body[data-mode=title] #right,body[data-mode=title] #h
 #fade{position:absolute;inset:0;background:#06141a;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
 #fade.on{opacity:1}
 
+#score .spb{height:8px;background:#06202a;border-radius:2px;overflow:hidden;display:block}
+#score .spb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a3d,#ffd23f)}
+#score .spb.full i{background:#ff4a1a;animation:blink .4s steps(2) infinite}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+#clock{font:9px "Press Start 2P",monospace;color:var(--muted);margin-top:5px}
+.row.specs{margin-top:6px}.row.specs button{font:9px/1.4 "Press Start 2P",monospace}.row.specs button.sel{border-color:var(--sun);color:var(--sun)}
 /* coins, banner, toast, tabs, items, map */
 #coinRow{display:flex;align-items:center;gap:6px;font:10px "Press Start 2P",monospace;color:var(--sun);margin-top:2px}
 .coin{width:10px;height:10px;border-radius:50%;background:var(--sun);box-shadow:inset -2px -2px 0 #c99a10}
@@ -167,6 +173,7 @@ body[data-p2="1"] .pad{display:none}
       <div id="xpbar"><i></i></div>
       <div id="xpt">0/70 XP</div>
       <div id="coinRow"><i class="coin"></i><span id="coins">0</span></div>
+      <div id="clock"></div>
       <span id="ptsBadge" hidden></span>
     </div>
   </div>
@@ -176,9 +183,10 @@ body[data-p2="1"] .pad{display:none}
   <div id="toast" class="px" aria-live="polite"></div>
 
   <div id="score" class="panel" aria-live="polite">
-    <span class="sv" id="s0"></span><span id="n0">Tuca e Lia</span><span class="g" id="g0">0</span><span class="p" id="p0">0</span>
-    <span class="sv" id="s1"></span><span id="n1">Rivais</span><span class="g" id="g1">0</span><span class="p" id="p1">0</span>
+    <span class="sv" id="s0"></span><span id="n0">Tuca e Lia</span><span class="g" id="g0">0</span><span class="p" id="p0">0</span><span class="spb" id="sp0" title="Especial"><i></i></span>
+    <span class="sv" id="s1"></span><span id="n1">Rivais</span><span class="g" id="g1">0</span><span class="p" id="p1">0</span><span class="spb" id="sp1" title="Especial"><i></i></span>
   </div>
+  <div id="flash"></div>
   <div id="msg"><div class="big"></div><div class="small"></div></div>
   <div id="tip"></div>
 

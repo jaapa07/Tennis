@@ -28,12 +28,13 @@
     lojista: { skin: '#f2c7a0', hair: '#4a2a1a', style: 'bob', shirt: '#f0a020', trim: '#ffffff', shorts: '#6a4a2a', skirt: true },
     ze: { skin: '#b9784f', hair: '#e8e8e8', style: 'cap', cap: '#f4e2b0', shirt: '#3a7bd5', trim: '#ffffff', shorts: '#4a4a5a' },
     tome: { skin: '#e8c09a', hair: '#ffffff', style: 'short', shirt: '#8a5a32', trim: '#e8c070', shorts: '#4a3a2a' },
+    capita: { skin: '#b9784f', hair: '#e8f4ff', style: 'long', shirt: '#1f4f8a', trim: '#7ad8ff', shorts: '#1f4f8a', skirt: true, band: '#7ad8ff', racket: '#2fb0ff', eye: '#2fb0ff' },
     // 2P exhibition outfit for player 2
     p2: { skin: '#f2c7a0', hair: '#ff5d4f', style: 'spiky', shirt: '#36c46e', trim: '#ffffff', shorts: '#1f5a3a', band: '#ffffff', racket: '#36c46e' },
     p2b: { skin: '#8d5a3b', hair: '#1b1b2a', style: 'buns', shirt: '#36c46e', trim: '#ffd23f', shorts: '#1f5a3a', skirt: true, racket: '#36c46e' }
   };
   Object.keys(LOOK).forEach(k => { LOOK[k].id = k; });
-  const NAME = { tuca: 'Tuca', lia: 'Lia', marta: 'Treinadora Marta', bento: 'Bento', pipo: 'Pipo', nino: 'Nino', duda: 'Duda', zara: 'Zara', kenji: 'Kenji', rafa: 'Rafa', iara: 'Iara', davi: 'Davi', bia: 'Bia Faísca', teo: 'Téo', otavio: 'Otávio Trovão', vera: 'Vera', guarda: 'Guarda Rui', lurdes: 'Dona Lurdes', caio: 'Caio', nina: 'Nina', lojista: 'Dona Cida', ze: 'Seu Zé', tome: 'Velho Tomé', sign: 'Placa', p2: 'J2', p2b: 'J2' };
+  const NAME = { tuca: 'Tuca', lia: 'Lia', marta: 'Treinadora Marta', bento: 'Bento', pipo: 'Pipo', nino: 'Nino', duda: 'Duda', zara: 'Zara', kenji: 'Kenji', rafa: 'Rafa', iara: 'Iara', davi: 'Davi', bia: 'Bia Faísca', teo: 'Téo', otavio: 'Otávio Trovão', vera: 'Vera', guarda: 'Guarda Rui', lurdes: 'Dona Lurdes', caio: 'Caio', nina: 'Nina', lojista: 'Dona Cida', ze: 'Seu Zé', tome: 'Velho Tomé', capita: 'Capitã Maré', sign: 'Placa', p2: 'J2', p2b: 'J2' };
 
   const RIVALS = {
     treino: { id: 'marta', partner: 'bento', surface: 'hard', venue: 'park', games: 1, xp: 20, coins: 10, ai: { spd: 0.75, err: 0.2, pow: 0.85 } },
@@ -56,7 +57,23 @@
       hi: ['Então você chegou até a Arena Ciano. Eu sou Otávio Trovão, campeão invicto.', 'Eu e a Vera jogamos diante de toda a torcida. Pronta para a final da Copa Ciano?'],
       won: ['...Inacreditável. A Copa Ciano é sua. Bem-vinda ao topo, campeã.'], lost: ['A torcida esperava mais. Volte quando estiver à altura.'] }
   };
+  RIVALS.capita = { id: 'capita', partner: null, surface: 'sand', venue: 'beach', games: 3, xp: 200, coins: 200, singles: true, ai: { spd: 1.12, err: 0.05, pow: 1.12 },
+    hi: ['Hm. Uma tenista na minha praia a esta hora? Sou a Capitã Maré.', 'O Zé contou que você consertou o barco dele. Aqui só jogo simples, sob a lua. Encara?'],
+    won: ['A maré virou a seu favor... Leve a minha jogada: Maré Alta. Use com sabedoria.'], lost: ['A maré sempre volta. E você também, imagino.'] };
   const ORDER = ['pipo', 'duda', 'kenji', 'iara', 'bia'];
+  // special shots: Tuca learns one from some rivals; every rival has its own
+  const SPECS = {
+    fogo: { n: 'Raio Solar', k: 'spF', d: 'bola de fogo rapidíssima' },
+    curva: { n: 'Curva Cometa', k: 'spC', d: 'faz uma curva no ar', by: 'duda' },
+    gelo: { n: 'Gota de Gelo', k: 'spG', d: 'quica baixinho e morre', by: 'kenji' },
+    trovao: { n: 'Trovão', k: 'spT', d: 'pancada que quica altíssimo', by: 'bia' },
+    mare: { n: 'Maré Alta', k: 'spT', d: 'pancada que quica altíssimo e longe', by: 'capita' }
+  };
+  const RSPEC = { marta: ['Saque Mestre', 'spT'], pipo: ['Bola Foguete', 'spF'], duda: ['Folha Seca', 'spC'], kenji: ['Gota de Gelo', 'spG'], iara: ['Onda Coral', 'spC'], bia: ['Faísca', 'spF'], otavio: ['Trovão Ciano', 'spT'], capita: ['Maré Alta', 'spT'], p2: ['Curva Rubi', 'spC'] };
+  const rspec = id => ({ n: RSPEC[id][0], k: RSPEC[id][1] });
+  const DIFF = [['Fácil', { spd: 0.9, err: 1.5, pow: 0.93 }], ['Normal', { spd: 1, err: 1, pow: 1 }], ['Difícil', { spd: 1.06, err: 0.7, pow: 1.05 }]];
+  // singles cup: three singles matches in a row in the Arena, after the title
+  const CUP = ['kenji', 'bia', 'otavio'];
   const ALL = ORDER.concat('otavio');
 
   // partners: Lia from the start, each rival's partner joins after you beat that rival
@@ -74,6 +91,9 @@
     trovao: { n: 'Raquete Trovão', slot: 'racket', price: 150, b: { f: 2, c: -1 }, d: '+2 Força, −1 Controle' },
     turbo: { n: 'Tênis Turbo', slot: 'shoes', price: 80, b: { v: 1 }, d: '+1 Velocidade' },
     nuvem: { n: 'Tênis Nuvem', slot: 'shoes', price: 0, b: { v: 1, c: 1 }, d: '+1 Velocidade, +1 Controle', gift: true },
+    mare: { n: 'Raquete Maré', slot: 'racket', price: 0, b: { f: 1, c: 1 }, d: '+1 Força, +1 Controle', gift: true },
+    bone: { n: 'Boné da Nina', slot: 'acc', price: 0, b: { c: 1, s: 1 }, d: '+1 Controle, +1 Saque', gift: true },
+    estrela: { n: 'Raquete Estrela', slot: 'racket', price: 0, b: { f: 1, c: 1, s: 1 }, d: '+1 Força, +1 Controle, +1 Saque', gift: true },
     munhe: { n: 'Munhequeira', slot: 'acc', price: 50, b: { s: 1 }, d: '+1 Saque' }
   };
   const SLOT = { racket: 'Raquete', shoes: 'Tênis', acc: 'Acessório' };
@@ -87,7 +107,8 @@
   // ---------- state ----------
   const SAVE = 'rally-rpg-2';
   const fresh = () => ({ lv: 1, xp: 0, pts: 0, f: 3, v: 3, c: 3, s: 3, beat: {}, x: 22, y: 22.2, dir: 'down', champ: false, intro: false, wins: 0, matches: 0, auto: false,
-    coins: 20, inv: [], eq: { racket: null, shoes: null, acc: null }, partner: 'lia', balls: [], quest: 0, train: 0, seen: {} });
+    coins: 20, inv: [], eq: { racket: null, shoes: null, acc: null }, partner: 'lia', balls: [], quest: 0, train: 0, seen: {},
+    spec: 'fogo', single: {}, cup: 0, cupWon: false, hour: 8, day: 1, wx: null, diff: 1, loss: {}, qNina: 0, cafe: [], cafeT: 0, qZe: 0, ze: {}, capita: false });
   let st = fresh();
   const hasSave = () => { try { return !!localStorage.getItem(SAVE); } catch (e) { return false; } };
   const load = () => { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d && typeof d.lv === 'number') return { ...fresh(), ...d, eq: { ...fresh().eq, ...d.eq } }; } catch (e) {} return null; };
@@ -98,6 +119,9 @@
   const need = lv => 40 + 30 * lv;
   const beatCount = () => ORDER.filter(k => st.beat[k]).length;
   const STATS = [['f', 'Força', 'golpes mais rápidos'], ['v', 'Velocidade', 'corre mais na quadra'], ['c', 'Controle', 'mira precisa e alcance maior'], ['s', 'Saque', 'saque forte e certeiro']];
+  const rainNow = () => !!(st.wx && st.hour >= st.wx[0] && st.hour < st.wx[1]);
+  const isNight = () => st.hour >= 20 || st.hour < 5.5;
+  const specsOwned = () => Object.keys(SPECS).filter(k => !SPECS[k].by || st.beat[SPECS[k].by] || (k === 'mare' && st.capita));
   const bonus = k => Object.values(st.eq).reduce((a, id) => a + ((id && ITEMS[id].b[k]) || 0), 0);
   const eff = () => { const o = {}; STATS.forEach(([k]) => { o[k] = R.clamp(st[k] + bonus(k), 1, 12); }); return o; };
 
@@ -229,12 +253,17 @@
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
   // ---------- NPC talk ----------
-  function rivalReady(id) { const r = RIVALS[id]; return r.order === 5 ? beatCount() === 5 : r.order === 0 || st.beat[ORDER[r.order - 1]]; }
+  function rivalReady(id) { const r = RIVALS[id]; if (id === 'capita') return st.qZe >= 2; return r.order === 5 ? beatCount() === 5 : r.order === 0 || st.beat[ORDER[r.order - 1]]; }
   function talkRival(id) {
     const r = RIVALS[id];
     if (!st.intro) return talk(say(id, 'Você é nova por aqui? Fale com a Treinadora Marta primeiro, na porta da Academia.'));
     if (!rivalReady(id)) return talk(say(id, `Ainda não é hora. Vença ${NAME[ORDER[r.order - 1]]} primeiro e depois a gente conversa.`));
-    if (st.beat[id]) return talk([{ who: id, text: 'Quer uma revanche? Desta vez vale menos XP, mas é um bom treino.', choices: [{ t: 'Revanche!', v: 1 }, { t: 'Agora não', v: 0 }] }], v => { if (v) startMatch(id); });
+    if (r.singles) {
+      const pg = st.capita ? say(id, 'De novo sob a lua? Vamos lá.') : say(id, ...r.hi);
+      pg[pg.length - 1].choices = [{ t: 'Desafiar (simples)', v: 1 }, { t: 'Agora não', v: 0 }];
+      return talk(pg, v => { if (v) startMatch(id, true); });
+    }
+    if (st.beat[id]) return talk([{ who: id, text: st.single[id] ? 'Bora jogar de novo? Duplas ou simples, você escolhe.' : 'Quer uma revanche? Ou um simples, só eu e você? O primeiro simples que você vencer vale prêmio!', choices: [{ t: 'Duplas', v: 1 }, { t: 'Simples 1×1', v: 2 }, { t: 'Agora não', v: 0 }] }], v => { if (v) startMatch(id, v === 2); });
     const pages = say(id, ...r.hi);
     pages[pages.length - 1].choices = [{ t: 'Desafiar!', v: 1 }, { t: 'Agora não', v: 0 }];
     talk(pages, v => { if (v) startMatch(id); else talk(say(id, 'Tô aqui quando quiser.')); });
@@ -265,6 +294,7 @@
   }
   const TALK = {
     marta() {
+      if (coffeeFor('marta')) return;
       if (!st.intro) {
         st.intro = true; save();
         return talk([
@@ -273,14 +303,16 @@
           ...say('marta', 'Na quadra: A é topspin, B é slice e L é balão. Segure o botão antes da bola chegar para carregar o golpe.', 'Cada partida vale XP e moedas. Com moedas você compra raquetes e tênis na Loja.', 'Comece pelo Pipo, na quadra do parque, logo ao sul. Boa sorte!')
         ], () => hud());
       }
-      talk([{ who: 'marta', text: 'Precisa de alguma coisa?', choices: [{ t: 'Treino de alvos', v: 'alvo' }, { t: 'Amistoso', v: 'treino' }, { t: 'Trocar dupla', v: 'dupla' }, { t: 'Dicas', v: 'dica' }, { t: 'Tchau', v: 0 }] }], v => {
+      talk([{ who: 'marta', text: 'Precisa de alguma coisa?', choices: [{ t: 'Treino de alvos', v: 'alvo' }, { t: 'Amistoso', v: 'treino' }, { t: 'Amistoso simples', v: 'treino1' }, { t: 'Trocar dupla', v: 'dupla' }, { t: 'Dicas', v: 'dica' }, { t: 'Tchau', v: 0 }] }], v => {
         if (v === 'treino') startMatch('treino');
+        if (v === 'treino1') startMatch('treino', true);
         if (v === 'alvo') training();
         if (v === 'dupla') choosePartner();
-        if (v === 'dica') talk(say('marta', pick(['Com ↓ na hora do slice sai uma curtinha. Funciona bem contra quem joga no fundo.', 'Na grama a bola quica baixo: chegue antes dela.', 'No saibro a bola sobe alto: é a hora do smash.', 'Na areia a bola morre rápido. Fique perto da rede!', 'No Pico a quadra é rápida: saque forte rende muito.', 'No saque, aperte A para lançar e de novo quando a bola estiver no alto.', 'Quando o rival dá um balão, aparece um anel amarelo no chão. Esteja lá e bata forte!'])));
+        if (v === 'dica') talk(say('marta', pick(['Com ↓ na hora do slice sai uma curtinha. Funciona bem contra quem joga no fundo.', 'Na grama a bola quica baixo: chegue antes dela.', 'No saibro a bola sobe alto: é a hora do smash.', 'Na areia a bola morre rápido. Fique perto da rede!', 'No Pico a quadra é rápida: saque forte rende muito.', 'No saque, aperte A para lançar e de novo quando a bola estiver no alto.', 'Quando o rival dá um balão, aparece um anel amarelo no chão. Esteja lá e bata forte!', 'A barra ao lado do placar é o Especial. Quando ela pisca, segure o golpe até carregar tudo!', 'Golpe especial do rival vindo? Segure firme: devolver já é uma vitória.', 'Na chuva a bola escorrega e quica mais baixo.'])));
       });
     },
     guarda() {
+      if (coffeeFor('guarda')) return;
       const n = beatCount();
       if (n < 5) return talk(say('guarda', `A ponte para a Arena Ciano só abre para quem venceu os 5 rivais da região. Você tem ${n} de 5.`));
       talk(say('guarda', st.champ ? 'Salve, campeã! A Arena é sua casa agora.' : 'Os 5 rivais vencidos! Pode passar. O Otávio te espera na porta da Arena.'));
@@ -300,10 +332,49 @@
       talk(say('lurdes', pick(['O segredo é não correr atrás da bola: é chegar onde ela vai estar.', 'Segure Shift (ou B) para correr, menina.', 'Esses tênis ainda servem? Fico tão feliz!'])));
     },
     caio() { talk(say('caio', st.champ ? 'VOCÊ É A CAMPEÃ! Me dá um autógrafo?!' : `Eu vi! Você já venceu ${beatCount()} rival${beatCount() === 1 ? '' : 'es'}! Um dia eu vou jogar igual a você!`)); },
-    nina() { talk(say('nina', pick(['O café daqui é ótimo antes das partidas. Dizem que a Bia Faísca toma três por dia...', 'Você viu o barco do Seu Zé? Ele pesca no fim do cais da praia.', 'A loja da Dona Cida tem uma Raquete Trovão caríssima. Dizem que é do Otávio!']))); },
-    lojista: shopTalk,
-    ze() { talk(say('ze', pick(['Peixe hoje, nada. Mas achei uma bolinha de tênis boiando outro dia!', 'Daqui do cais dá pra ver a Arena brilhando à noite.', 'A Iara treina descalça na areia desde pequena. Pernas de aço!']))); },
-    tome() { talk(say('tome', pick(['Aqui no Pico Ventania o vento ajuda quem saca forte.', 'A Bia sobe correndo até aqui todo dia. Por isso é tão rápida.', 'Cuidado no desfiladeiro: só tem uma passagem, no meio do penhasco.']))); },
+    nina() {
+      if (st.qNina === 0) {
+        return talk([...say('nina', 'Tuca, socorro! O entregador faltou e tenho três cafés para entregar.', 'Um para a Treinadora Marta, um para o Guarda Rui, na ponte, e um para o Velho Tomé, lá no Refúgio do Pico.'),
+          { who: 'nina', text: 'Café frio ninguém quer: você tem 90 segundos! Topa?', choices: [{ t: 'Deixa comigo!', v: 1 }, { t: 'Agora não', v: 0 }] }], v => { if (v) startCoffee(); });
+      }
+      if (st.qNina === 1 && st.cafeT > 0) return talk(say('nina', `Corre, Tuca! Faltam ${3 - st.cafe.length} cafés.`));
+      if (st.qNina === 1 && st.cafe.length >= 3) {
+        st.qNina = 2; st.coins += 70; giveItem('bone'); gainXP(40); hud(); save(); R.Audio.sfx(1320, 0.12, 0.06);
+        return talk(say('nina', 'Todo mundo elogiou o café! Você é rápida mesmo.', 'Tome 70 moedas e o meu boné da sorte. Combina com você!'), () => toast('Missão concluída! +70 moedas, +40 XP, Boné da Nina'));
+      }
+      if (st.qNina === 1) return talk([{ who: 'nina', text: 'Esfriou, né? Tudo bem, eu passo mais um. Tenta de novo?', choices: [{ t: 'Tentar de novo', v: 1 }, { t: 'Depois', v: 0 }] }], v => { if (v) startCoffee(); });
+      talk(say('nina', pick(['O café daqui é ótimo antes das partidas. Dizem que a Bia Faísca toma três por dia...', 'Você viu o barco do Seu Zé? Ele pesca no fim do cais da praia.', 'A loja da Dona Cida tem uma Raquete Trovão caríssima. Dizem que é do Otávio!']))); },
+    lojista() {
+      if (st.qZe === 1 && !st.ze.tinta) {
+        st.ze.tinta = 1; save(); R.Audio.sfx(990, 0.08);
+        return talk(say('lojista', 'Tinta para o barco do Seu Zé? Esse homem... Pode levar, é presente. Diz que mandei um beijo!'), () => toast('Pegou: lata de tinta azul'));
+      }
+      shopTalk();
+    },
+    capita: () => talkRival('capita'),
+    ze() {
+      if (st.qZe === 0) {
+        st.qZe = 1; save();
+        return talk(say('ze', 'Ô, menina. Meu barco tá parado: a corda da vela arrebentou e o casco tá descascando.', 'O Velho Tomé, lá no Refúgio do Pico, guarda corda boa. E a Dona Cida, da Loja, tem tinta.', 'Me traz as duas coisas e eu te conto um segredo da praia...'));
+      }
+      if (st.qZe === 1) {
+        const falta = [!st.ze.corda && 'a corda do Tomé', !st.ze.tinta && 'a tinta da Dona Cida'].filter(Boolean);
+        if (falta.length) return talk(say('ze', `Ainda falta ${falta.join(' e ')}.`));
+        st.qZe = 2; giveItem('mare'); gainXP(60); hud(); save(); R.Audio.play('win');
+        return talk(say('ze', 'Isso! Corda nova e casco azulzinho. O barco tá novo!', 'Fiz esta raquete com a madeira que sobrou: a Raquete Maré.', 'E o segredo: quando a lua sobe, a Capitã Maré aparece na quadra de areia. Ninguém nunca venceu ela.', 'Se quiser esperar a noite, o Velho Tomé deixa descansar no Refúgio.'), () => { R.Audio.play(MUSIC[curRegion]); toast('Missão concluída! Raquete Maré, +60 XP'); });
+      }
+      talk(say('ze', pick(['Peixe hoje, nada. Mas achei uma bolinha de tênis boiando outro dia!', 'Daqui do cais dá pra ver a Arena brilhando à noite.', 'A Iara treina descalça na areia desde pequena. Pernas de aço!']))); },
+    tome() {
+      if (coffeeFor('tome')) return;
+      if (st.qZe === 1 && !st.ze.corda) {
+        st.ze.corda = 1; save(); R.Audio.sfx(990, 0.08);
+        return talk(say('tome', 'Corda para o barco do Zé? Aquele teimoso. Tome, é de cânhamo, aguenta qualquer vento.'), () => toast('Pegou: corda de cânhamo'));
+      }
+      talk([{ who: 'tome', text: pick(['Aqui no Pico Ventania o vento ajuda quem saca forte.', 'A Bia sobe correndo até aqui todo dia. Por isso é tão rápida.', 'Cuidado no desfiladeiro: só tem uma passagem, no meio do penhasco.']) + ' Quer descansar um pouco no Refúgio?', choices: [{ t: 'Até a noite', v: 21 }, { t: 'Até de manhã', v: 7 }, { t: 'Não, obrigada', v: 0 }] }], v => {
+        if (!v) return;
+        fade(() => { if (v < st.hour) st.day++; st.hour = v; rollWeather(); applySky(true); save(); toast(v === 21 ? 'Você descansou até a noite.' : 'Bom dia! Você descansou até de manhã.'); });
+      });
+    },
     lia() { talk(say(st.partner, 'Tô logo atrás de você, Tuca!')); },
     s_pico() { talk(say('sign', '← PICO VENTANIA · Quadra do Pico e Refúgio. Rival: Bia Faísca.')); },
     s_praia() { talk(say('sign', 'PRAIA CORAL → · Quadra de areia, Quiosque e cais.')); },
@@ -312,6 +383,14 @@
     s_vila() { talk(say('sign', 'VILA RAQUETE · Academia Maré, Café, Loja da Dona Cida.')); }
   };
   ALL.forEach(id => { TALK[id] = () => talkRival(id); });
+  TALK.otavio = () => {
+    if (!st.champ) return talkRival('otavio');
+    const next = CUP[st.cup];
+    talk([{ who: 'otavio', text: st.cupWon ? 'Campeã de duplas e de simples. Quer jogar só por diversão?' : `Agora que é campeã, encara o Torneio de Simples? Três partidas seguidas, 1 contra 1. ${st.cup ? `Você está na rodada ${st.cup + 1}: ${NAME[next]}.` : 'Kenji, Bia e eu, nessa ordem.'}`, choices: [{ t: st.cupWon ? 'Duplas' : `Torneio: vs ${NAME[next].split(' ')[0]}`, v: 1 }, { t: 'Simples 1×1', v: 2 }, { t: 'Agora não', v: 0 }] }], v => {
+      if (v === 1 && !st.cupWon) return startCup();
+      if (v) startMatch('otavio', v === 2);
+    });
+  };
 
   const rv = id => () => st.intro && rivalReady(id) && !st.beat[id];
   const NPCS = [
@@ -329,6 +408,7 @@
     { id: 'lojista', x: 41, y: 26.6, dir: 'down', kind: 'shop' },
     { id: 'ze', x: 61.5, y: 42.6, dir: 'left' },
     { id: 'tome', x: 7, y: 35.6, dir: 'down' },
+    { id: 'capita', x: 53.5, y: 30.2, dir: 'down', rival: () => st.qZe >= 2 && !st.capita },
     { id: 's_pico', x: 17.5, y: 25.2, sign: true },
     { id: 's_praia', x: 45.5, y: 25.2, sign: true },
     { id: 's_lago', x: 33.6, y: 44.4, sign: true },
@@ -336,6 +416,25 @@
     { id: 's_vila', x: 18.5, y: 25.2, sign: true }
   ].map(d => ({ ...d, look: d.sign ? null : LOOK[d.id] }));
 
+  function giveItem(id) { if (!st.inv.includes(id)) st.inv.push(id); if (!st.eq[ITEMS[id].slot]) st.eq[ITEMS[id].slot] = id; }
+  function startCoffee() { st.qNina = 1; st.cafe = []; st.cafeT = 90; save(); toast('Entregue os 3 cafés em 90 segundos!'); }
+  function coffeeFor(id) {
+    if (st.qNina !== 1 || st.cafeT <= 0 || st.cafe.includes(id)) return false;
+    st.cafe.push(id); R.Audio.sfx(1200, 0.1, 0.06); save();
+    const line = { marta: 'Café da Nina? Ainda quentinho! Obrigada, Tuca.', guarda: 'Um café em serviço... ninguém viu, hein? Valeu!', tome: 'Café quente aqui em cima? Que maravilha. A Nina é um anjo.' }[id];
+    talk(say(id, line), () => { if (st.cafe.length >= 3) { st.cafeT = 0; toast('Três cafés entregues! Volte à Nina.'); } else toast(`Café entregue! ${st.cafe.length}/3`); });
+    return true;
+  }
+  function rollWeather() { st.wx = Math.random() < 0.4 ? (a => [a, a + 2 + Math.random() * 2])(9 + Math.random() * 10) : null; }
+  let lastRain = null;
+  function applySky(force) {
+    const r = rainNow();
+    const sk = R.World.setSky(st.hour, r);
+    R.World.show('capita', isNight() && st.qZe >= 2);
+    $('#clock').textContent = (st.qNina === 1 && st.cafeT > 0 ? `Café ${Math.ceil(st.cafeT)}s · ` : '') + `Dia ${st.day} · ${R.clockText(st.hour)} · ${r ? 'chuva' : isNight() ? 'noite' : sk.night > 0.05 ? (st.hour < 12 ? 'amanhecer' : 'entardecer') : 'sol'}`;
+    if (lastRain !== null && r !== lastRain && !force && mode === 'play' && scene === 'world') toast(r ? 'Começou a chover!' : 'A chuva parou.');
+    lastRain = r;
+  }
   function interact() {
     const n = R.World.target();
     if (!n) return;
@@ -369,23 +468,38 @@
       R.Audio.play(music || 'match');
     });
   }
-  function startMatch(id) {
-    const r = RIVALS[id], pa = st.partner;
-    enterMatch({
-      me: eff(), meLook: LOOK.tuca, partnerLook: LOOK[pa], partner: PARTNERS[pa], opp: [LOOK[r.id], LOOK[r.partner]],
-      names: [`Tuca e ${NAME[pa]}`, `${NAME[r.id].split(' ')[0]} e ${NAME[r.partner]}`],
-      surface: r.surface, venue: r.venue, games: r.games, ai: r.ai, auto: st.auto
-    }, res => finishMatch(id, res), id === 'otavio' ? 'arena' : 'match');
+  // AI stats after the difficulty setting and a gentle catch-up after repeated losses
+  function aiFor(id, base, single) {
+    const d = DIFF[st.diff][1], l = Math.min(3, st.loss[id] || 0);
+    return { spd: base.spd * d.spd * (1 - 0.025 * l) * (single ? 0.97 : 1), err: Math.min(0.35, base.err * d.err * (1 + 0.15 * l)), pow: base.pow * d.pow * (1 - 0.015 * l) };
+  }
+  function matchCfgFor(id, single, extra = {}) {
+    const r = RIVALS[id], pa = st.partner, one = single || r.singles;
+    return {
+      singles: one, me: eff(), meLook: LOOK.tuca, partnerLook: LOOK[pa], partner: PARTNERS[pa], opp: [LOOK[r.id], LOOK[r.partner || 'bento']],
+      names: one ? ['Tuca', NAME[r.id].split(' ')[0]] : [`Tuca e ${NAME[pa]}`, `${NAME[r.id].split(' ')[0]} e ${NAME[r.partner]}`],
+      surface: r.surface, venue: r.venue, games: one && !r.singles ? 2 : r.games, ai: aiFor(id, r.ai, one), auto: st.auto,
+      spec: [SPECS[st.spec], rspec(r.id)], hour: id === 'capita' ? 22 : st.hour, rain: rainNow() && r.venue !== 'arena', ...extra
+    };
+  }
+  function startMatch(id, single) {
+    enterMatch(matchCfgFor(id, single), res => finishMatch(id, res, single || RIVALS[id].singles), id === 'otavio' || id === 'capita' ? 'arena' : 'match');
+  }
+  function startCup() {
+    const id = CUP[st.cup], c = matchCfgFor(id, true, { venue: 'arena', surface: 'hard', games: 2, hour: 20.5, rain: false });
+    c.ai = aiFor(id, { spd: RIVALS[id].ai.spd * 1.04, err: RIVALS[id].ai.err * 0.85, pow: RIVALS[id].ai.pow * 1.03 }, true);
+    c.names = ['Tuca', `${NAME[id].split(' ')[0]} · rodada ${st.cup + 1}/3`];
+    enterMatch(c, res => finishCup(id, res), 'arena');
   }
   function startTraining() {
-    enterMatch({ mode: 'training', me: eff(), meLook: LOOK.tuca, partnerLook: LOOK[st.partner], opp: [LOOK.marta, LOOK.bento], names: ['Tuca', 'Máquina'], surface: 'hard', venue: 'park', games: 1, ai: { spd: 1, err: 0, pow: 1 }, auto: st.auto, level: Math.min(4, Math.floor(st.lv / 2)) }, res => finishTraining(res));
+    enterMatch({ spec: [SPECS[st.spec], rspec('marta')], hour: st.hour, mode: 'training', me: eff(), meLook: LOOK.tuca, partnerLook: LOOK[st.partner], opp: [LOOK.marta, LOOK.bento], names: ['Tuca', 'Máquina'], surface: 'hard', venue: 'park', games: 1, ai: { spd: 1, err: 0, pow: 1 }, auto: st.auto, level: Math.min(4, Math.floor(st.lv / 2)) }, res => finishTraining(res));
   }
   function gainXP(n) { let ups = 0; st.xp += n; while (st.xp >= need(st.lv)) { st.xp -= need(st.lv); st.lv++; st.pts += 3; ups++; } return ups; }
   let resultCb = null;
   function showResult(win, title, html, after) {
     $('#rTitle').textContent = title; $('#rTitle').className = win ? 'win' : 'lose';
     $('#rBody').innerHTML = html; $('#result').hidden = false;
-    resultCb = () => { $('#result').hidden = true; fade(() => { matchCfg = null; document.body.dataset.p2 = ''; setScene('world'); R.Audio.play(MUSIC[curRegion]); syncBridge(); hud(); save(); after && after(); }); };
+    resultCb = () => { $('#result').hidden = true; fade(() => { $('#flash').style.opacity = 0; matchCfg = null; document.body.dataset.p2 = ''; setScene('world'); R.Audio.play(MUSIC[curRegion]); syncBridge(); hud(); save(); after && after(); }); };
   }
   const lvLine = (ups, lv0) => (ups ? `<p class="up">Subiu para o nível ${st.lv}! +${3 * ups} pontos de atributo.</p>` : `<p>Faltam ${need(st.lv) - st.xp} XP para o nível ${lv0 + 1}.</p>`);
   function finishTraining(res) {
@@ -401,35 +515,68 @@
       talk(a, () => hud());
     });
   }
-  function finishMatch(id, res) {
-    const r = RIVALS[id], first = id !== 'treino' && !st.beat[id];
-    const xp = res.win ? (id === 'treino' || first ? r.xp : Math.round(r.xp * 0.4)) : Math.round(r.xp * 0.25);
-    const coins = res.win ? (first || id === 'treino' ? r.coins : Math.round(r.coins * 0.4)) : 5;
+  function finishMatch(id, res, single) {
+    const r = RIVALS[id];
+    if (id === 'capita') return finishCapita(res);
+    const sOnly = single && st.beat[id], first = id !== 'treino' && (sOnly ? !st.single[id] : !st.beat[id]);
+    const scale = sOnly && first ? 0.6 : 1;
+    const xp = Math.round((res.win ? (id === 'treino' || first ? r.xp : r.xp * 0.4) : r.xp * 0.25) * scale);
+    const coins = Math.round(res.win ? (first || id === 'treino' ? r.coins : r.coins * 0.4) * scale : 5);
     st.matches++; if (res.win) st.wins++;
+    if (id !== 'treino') st.loss[id] = res.win ? 0 : (st.loss[id] || 0) + 1;
+    if (res.win && sOnly) st.single[id] = true;
+    const learned = res.win && !st.beat[id] ? Object.keys(SPECS).find(k => SPECS[k].by === id) : null;
     const wasOpen = beatCount() === 5;
-    if (res.win && id !== 'treino') st.beat[id] = true;
+    if (res.win && id !== 'treino') { st.beat[id] = true; if (single) st.single[id] = true; }
     st.coins += coins;
     const lv0 = st.lv, ups = gainXP(xp), nowOpen = beatCount() === 5;
-    const newPartner = res.win && first && PARTNERS[r.partner] ? r.partner : null;
-    showResult(res.win, res.win ? 'Vitória!' : 'Derrota', `<p>Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p class="xp">+${xp} XP · +${coins} moedas</p>` + lvLine(ups, lv0) + (newPartner ? `<p class="up">${NAME[newPartner]} agora pode ser sua dupla!</p>` : ''), () => {
+    const newPartner = res.win && first && !sOnly && PARTNERS[r.partner] ? r.partner : null;
+    showResult(res.win, res.win ? 'Vitória!' : 'Derrota', `<p>${single ? 'Simples · ' : ''}Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p class="xp">+${xp} XP · +${coins} moedas</p>` + lvLine(ups, lv0) + (newPartner ? `<p class="up">${NAME[newPartner]} agora pode ser sua dupla!</p>` : '') + (learned ? `<p class="up">Novo especial: ${SPECS[learned].n}!</p>` : ''), () => {
       const after = [];
-      if (r.won && res.win && first) after.push(...say(id, ...r.won));
+      if (learned) after.push(...say(id, `Gostei de você. Vou te ensinar meu golpe: ${SPECS[learned].n}. Escolha ele no menu, em Status.`));
+      if (sOnly && res.win && first) after.push(...say(id, 'No simples não tem onde se esconder. Você mereceu!'));
+      if (!res.win && (st.loss[id] || 0) >= 2 && id !== 'treino') after.push(...say(st.partner, 'Tá difícil, né? Treinar na Academia e comprar equipamento na Loja ajuda. No menu dá para mudar a dificuldade também.'));
+      if (r.won && res.win && first && !sOnly) after.push(...say(id, ...r.won));
       else if (r.lost && !res.win) after.push(...say(id, ...r.lost));
       else if (id === 'treino') after.push(...say('marta', res.win ? 'Muito bem! Continue assim.' : 'Treino é pra errar. De novo quando quiser!'));
       if (newPartner) after.push(...say(newPartner, 'Joguei contra você e curti. Se quiser, fala com a Marta e eu viro sua dupla!'));
       if (!wasOpen && nowOpen) after.push(...say('guarda', 'Atenção! A ponte para a Arena Ciano está aberta!'));
-      if (id === 'otavio' && res.win && first) { st.champ = true; save(); hud(); after.push(...say(st.partner, 'A GENTE CONSEGUIU, TUCA! CAMPEÃS DA COPA CIANO!'), { who: '', text: 'Fim do Circuito Ciano. Obrigado por jogar! Continue explorando, complete a missão da Dona Lurdes e jogue revanches.' }); }
+      if (id === 'otavio' && res.win && first && !sOnly) { st.champ = true; save(); hud(); after.push(...say(st.partner, 'A GENTE CONSEGUIU, TUCA! CAMPEÃS DA COPA CIANO!'), { who: '', text: 'Fim do Circuito Ciano. Obrigado por jogar! Continue explorando, complete a missão da Dona Lurdes e jogue revanches.' }); }
       if (ups) after.push({ who: st.partner, text: `Você subiu para o nível ${st.lv}! Abra o menu (Esc) para usar os pontos.` });
       if (after.length) talk(after, () => hud());
     });
   }
+  function finishCup(id, res) {
+    const lv0 = st.lv, xp = res.win ? 90 : 25, last = st.cup === CUP.length - 1;
+    st.matches++; if (res.win) st.wins++;
+    let html = `<p>Torneio de Simples · rodada ${st.cup + 1}/3</p><p>Placar: <b>${res.games[0]} × ${res.games[1]}</b></p>`;
+    if (res.win && last) { st.cupWon = true; st.cup = 0; st.coins += 300; giveItem('estrela'); html += '<p class="up">Campeã do Torneio de Simples! +300 moedas e a Raquete Estrela.</p>'; }
+    else if (res.win) { st.cup++; html += `<p>Próxima rodada: ${NAME[CUP[st.cup]]}. Fale com o Otávio.</p>`; }
+    else { st.cup = 0; html += '<p>Eliminada! O torneio recomeça da primeira rodada.</p>'; }
+    const ups = gainXP(xp);
+    showResult(res.win, res.win ? (last ? 'Campeã!' : 'Vitória!') : 'Eliminada', html + `<p class="xp">+${xp} XP</p>` + lvLine(ups, lv0), () => {
+      if (st.cupWon && res.win && last) talk([...say('otavio', 'Duplas e simples. Ninguém na história da Copa Ciano fez isso.'), ...say(st.partner, 'TUCA! VOCÊ É LENDA!')], () => hud());
+    });
+  }
+  function finishCapita(res) {
+    const first = res.win && !st.capita, lv0 = st.lv, xp = res.win ? (first ? 200 : 60) : 40, coins = res.win ? (first ? 200 : 40) : 5;
+    st.matches++; if (res.win) st.wins++;
+    if (res.win) st.capita = true;
+    st.coins += coins;
+    const ups = gainXP(xp);
+    showResult(res.win, res.win ? 'Vitória sob a lua!' : 'Derrota', `<p>Simples · Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p class="xp">+${xp} XP · +${coins} moedas</p>` + lvLine(ups, lv0) + (first ? '<p class="up">Novo especial: Maré Alta!</p>' : ''), () => {
+      const r = RIVALS.capita;
+      talk(say('capita', ...(res.win ? (first ? r.won : ['Boa partida. A lua gosta de você.']) : r.lost)), () => hud());
+    });
+  }
   // 2-player exhibition from the title screen
   const COURTS2 = [['hard', 'park', 'Quadra dura · Parque'], ['grass', 'park', 'Grama · Parque'], ['clay', 'meadow', 'Saibro · Lago'], ['sand', 'beach', 'Areia · Praia'], ['peak', 'mountain', 'Pico · Montanha'], ['hard', 'arena', 'Arena Ciano']];
+  let p2single = false;
   function start2P(ci) {
     const [surface, venue] = COURTS2[ci], base = { f: 6, v: 6, c: 6, s: 6 };
     mode = 'play'; document.body.dataset.mode = 'play'; $('#title').hidden = true;
-    enterMatch({ p2: true, me: base, me2: base, meLook: LOOK.tuca, partnerLook: LOOK.lia, opp: [LOOK.p2, LOOK.p2b], names: ['J1 · Tuca e Lia', 'J2 · Rubi e Mel'], partner: PARTNERS.lia, surface, venue, games: 2, ai: { spd: 1, err: 0.05, pow: 1 }, auto: false }, res => {
-      showResult(true, res.win ? 'Vitória do J1!' : 'Vitória do J2!', `<p>Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p>Exibição em ${COURTS2[ci][2]}</p>`, () => { mode = 'title'; document.body.dataset.mode = 'title'; $('#title').hidden = false; tview = 'main'; tsel = 0; renderTitle(); R.Audio.play('town'); });
+    enterMatch({ p2: true, singles: p2single, spec: [SPECS.fogo, rspec('p2')], hour: 14, me: base, me2: base, meLook: LOOK.tuca, partnerLook: LOOK.lia, opp: [LOOK.p2, LOOK.p2b], names: p2single ? ['J1 · Tuca', 'J2 · Rubi'] : ['J1 · Tuca e Lia', 'J2 · Rubi e Mel'], partner: PARTNERS.lia, surface, venue, games: 2, ai: { spd: 1, err: 0.05, pow: 1 }, auto: false }, res => {
+      showResult(true, res.win ? 'Vitória do J1!' : 'Vitória do J2!', `<p>Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p>Exibição em ${COURTS2[ci][2]}</p>`, () => { mode = 'title'; titleSky = 0; document.body.dataset.mode = 'title'; $('#title').hidden = false; tview = 'main'; tsel = 0; renderTitle(); R.Audio.play('town'); });
     }, venue === 'arena' ? 'arena' : 'match');
   }
 
@@ -445,7 +592,11 @@
     if (tab === 0) {
       body.innerHTML = `<div id="mPts">${st.pts ? `Pontos livres: ${st.pts}` : 'Sem pontos livres. Jogue para subir de nível.'}</div>` +
         STATS.map(([k, n, d], i) => { const b = bonus(k); return `<div class="stat${i === msel ? ' sel' : ''}"><div><b>${n}${b ? ` <em>${b > 0 ? '+' : ''}${b}</em>` : ''}</b><small>${d}</small></div><div class="bar">${bar(st[k], Math.max(0, b))}</div><button data-k="${k}" ${st.pts && st[k] < 10 ? '' : 'disabled'} aria-label="Aumentar ${n}">+</button></div>`; }).join('') +
-        `<h3>Dupla: ${NAME[st.partner]}</h3><p class="note">${PARTNERS[st.partner].d}. Troque com a Treinadora Marta.</p>`;
+        `<h3>Golpe especial</h3><div class="row specs">${specsOwned().map(k => `<button data-sp="${k}" class="${st.spec === k ? 'sel' : ''}" title="${SPECS[k].d}">${SPECS[k].n}</button>`).join('')}</div><p class="note">${SPECS[st.spec].n}: ${SPECS[st.spec].d}. Encha a barra ao lado do placar e segure o golpe até carregar.</p>` +
+        `<h3>Dupla: ${NAME[st.partner]}</h3><p class="note">${PARTNERS[st.partner].d}. Troque com a Treinadora Marta.</p>` +
+        `<h3>Dificuldade</h3><div class="row specs">${DIFF.map(([n], i) => `<button data-df="${i}" class="${st.diff === i ? 'sel' : ''}">${n}</button>`).join('')}</div>`;
+      body.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { st.spec = b.dataset.sp; R.Audio.sfx(990, 0.05); save(); renderMenu(); }));
+      body.querySelectorAll('[data-df]').forEach(b => b.addEventListener('click', () => { st.diff = +b.dataset.df; R.Audio.sfx(990, 0.05); save(); renderMenu(); }));
       body.querySelectorAll('.stat button').forEach(b => b.addEventListener('click', () => addStat(b.dataset.k)));
     } else if (tab === 1) {
       const rows = [];
@@ -458,8 +609,11 @@
       body.innerHTML = rows.join('');
       body.querySelectorAll('.item button').forEach(b => b.addEventListener('click', () => { const it = ITEMS[b.dataset.id]; st.eq[it.slot] = st.eq[it.slot] === b.dataset.id ? null : b.dataset.id; R.Audio.sfx(990, 0.05); save(); renderMenu(); }));
     } else if (tab === 2) {
-      body.innerHTML = '<h3>Circuito Ciano</h3><ol id="mRiv">' + ALL.map(k => `<li class="${st.beat[k] ? 'ok' : rivalReady(k) ? 'next' : ''}"><span>${NAME[k]}</span><small>${st.beat[k] ? 'vencido' : rivalReady(k) ? 'próximo desafio' : 'bloqueado'} · ${R.Match.SURF[RIVALS[k].surface].name}</small></li>`).join('') + '</ol>' +
+      body.innerHTML = '<h3>Circuito Ciano</h3><ol id="mRiv">' + ALL.concat(st.qZe >= 2 ? ['capita'] : []).map(k => `<li class="${st.beat[k] ? 'ok' : rivalReady(k) ? 'next' : ''}"><span>${NAME[k]}</span><small>${k === 'capita' ? (st.capita ? 'vencida' : 'só à noite, na praia') : st.beat[k] ? 'vencido' + (st.single[k] ? ' · simples também' : '') : rivalReady(k) ? 'próximo desafio' : 'bloqueado'} · ${R.Match.SURF[RIVALS[k].surface].name}</small></li>`).join('') + '</ol>' +
         `<h3>Bolas da Dona Lurdes</h3><p class="note">${st.quest === 2 ? 'Concluída! Você ganhou os Tênis Nuvem.' : st.quest === 1 ? `Achadas: ${st.balls.length} de 6. Leve todas para a casa dela, ao lado da Academia.` : st.balls.length ? `Você achou ${st.balls.length} bolas antigas. Quem será a dona?` : 'Converse com a Dona Lurdes, na casinha roxa ao lado da Academia.'}</p>` +
+        `<h3>Café quentinho</h3><p class="note">${st.qNina === 2 ? 'Concluída! Você ganhou o Boné da Nina.' : st.qNina === 1 ? (st.cafeT > 0 ? `Entregues: ${st.cafe.length} de 3 (Marta, Guarda Rui, Velho Tomé). Corra!` : st.cafe.length >= 3 ? 'Todos entregues! Volte à Nina.' : 'O café esfriou. Fale com a Nina para tentar de novo.') : 'A Nina, do Café, está precisando de ajuda.'}</p>` +
+        `<h3>O barco do Seu Zé</h3><p class="note">${st.qZe >= 2 ? (st.capita ? 'Concluída! E você venceu a Capitã Maré.' : 'Barco consertado! À noite, a Capitã Maré joga na quadra de areia.') : st.qZe === 1 ? `Leve ${[!st.ze.corda && 'a corda (Velho Tomé)', !st.ze.tinta && 'a tinta (Dona Cida)'].filter(Boolean).join(' e ') || 'tudo de volta ao Seu Zé'}.` : 'O Seu Zé, no fim do cais da praia, parece preocupado.'}</p>` +
+        `<h3>Torneio de Simples</h3><p class="note">${st.cupWon ? 'Campeã!' : st.champ ? `Rodada ${st.cup + 1} de 3. Fale com o Otávio na Arena.` : 'Abre depois que você vencer a Copa Ciano.'}</p>` +
         `<h3>Treino de alvos</h3><p class="note">Recorde: ${st.train} de 15. ${st.train >= 8 ? 'Prêmio conquistado!' : 'Passe de 8 para ganhar 40 moedas.'}</p>`;
     } else {
       body.innerHTML = `<div class="map"><img src="${R.World.minimap()}" alt="Mapa da região"><i class="me" style="left:${(R.World.player.x / R.World.W) * 100}%;top:${(R.World.player.y / R.World.H) * 100}%"></i>${ALL.filter(k => rivalReady(k) && !st.beat[k] && st.intro).map(k => { const n = R.World.npc(k); return n ? `<i class="rv" style="left:${(n.x / R.World.W) * 100}%;top:${(n.y / R.World.H) * 100}%"></i>` : ''; }).join('')}</div><p class="note">Amarelo: você · Vermelho: próximo rival · ${R.World.REGION[curRegion]}</p>`;
@@ -487,7 +641,7 @@
   // ---------- title ----------
   let tsel = 0, tview = 'main';
   function titleOpts() {
-    if (tview === '2p') return COURTS2.map((c, i) => [i, c[2]]).concat([['back', 'Voltar']]);
+    if (tview === '2p') return [['mode', p2single ? 'Modo: Simples 1×1' : 'Modo: Duplas']].concat(COURTS2.map((c, i) => [i, c[2]]), [['back', 'Voltar']]);
     return (hasSave() ? [['cont', 'Continuar'], ['new', 'Novo jogo']] : [['new', 'Novo jogo']]).concat([['2p', '2 jogadores']]);
   }
   function renderTitle() {
@@ -506,13 +660,14 @@
     const v = o[tsel][0];
     if (v === '2p') { tview = '2p'; tsel = 0; renderTitle(); return; }
     if (v === 'back') { tview = 'main'; tsel = 0; renderTitle(); return; }
+    if (v === 'mode') { p2single = !p2single; renderTitle(); return; }
     if (typeof v === 'number') return start2P(v);
     if (v === 'new') { try { localStorage.removeItem(SAVE); } catch (e) {} st = fresh(); }
     else st = load() || fresh();
     fade(() => {
       mode = 'play'; document.body.dataset.mode = 'play'; $('#title').hidden = true; setScene('world');
       R.World.setPartner(LOOK[st.partner] || LOOK.lia); R.World.setTaken(st.balls);
-      R.World.place(st.x, st.y, st.dir); syncBridge(); hud();
+      R.World.place(st.x, st.y, st.dir); syncBridge(); hud(); lastRain = null; applySky(true);
       if (!st.intro) setTimeout(() => TALK.marta(), 400);
     });
   }
@@ -542,18 +697,28 @@
     R.World.fit(w / h); R.Match.fit(w / h);
   }
   const fitObs = new ResizeObserver(fit); fitObs.observe(stage);
-  let last = performance.now(), acc = 0, tt = 0, saveT = 0;
+  let last = performance.now(), acc = 0, tt = 0, saveT = 0, skyT = 0;
   const DT = 1 / 60;
+  let titleSky = 0;
   function frame(now) {
     acc += Math.min(0.1, (now - last) / 1000); last = now;
     while (acc >= DT) {
       acc -= DT; tt += DT;
       dialogUpdate(DT);
       if (mode === 'title') continue;
-      if (scene === 'world') { R.World.update(DT, D.open || menuOpen || busy || !$('#result').hidden); if ((saveT += DT) > 5) { saveT = 0; save(); } }
+      if (scene === 'world') {
+        const frozen = D.open || menuOpen || busy || !$('#result').hidden;
+        R.World.update(DT, frozen);
+        if (!frozen) {
+          st.hour += DT * 0.05; if (st.hour >= 24) { st.hour -= 24; st.day++; rollWeather(); }
+          if (st.qNina === 1 && st.cafeT > 0) { st.cafeT -= DT; if (st.cafeT <= 0) { st.cafeT = 0; if (st.cafe.length < 3) toast('Os cafés esfriaram... Volte à Nina.'); } }
+        }
+        if ((skyT += DT) > 0.25) { skyT = 0; applySky(); }
+        if ((saveT += DT) > 5) { saveT = 0; save(); }
+      }
       else R.Match.update(DT);
     }
-    if (mode === 'title') { R.World.titleCam(tt); renderer.render(R.World.scene, R.World.cam); }
+    if (mode === 'title') { if (!titleSky) { titleSky = 1; R.World.setSky(17.6, false); } R.World.titleCam(tt); renderer.render(R.World.scene, R.World.cam); }
     else if (scene === 'world') renderer.render(R.World.scene, R.World.cam);
     else R.Match.draw(renderer);
     requestAnimationFrame(frame);
@@ -563,6 +728,7 @@
   function start(data) {
     if (data && data.st && typeof data.st.lv === 'number') { st = { ...fresh(), ...data.st }; try { localStorage.setItem(SAVE, JSON.stringify(st)); } catch (e) {} }
     R.World.init(LOOK.tuca, LOOK.lia, NPCS, BALLS, { region: onRegion, pickup: onPickup });
+    R.World.show('capita', false);
     $('#hudFace').src = R.charCache(LOOK.tuca).face;
     $('#load').remove();
     fit(); setScene('world'); renderTitle(); hud();
@@ -570,5 +736,5 @@
   }
   window.claude?.hot?.snapshot?.(() => ({ st }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
-  RP.debug = { get st() { return st; }, startMatch, startTraining, start2P, press, release, get scene() { return scene; }, get mode() { return mode; }, openMenu, closeMenu, set tab(v) { tab = v; renderMenu(); } };
+  RP.debug = { talk: id => TALK[id](), get st() { return st; }, startMatch, startTraining, start2P, press, release, get scene() { return scene; }, get mode() { return mode; }, openMenu, closeMenu, set tab(v) { tab = v; renderMenu(); } };
 }

@@ -7,8 +7,12 @@ RP.Match = (() => {
   const KIND = {
     top: { e: 0.68, f: 0.92, c: 0xff8a3d, v: 18 }, sl: { e: 0.4, f: 0.72, c: 0x5ab8ff, v: 15 },
     lob: { e: 0.6, f: 0.85, c: 0xffffff, v: 10 }, srv: { e: 0.62, f: 0.88, c: 0xffd23f, v: 21 },
-    sm: { e: 0.72, f: 0.95, c: 0xff3df0, v: 27 }
+    sm: { e: 0.72, f: 0.95, c: 0xff3df0, v: 27 },
+    // special shots
+    spF: { e: 0.7, f: 0.98, c: 0xff4a1a, v: 31 }, spC: { e: 0.6, f: 0.9, c: 0xb06cff, v: 21 },
+    spG: { e: 0.16, f: 0.42, c: 0x9ff0ff, v: 17 }, spT: { e: 0.98, f: 1, c: 0xffe14a, v: 28 }
   };
+  const isSp = k => k.startsWith('sp');
   const SURF = {
     hard: { court: '#4cc6e2', out: '#35aed0', line: '#f4fbff', e: 1, f: 1, name: 'Quadra dura' },
     clay: { court: '#d9774a', out: '#c9683f', line: '#f8efe2', e: 1.12, f: 0.86, dust: '#efb08a', name: 'Saibro' },
@@ -24,7 +28,7 @@ RP.Match = (() => {
   const $ = s => document.querySelector(s);
   const pos = (m, x, y, z = 0) => m.position.set(x, z, y); // game (x, depth y, height z) -> three
   let scene, cam, built = false, P, ball, S, cfg, done, aspectK = 1;
-  let groundM, outM, courtM, lineM, venues = {}, crowd = [], parts = [], trail = [], hist = [], ballM, ballSh, landMk, smashMk, arrows = [], targets = [], machine, seaT;
+  let rain, tint = new T3.Color(1, 1, 1), groundM, outM, courtM, lineM, venues = {}, crowd = [], parts = [], trail = [], hist = [], ballM, ballSh, landMk, smashMk, arrows = [], targets = [], machine, seaT;
   const surfCache = {};
 
   function surfTex(kind) {
@@ -140,7 +144,7 @@ RP.Match = (() => {
 
     P = [{ team: 0, back: true }, { team: 0, back: false }, { team: 1, back: true }, { team: 1, back: false }]
       .map(p => ({ ...p, x: 0, y: 0, gx: 0, gy: 0, chase: false, sw: 0, walk: 0, mv: false, prep: null, pt: 0, rel: -1, spd: 4.6, ctl: 0 }));
-    P.forEach(p => { p.spr = new T3.Sprite(new T3.SpriteMaterial({ alphaTest: 0.5 })); p.spr.center.set(0.5, 0.05); p.spr.scale.set(2.5, 2.5, 1); scene.add(p.spr); p.sh = blob(1.3); });
+    P.forEach(p => { p.spr = new T3.Sprite(new T3.SpriteMaterial({ alphaTest: 0.5 })); p.spr.material.userData.noTint = true; p.spr.center.set(0.5, 0.05); p.spr.scale.set(2.5, 2.5, 1); scene.add(p.spr); p.sh = blob(1.3); });
     const mkArrow = c => { const ab = new R.Buf(7, 5); [[0, 0, 7], [1, 1, 5], [2, 2, 3], [3, 3, 1]].forEach(([x, y, w]) => ab.rect(x, y, w, 1, c)); ab.outline('#1b1f3a'); const a = new T3.Sprite(new T3.SpriteMaterial({ map: ab.tex(), alphaTest: 0.5 })); a.scale.set(0.6, 0.43, 1); scene.add(a); return a; };
     arrows = [mkArrow('#ffd23f'), mkArrow('#5ab8ff')];
     ballM = new T3.Mesh(new T3.SphereGeometry(0.2, 12, 8), new T3.MeshLambertMaterial({ color: '#e9ff4a', emissive: '#3a4a00' })); scene.add(ballM);
@@ -150,7 +154,9 @@ RP.Match = (() => {
     landMk = mkRing(0.22, 0.32, '#ffffff'); smashMk = mkRing(0.55, 0.75, '#ffd23f');
     const sq = R.squareTex();
     for (let i = 0; i < 70; i++) { const s = new T3.Sprite(new T3.SpriteMaterial({ map: sq, transparent: true, depthWrite: false })); s.visible = false; scene.add(s); parts.push({ s, life: 0 }); }
-    ball = { x: 0, y: 0, z: 1, vx: 0, vy: 0, vz: 0, bn: 0, last: 0, kind: 'top', serving: false, box: -1, netted: false, land: null, pow: 0 };
+    ballM.material.userData.noTint = true;
+    rain = R.makeRain(scene, 520, 44, 18);
+    ball = { x: 0, y: 0, z: 1, vx: 0, vy: 0, vz: 0, ax: 0, bn: 0, last: 0, kind: 'top', serving: false, box: -1, netted: false, land: null, pow: 0 };
   }
 
   // ---------- effects ----------
@@ -175,23 +181,32 @@ RP.Match = (() => {
   const tip = t => { $('#tip').textContent = t; };
   function lab(t) { const a = S.pts[t], b = S.pts[1 - t]; if (a >= 3 && b >= 3) return a === b ? 'Iguais' : a > b ? 'Vant.' : ''; return ['0', '15', '30', '40'][Math.min(a, 3)]; }
   function renderScore() {
-    if (S.training) { $('#n0').textContent = 'Acertos'; $('#g0').textContent = S.hits; $('#p0').textContent = ''; $('#n1').textContent = 'Bolas'; $('#g1').textContent = S.balls; $('#p1').textContent = ''; $('#s0').classList.remove('on'); $('#s1').classList.remove('on'); return; }
+    if (S.training) { $('#n0').textContent = 'Acertos'; $('#g0').textContent = S.hits; $('#p0').textContent = ''; $('#n1').textContent = 'Bolas'; $('#g1').textContent = S.balls; $('#p1').textContent = ''; $('#s0').classList.remove('on'); $('#s1').classList.remove('on'); renderGauge(); return; }
     for (const t of [0, 1]) { $('#g' + t).textContent = S.games[t]; $('#p' + t).textContent = lab(t); $('#s' + t).classList.toggle('on', S.srv === t); }
+    renderGauge();
   }
+  function renderGauge() {
+    for (const t of [0, 1]) { const g = $('#sp' + t); g.hidden = !!S.training; g.firstElementChild.style.width = Math.round(S.sp[t] * 100) + '%'; g.classList.toggle('full', S.sp[t] >= 1); }
+  }
+  function gauge(t, k) {
+    const was = S.sp[t] >= 1; S.sp[t] = Math.min(1, S.sp[t] + k); renderGauge();
+    if (!was && S.sp[t] >= 1 && P.some(p => p.ctl && p.team === t)) { sfx(1480, 0.15, 0.05); if (S.st === 'play') tip((cfg.p2 ? (t ? 'J2: ' : 'J1: ') : '') + 'ESPECIAL pronto! Segure o golpe até carregar'); }
+  }
+  const halfW = () => (cfg.singles ? SW : CW);
   const active = () => P.filter(p => !p.off);
   const inputOf = p => (p.ctl === 2 ? R.input2 : R.input);
   const stats = p => (p.ctl === 2 ? cfg.me2 : cfg.me);
 
   // ---------- physics ----------
   function stepBall(b, dt, real) {
-    const py = b.y; b.vz -= G * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+    const py = b.y; b.vz -= G * dt; if (b.ax && b.bn === 0) b.vx += b.ax * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
     let ev = 0;
     if (real && (py > 0) !== (b.y > 0) && b.z < NETH && Math.abs(b.x) < 6) { b.y = py > 0 ? 0.05 : -0.05; b.vy *= -0.12; b.vx *= 0.3; b.netted = true; ev = 2; sfx(110, 0.12); }
     if (b.z < 0 && b.vz < 0) {
-      const k = KIND[b.kind], s = SURF[cfg.surface];
-      b.z = 0; b.vz = -b.vz * Math.min(0.9, k.e * s.e); if (b.vz < 0.6) b.vz = 0;
-      b.vx *= Math.min(1, k.f * s.f); b.vy *= Math.min(1, k.f * s.f); b.bn++; ev = 1;
-      if (real) { b.squash = 0.12; if (s.dust) spawn(b.x, b.y, 0.05, s.dust, 6, 1.6, 0.2); }
+      const k = KIND[b.kind], s = SURF[cfg.surface], we = cfg.rain ? 0.9 : 1, wf = cfg.rain ? 1.06 : 1;
+      b.z = 0; b.vz = -b.vz * Math.min(0.95, k.e * s.e * we); if (b.vz < 0.6) b.vz = 0;
+      b.vx *= Math.min(1, k.f * s.f * wf); b.vy *= Math.min(1, k.f * s.f * wf); b.bn++; b.ax = 0; ev = 1;
+      if (real) { b.squash = 0.12; if (s.dust && !cfg.rain) spawn(b.x, b.y, 0.05, s.dust, 6, 1.6, 0.2); if (cfg.rain) spawn(b.x, b.y, 0.05, '#cfe3ff', 5, 1.4, 0.12); if (b.kind === 'spG') spawn(b.x, b.y, 0.05, '#dff8ff', 10, 1.2, 0.2); }
     }
     return ev;
   }
@@ -209,21 +224,30 @@ RP.Match = (() => {
     if (pick) { pick.p.chase = true; pick.p.gx = pick.s.x; pick.p.gy = pick.s.y + side(r) * 0.25; }
   }
   function shoot(team, tx, ty, kind, power = 0, mult = 1, serve = false) {
-    const b = ball, d = Math.hypot(tx - b.x, ty - b.y), minN = kind === 'sl' ? 1 : 1.15;
+    const b = ball, d = Math.hypot(tx - b.x, ty - b.y), minN = kind === 'sl' || kind === 'spG' ? 1 : 1.15;
+    const ax = kind === 'spC' ? (tx > b.x ? -1 : 1) * 9 : 0;
     let T = Math.max(kind === 'lob' ? 1.6 : 0.42, d / (KIND[kind].v * mult * (1 + 0.3 * power)));
     for (let k = 0; k < 16; k++) {
-      const vx = (tx - b.x) / T, vy = (ty - b.y) / T, vz = (-b.z + 0.5 * G * T * T) / T, tn = -b.y / vy;
+      const vx = (tx - b.x) / T - 0.5 * ax * T, vy = (ty - b.y) / T, vz = (-b.z + 0.5 * G * T * T) / T, tn = -b.y / vy;
       let ok = true;
       if (tn > 0 && tn < T) ok = b.z + vz * tn - 0.5 * G * tn * tn > minN;
       if (ok || k === 15) { b.vx = vx; b.vy = vy; b.vz = vz; break; }
       T += 0.06;
     }
-    Object.assign(b, { last: team, bn: 0, netted: false, kind, pow: power, serving: serve });
+    Object.assign(b, { last: team, bn: 0, netted: false, kind, pow: power, serving: serve, ax });
     S.idle = 0; S.rally++;
+    if (!S.training && !serve) gauge(team, isSp(kind) ? 0 : 0.11 + power * 0.06);
     sfx(kind === 'sm' ? 880 : kind === 'sl' ? 520 : 660, 0.05 + power * 0.06);
     spawn(b.x, b.y, b.z, KIND[kind].c, 5 + Math.round(power * 10), 2.4);
     if (kind === 'sm' || power > 0.7) S.shake = 0.3;
+    if (isSp(kind)) { S.shake = 0.55; spawn(b.x, b.y, b.z, KIND[kind].c, 26, 4.5, 0.22); sfx(1760, 0.18, 0.07); sfx(220, 0.3, 0.08); }
     plan();
+  }
+  function special(p) {
+    const sp = cfg.spec[p.team];
+    S.sp[p.team] = 0; renderGauge();
+    say(sp.n + '!', '', 0.9); S.flash = 0.25;
+    return sp.k;
   }
   function canHit(p) {
     const b = ball;
@@ -236,22 +260,29 @@ RP.Match = (() => {
     const b = ball, o = -side(p.team), v = inputOf(p).vec(), me = stats(p), fwd = v.y * o;
     let kind = key === 'a' ? 'top' : key === 'b' ? 'sl' : 'lob';
     if (b.z > 1.75 && kind !== 'lob') kind = 'sm';
-    const sc = Math.max(0.12, 0.75 - 0.06 * me.c);
-    const tx = v.x < -0.3 ? -3.9 : v.x > 0.3 ? 3.9 : clamp(-b.x * 0.5 + rnd(-1.2, 1.2), -3.2, 3.2);
+    let mult = 0.88 + 0.035 * me.f;
+    if (isSp(b.kind)) { mult *= 0.8; power = 0; p.y += side(p.team) * 0.5; S.shake = 0.3; }
+    else if (S.sp[p.team] >= 1 && power >= 0.85 && kind !== 'lob') kind = special(p);
+    const sc = Math.max(0.12, 0.75 - 0.06 * me.c), wx = cfg.singles ? 3.3 : 3.9;
+    const tx = v.x < -0.3 ? -wx : v.x > 0.3 ? wx : clamp(-b.x * 0.5 + rnd(-1.2, 1.2), -3, 3);
     const ty = kind === 'lob' ? o * rnd(9.8, 10.8) : fwd > 0.3 ? o * rnd(9.6, 10.4) : fwd < -0.3 ? o * (kind === 'sl' ? rnd(2.6, 3.6) : rnd(4.6, 5.8)) : o * rnd(7.8, 9.4);
-    shoot(p.team, tx + rnd(-sc, sc), ty + rnd(-sc, sc) * 0.7, kind, power, 0.88 + 0.035 * me.f);
+    shoot(p.team, tx + rnd(-sc, sc), ty + rnd(-sc, sc) * 0.7, kind, isSp(kind) ? 1 : power, mult);
     p.sw = 0.25;
   }
   function aiShot(p) {
     const b = ball, o = -side(p.team), ai = p.team === 0 ? cfg.partner : cfg.ai, opp = active().filter(q => q.team !== p.team), front = Math.abs(p.y) < 5.5;
     let tx = 0, bs = -1;
-    for (let k = 0; k < 4; k++) { const x = rnd(-4.2, 4.2), sc = Math.min(...opp.map(q => Math.abs(q.x - x))); if (sc > bs) { bs = sc; tx = x; } }
+    const wx = cfg.singles ? 3.5 : 4.2;
+    for (let k = 0; k < 4; k++) { const x = rnd(-wx, wx), sc = Math.min(...opp.map(q => Math.abs(q.x - x))); if (sc > bs) { bs = sc; tx = x; } }
     const r = Math.random();
-    const kind = b.z > 1.9 ? 'sm' : r < 0.55 ? 'top' : r < 0.85 || front ? 'sl' : 'lob';
+    let kind = b.z > 1.9 ? 'sm' : r < 0.55 ? 'top' : r < 0.85 || front ? 'sl' : 'lob';
+    const vsSp = isSp(b.kind);
+    if (!vsSp && S.sp[p.team] >= 1 && p.back && Math.random() < 0.55) kind = special(p);
     let ty = kind === 'lob' ? o * rnd(9.5, 10.8) : front ? o * rnd(5, 9.5) : o * rnd(7.5, 10.6);
     if (kind === 'sl' && Math.random() < 0.2) ty = o * rnd(2.6, 3.8);
-    if (Math.random() < ai.err) { if (Math.random() < 0.5) tx = Math.sign(tx || 1) * rnd(5.8, 6.8); else ty = o * rnd(12.3, 13.4); }
-    shoot(p.team, tx, ty, kind, Math.random() < 0.2 ? rnd(0.3, 1) : 0, ai.pow);
+    if (Math.random() < (vsSp ? Math.max(0.4, ai.err * 3) : ai.err)) { if (Math.random() < 0.5) tx = Math.sign(tx || 1) * (halfW() + rnd(0.4, 1.3)); else ty = o * rnd(12.3, 13.4); }
+    if (isSp(kind)) ty = o * rnd(8.5, 10.4);
+    shoot(p.team, tx, ty, kind, isSp(kind) ? 1 : Math.random() < 0.2 ? rnd(0.3, 1) : 0, ai.pow * (vsSp ? 0.85 : 1));
     p.sw = 0.25;
   }
 
@@ -295,7 +326,7 @@ RP.Match = (() => {
   }
   function endPoint(w, why) {
     S.st = 'dead'; S.t = 1.6; S.faults = 0; S.cheer = 1.3;
-    const l = 1 - w; S.pts[w]++;
+    const l = 1 - w; S.pts[w]++; gauge(w, 0.08); gauge(l, 0.04);
     let small = 'Ponto de ' + cfg.names[w];
     if (S.pts[w] >= 4 && S.pts[w] - S.pts[l] >= 2) {
       S.games[w]++; S.pts = [0, 0]; S.srv = 1 - S.srv;
@@ -359,7 +390,7 @@ RP.Match = (() => {
       let tx, ty, sp = p.spd * dt;
       if (p.ctl) { const v = inputOf(p).vec(), slow = p.prep && p.pt > 0.35 && p.rel < 0 ? 0.55 : 1; tx = p.x + v.x * sp * slow; ty = p.y + v.y * sp * slow; }
       else if (p.chase && S.st === 'play') { tx = p.gx; ty = p.gy; }
-      else { const s = side(p.team); sp *= 0.7; if (p.back) { tx = clamp(b.x * 0.5, -3, 3); ty = s * 10.4; } else { tx = clamp(b.x * 0.55 + (p.team ? -0.6 : 0.6), -3.4, 3.4); ty = s * 3.6; } }
+      else { const s = side(p.team); sp *= 0.7; if (p.back) { tx = cfg.singles ? clamp(b.x * 0.6, -2.4, 2.4) : clamp(b.x * 0.5, -3, 3); ty = s * (cfg.singles ? 10.8 : 10.4); } else { tx = clamp(b.x * 0.55 + (p.team ? -0.6 : 0.6), -3.4, 3.4); ty = s * 3.6; } }
       const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
       if (d > 0.04) { const k = Math.min(1, sp / d); p.x += dx * k; p.y += dy * k; p.walk += Math.min(d, sp); p.mv = true; } else p.mv = false;
       p.x = clamp(p.x, -7, 7); p.y = p.team === 0 ? clamp(p.y, 0.7, 13.4) : clamp(p.y, -13.4, -0.7);
@@ -377,6 +408,8 @@ RP.Match = (() => {
     if (S.msgT > 0 && S.msgT < 1e8) { S.msgT -= dt; if (S.msgT <= 0) $('#msg').classList.remove('on'); }
     S.cheer = Math.max(0, S.cheer - dt); S.shake = Math.max(0, S.shake - dt * 1.5);
     b.squash = Math.max(0, (b.squash || 0) - dt);
+    S.flash = Math.max(0, (S.flash || 0) - dt);
+    rain.update(dt, 0, 2, cfg.rain ? 1 : 0);
     stepParts(dt);
     if (S.st === 'over') { S.t -= dt; return; }
     if (S.training) { if (S.st !== 'intro') { moveAll(dt); trainingStep(dt); } else if ((S.t -= dt) <= 0) feed(); return; }
@@ -401,7 +434,7 @@ RP.Match = (() => {
       if (b.bn === 1) {
         if (b.serving) { if (!(onOpp && Math.abs(b.y) <= SB && Math.abs(b.x) <= SW && Math.sign(b.x) === b.box)) return fault(); }
         else if (!onOpp) return endPoint(1 - b.last, 'Rede!');
-        else if (Math.abs(b.x) > CW || Math.abs(b.y) > CL) return endPoint(1 - b.last, 'Fora!');
+        else if (Math.abs(b.x) > halfW() || Math.abs(b.y) > CL) return endPoint(1 - b.last, 'Fora!');
         sfx(300, 0.03, 0.03);
       } else if (b.bn === 2) return endPoint(b.last, S.rally > 6 ? 'Que rally!' : 'Ponto!');
     }
@@ -427,17 +460,20 @@ RP.Match = (() => {
       const f = p.sw > 0 ? 3 : p.mv ? 1 + (Math.floor(p.walk * 2.4) % 2) : 0;
       p.spr.material.map = set[f];
       const charging = p.ctl && p.prep && p.pt > 0.35 && p.rel < 0;
-      p.spr.material.color.set(charging && Math.floor(now / 70) % 2 ? '#fff27a' : '#ffffff');
+      if (charging && Math.floor(now / 70) % 2) p.spr.material.color.set(S.sp[p.team] >= 1 ? '#ff9a5a' : '#fff27a'); else p.spr.material.color.copy(tint);
       if (charging && Math.random() < 0.3) spawn(p.x + rnd(-0.4, 0.4), p.y, rnd(0.4, 1.8), '#fff27a', 1, 0.6, 0.1);
       pos(p.spr, p.x, p.y, 0); pos(p.sh, p.x, p.y, 0.02);
     }
     const up = new T3.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
     arrows.forEach((a, i) => { const p = P.find(q => q.ctl === i + 1); a.visible = !!p; if (p) { const k = 2.75 + 0.08 * Math.sin(now / 200); a.position.set(p.x + up.x * k, up.y * k, p.y + up.z * k); } });
-    const sq = b.squash > 0 ? 1 + b.squash * 3 : 1;
-    pos(ballM, b.x, b.y, b.z + 0.2); ballM.scale.set(sq, 1 / sq, sq); pos(ballSh, b.x, b.y, 0.025);
+    const sq = b.squash > 0 ? 1 + b.squash * 3 : 1, big = isSp(b.kind) && b.bn === 0 && S.st === 'play' ? 1.45 : 1;
+    pos(ballM, b.x, b.y, b.z + 0.2); ballM.scale.set(sq * big, big / sq, sq * big);
+    ballM.material.emissive.setHex(big > 1 ? KIND[b.kind].c : 0x3a4a00);
+    if (big > 1 && Math.random() < 0.6) spawn(b.x, b.y, b.z + 0.2, KIND[b.kind].c, 1, 0.5, 0.16); pos(ballSh, b.x, b.y, 0.025);
     const live = S.st === 'play' || S.st === 'dead';
     hist.unshift([b.x, b.y, b.z + 0.2]); hist.length = Math.min(hist.length, 14);
     const fast = live && b.bn === 0 && b.kind !== 'lob';
+    $('#flash').style.opacity = S.flash > 0 ? S.flash * 2.4 : 0;
     trail.forEach((m, i) => { const q = hist[i * 2 + 2]; m.visible = !!(fast && q); if (m.visible) { pos(m, q[0], q[1], q[2]); m.material.color.setHex(KIND[b.kind].c); } });
     const humanTeam = b.last === 1 ? 0 : 1;
     const showLand = S.st === 'play' && b.land && b.bn === 0 && P.some(p => p.ctl && p.team === humanTeam);
@@ -455,14 +491,14 @@ RP.Match = (() => {
   }
 
   return {
-    SURF, _dbg: () => ({ arrows, P }),
+    SURF, _dbg: () => ({ arrows, P, S }),
     start(c, cb) {
       if (!built) build();
-      cfg = { partner: { spd: 1, err: 0.05, pow: 1 }, me2: { f: 5, v: 5, c: 5, s: 5 }, ...c };
+      cfg = { partner: { spd: 1, err: 0.05, pow: 1 }, me2: { f: 5, v: 5, c: 5, s: 5 }, spec: [{ n: 'Raio Solar', k: 'spF' }, { n: 'Trovão', k: 'spT' }], hour: 12, rain: false, ...c };
       done = cb;
       const training = c.mode === 'training';
       const looks = [c.meLook, c.partnerLook, c.opp[0], c.opp[1]];
-      P.forEach((p, i) => { p.tex = R.charCache(looks[i]); p.spr.material.map = p.tex.match.back[0]; p.off = training && i > 0; p.ctl = 0; });
+      P.forEach((p, i) => { p.tex = R.charCache(looks[i]); p.spr.material.map = p.tex.match.back[0]; p.off = (training && i > 0) || (c.singles && !p.back); p.ctl = 0; });
       P[0].ctl = 1; if (c.p2) P[2].ctl = 2;
       P[0].spd = 4.4 + 0.15 * cfg.me.v; P[1].spd = 4.7 * cfg.partner.spd;
       P[2].spd = c.p2 ? 4.4 + 0.15 * cfg.me2.v : 4.6 * c.ai.spd; P[3].spd = 4.7 * c.ai.spd;
@@ -471,9 +507,13 @@ RP.Match = (() => {
       outM.color.set(s.out); lineM.color.set(s.line);
       Object.entries(venues).forEach(([k, g]) => { g.visible = k === (c.venue || 'park'); });
       groundM.color.set(v.ground); scene.background = new T3.Color(v.sky); scene.fog.color.set(v.sky);
+      [groundM, outM, lineM].forEach(m => { m.userData.c0 = null; });
+      const sk = R.sky(cfg.hour, cfg.rain ? 1 : 0);
+      tint = sk.tint.clone().lerp(new T3.Color(1, 1, 1), c.venue === 'arena' ? 0.65 : 0.3); // floodlights
+      R.tintScene(scene, tint, new T3.Color(v.sky));
       machine.visible = training;
       $('#n0').textContent = c.names[0]; $('#n1').textContent = c.names[1];
-      S = { pts: [0, 0], games: [0, 0], srv: 0, faults: 0, st: 'wait', t: 1, srvP: null, idle: 0, win: -1, msgT: 0, rally: 0, best: 0, clock: 0, cheer: 0, shake: 0, toss: false };
+      S = { sp: [0, 0], flash: 0, pts: [0, 0], games: [0, 0], srv: 0, faults: 0, st: 'wait', t: 1, srvP: null, idle: 0, win: -1, msgT: 0, rally: 0, best: 0, clock: 0, cheer: 0, shake: 0, toss: false };
       $('#msg').classList.remove('on');
       cam.position.set(0, 24 * aspectK, 23.5 * aspectK);
       if (training) {
@@ -482,7 +522,7 @@ RP.Match = (() => {
         say('Treino de alvos', 'Devolva as bolas da máquina nos alvos coloridos', 1.8);
       } else {
         setupServe();
-        say(s.name, `Melhor de ${c.games * 2 - 1} games: vence quem fizer ${c.games}`, 2);
+        say(s.name + (c.singles ? ' · Simples' : ''), `Melhor de ${c.games * 2 - 1} games: vence quem fizer ${c.games}` + (cfg.rain ? ' · Chuva: a bola escorrega' : cfg.hour >= 19.5 || cfg.hour < 5.5 ? ' · Jogo noturno' : ''), 2.2);
       }
     },
     update,
