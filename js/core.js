@@ -1,0 +1,107 @@
+// Shared helpers: math, colours, pixel buffers and a tiny pixel font.
+window.RP = {};
+{
+  const R = RP;
+  R.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  R.rnd = (a, b) => a + Math.random() * (b - a);
+  R.lerp = (a, b, t) => a + (b - a) * t;
+  R.side = t => (t === 0 ? 1 : -1);
+  R.rgb = h => {
+    if (Array.isArray(h)) return h;
+    const n = parseInt(h.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const DK = [24, 26, 56], LT = [255, 250, 230];
+  // k < 0 darkens toward a cool ink, k > 0 lightens toward a warm white
+  R.shade = (c, k) => {
+    c = R.rgb(c);
+    const t = k < 0 ? DK : LT, a = Math.abs(k);
+    return c.map((v, i) => Math.round(v + (t[i] - v) * a));
+  };
+  R.mix = (a, b, t) => {
+    a = R.rgb(a); b = R.rgb(b);
+    return a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  };
+  R.seed = s => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+
+  class Buf {
+    constructor(w, h) { this.w = w; this.h = h; this.d = new Uint8ClampedArray(w * h * 4); }
+    px(x, y, c, a = 255) {
+      x |= 0; y |= 0;
+      if (x < 0 || y < 0 || x >= this.w || y >= this.h || !c) return;
+      c = R.rgb(c);
+      const i = (y * this.w + x) * 4;
+      this.d[i] = c[0]; this.d[i + 1] = c[1]; this.d[i + 2] = c[2]; this.d[i + 3] = c[3] ?? a;
+    }
+    rect(x, y, w, h, c, a) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, c, a); }
+    clear(x, y) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[(y * this.w + x) * 4 + 3] = 0; }
+    a(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? 0 : this.d[(y * this.w + x) * 4 + 3]; }
+    outline(c) {
+      const m = [];
+      for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++)
+        if (this.a(x, y) < 150 && (this.a(x - 1, y) > 150 || this.a(x + 1, y) > 150 || this.a(x, y - 1) > 150 || this.a(x, y + 1) > 150)) m.push(x, y);
+      for (let i = 0; i < m.length; i += 2) this.px(m[i], m[i + 1], c);
+    }
+    flipX() {
+      const b = new Buf(this.w, this.h);
+      for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+        const s = (y * this.w + x) * 4, t = (y * this.w + this.w - 1 - x) * 4;
+        for (let k = 0; k < 4; k++) b.d[t + k] = this.d[s + k];
+      }
+      return b;
+    }
+    tex(repeat) {
+      const d = new Uint8Array(this.w * this.h * 4);
+      for (let y = 0; y < this.h; y++) d.set(this.d.subarray(y * this.w * 4, (y + 1) * this.w * 4), (this.h - 1 - y) * this.w * 4);
+      const t = new THREE.DataTexture(d, this.w, this.h, THREE.RGBAFormat);
+      t.magFilter = t.minFilter = THREE.NearestFilter;
+      if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.needsUpdate = true;
+      return t;
+    }
+    url(x = 0, y = 0, w = this.w, h = this.h) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const id = new ImageData(w, h);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const s = ((y + j) * this.w + x + i) * 4, t = (j * w + i) * 4;
+        for (let k = 0; k < 4; k++) id.data[t + k] = this.d[s + k];
+      }
+      c.getContext('2d').putImageData(id, 0, 0);
+      return c.toDataURL();
+    }
+  }
+  R.Buf = Buf;
+
+  R.FONT = {
+    A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '101', '110'], C: ['011', '100', '100', '100', '011'],
+    D: ['110', '101', '101', '101', '110'], E: ['111', '100', '110', '100', '111'], F: ['111', '100', '110', '100', '100'],
+    G: ['011', '100', '101', '101', '011'], H: ['101', '101', '111', '101', '101'], I: ['111', '010', '010', '010', '111'],
+    L: ['100', '100', '100', '100', '111'], M: ['10001', '11011', '10101', '10001', '10001'], N: ['1001', '1101', '1011', '1001', '1001'],
+    O: ['010', '101', '101', '101', '010'], P: ['110', '101', '110', '100', '100'], R: ['110', '101', '110', '101', '101'],
+    S: ['011', '100', '010', '001', '110'], T: ['111', '010', '010', '010', '010'], U: ['101', '101', '101', '101', '111'],
+    V: ['101', '101', '101', '101', '010'], Y: ['101', '101', '010', '010', '010'], ' ': ['00', '00', '00', '00', '00']
+  };
+  R.textW = (s, k = 1) => ([...s].reduce((w, ch) => w + (R.FONT[ch] || R.FONT[' '])[0].length + 1, 0) - 1) * k;
+  R.text = (b, s, x, y, c, k = 1) => {
+    for (const ch of s) {
+      const g = R.FONT[ch] || R.FONT[' '];
+      g.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '1') b.rect(x + i * k, y + j * k, k, k, c); });
+      x += (g[0].length + 1) * k;
+    }
+  };
+
+  // Soft round shadow with ordered dithering, so it stays pixel-crisp.
+  let shT = null;
+  R.shadowTex = () => {
+    if (shT) return shT;
+    const b = new Buf(16, 16), B = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const v = (1 - Math.hypot(x - 7.5, y - 7.5) / 8) * 22;
+      if (v > B[y % 4][x % 4] + 1) b.px(x, y, [6, 36, 48]);
+    }
+    shT = b.tex();
+    return shT;
+  };
+  R.shadowMat = () => new THREE.MeshBasicMaterial({ map: R.shadowTex(), transparent: true, opacity: 0.42, depthWrite: false });
+}
