@@ -2,7 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2f3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rally Pixel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Rally Pixel</title>
 <meta name="claude:search" content="RPG de tênis em pixel art 2.5D feito em three.js. O jogador explora a Vila Raquete, a Praia Coral, o Pico Ventania e o Campo do Lago, conversa com moradores, desafia seis duplas rivais, ganha XP e moedas, compra raquetes e tênis, troca de parceira, faz missões e treino de alvos até a final na Arena Ciano. Quadras de piso duro, saibro, grama, areia e montanha, modo 2 jogadores local, música chiptune e controles por teclado ou toque.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,9 +26,9 @@
 :root{color-scheme:dark;--bg:#0a2630;--panel:#0b2f3a;--ink:#f2fbff;--muted:#a8d2df;--sun:#ffd23f;--coral:#ff5d4f;--edge:#e9f7fb}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .px{font-family:"Press Start 2P",monospace}
-#stage{position:fixed;inset:0;overflow:hidden;background:#2d7a3e}
+#stage{position:fixed;inset:0;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);overflow:hidden;background:#2d7a3e}
 #gl{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none}
 #load{position:absolute;inset:0;display:grid;place-items:center;font:12px "Press Start 2P",monospace;color:var(--muted);background:var(--bg);text-align:center;padding:20px;z-index:20}
 .panel{background:var(--panel);border:3px solid var(--edge);border-radius:8px;box-shadow:0 0 0 3px #06202a,0 8px 0 rgba(0,0,0,.25)}
@@ -29,7 +37,7 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 [hidden]{display:none!important}
 
 /* world HUD */
-#hud{position:absolute;left:12px;top:12px;display:flex;gap:10px;align-items:center;padding:8px 12px 8px 8px}
+#hud{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));display:flex;gap:10px;align-items:center;padding:8px 12px 8px 8px}
 #hud img{width:44px;height:44px;image-rendering:pixelated;background:#14485a;border-radius:4px}
 #hud .nm{font:11px/1.2 "Press Start 2P",monospace}
 #hud .nm b{color:var(--sun);font-weight:400;margin-left:6px}
@@ -37,7 +45,7 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 #xpbar i{display:block;height:100%;width:0;background:var(--sun);transition:width .4s}
 #xpt{font-size:12px;color:var(--muted)}
 #ptsBadge{display:inline-block;margin-top:4px;font:9px "Press Start 2P",monospace;color:#0b2f3a;background:var(--sun);padding:3px 5px;border-radius:3px}
-#right{position:absolute;right:12px;top:12px;display:flex;gap:8px;align-items:center}
+#right{position:absolute;right:calc(12px + var(--sr));top:calc(12px + var(--st));display:flex;gap:8px;align-items:center}
 #trophies{display:flex;gap:6px;padding:9px 10px}
 .tr{width:16px;height:18px;background:#14485a;clip-path:polygon(10% 0,90% 0,90% 35%,62% 62%,62% 78%,82% 78%,82% 100%,18% 100%,18% 78%,38% 78%,38% 62%,10% 35%)}
 .tr.on{background:var(--sun)}
@@ -47,7 +55,7 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 #hint{position:absolute;right:12px;bottom:12px;font:9px/1.6 "Press Start 2P",monospace;color:var(--ink);background:rgba(6,32,42,.75);padding:7px 10px;border-radius:6px}
 
 /* match HUD */
-#score{position:absolute;left:12px;top:12px;padding:9px 11px;font:10px/1 "Press Start 2P",monospace;display:grid;grid-template-columns:8px auto auto auto 40px;gap:9px 10px;align-items:center}
+#score{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));padding:9px 11px;font:10px/1 "Press Start 2P",monospace;display:grid;grid-template-columns:8px auto auto auto 40px;gap:9px 10px;align-items:center}
 .sv{width:8px;height:8px;border-radius:50%}
 .sv.on{background:var(--sun)}
 .g{color:var(--muted);text-align:right}
@@ -145,19 +153,29 @@ body[data-scene=match] #banner,body[data-scene=match] #toast,body[data-mode=titl
 .map .me{background:var(--sun);animation:blink 1s steps(2) infinite}.map .rv{background:var(--coral)}
 #dchoices button.off{opacity:.5}
 body[data-p2="1"] .pad{display:none}
+body[data-mode=title] .pad{display:none!important}
 
 /* touch pad */
 .pad{display:none}
 @media (pointer:coarse){.pad{display:block}#hint{display:none}#title .keys{display:none}#tip{bottom:auto;top:84px;white-space:normal;max-width:calc(100% - 24px);text-align:center}#dialog{bottom:180px}}
-.dpad{position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);z-index:7}
+.dpad{position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);z-index:7}
 .dpad [data-k=u]{grid-area:1/2}.dpad [data-k=l]{grid-area:2/1}.dpad [data-k=r]{grid-area:2/3}.dpad [data-k=d]{grid-area:3/2}
-.btns{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(2,62px);gap:12px;z-index:7}
+.btns{position:absolute;right:calc(12px + var(--sr));bottom:calc(12px + var(--sb));display:grid;grid-template-columns:repeat(2,62px);gap:12px;z-index:7}
 .pad button{border:0;border-radius:12px;background:rgba(6,26,33,.55);color:var(--ink);font:11px "Press Start 2P",monospace;touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
 .pad button.dn{filter:brightness(1.4)}
 .btns button{height:62px;border-radius:50%;background:var(--coral);box-shadow:0 4px 0 #a8322a}
 .btns .b{background:#3a9cf0;box-shadow:0 4px 0 #1f5fa8}
 .btns .l{grid-column:span 2;height:42px;border-radius:21px;background:#f2f6f7;color:#0a2630;box-shadow:0 4px 0 #8fb0b8}
 @media (max-width:600px){#right{flex-direction:column-reverse;align-items:flex-end}#trophies{gap:4px;padding:7px 8px}.tr{width:13px;height:15px}#banner{top:24%}#hud .nm{font-size:9px}#xpbar{width:90px}#score{font-size:9px}#dtext{font-size:15px}#dface{width:56px;height:56px}.bar i{width:7px}}
+@media (pointer:coarse) and (max-height:520px){
+  .dpad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
+  .btns{grid-template-columns:repeat(2,56px);gap:10px}.btns button{height:56px}.btns .l{height:36px}
+  #dialog{bottom:calc(8px + var(--sb));width:calc(100% - 330px - var(--sl) - var(--sr));min-width:280px;padding:10px 12px;gap:10px}
+  #dface{width:48px;height:48px}#dtext{font-size:14px;min-height:2.4em}#dchoices button{min-height:38px;padding:7px 10px}
+  #hud{padding:6px 10px 6px 6px}#hud img{width:34px;height:34px}#xpbar{margin:4px 0 2px}
+  #right{flex-direction:row}#tip{top:auto;bottom:calc(10px + var(--sb));max-width:calc(100% - 340px)}
+  .modal{max-height:calc(100% - 16px);padding:14px 16px}#title .box{padding:16px 18px}#title h1{font-size:26px}#title .sub{margin:8px 0 12px}#tOpts button{min-height:40px}
+}
 @media (prefers-reduced-motion:reduce){#msg,#fade,#xpbar i{transition:none}#dnext,#result .go{animation:none}}
 </style>
 </head>
@@ -201,7 +219,7 @@ body[data-p2="1"] .pad{display:none}
     <div id="mLv"></div>
     <nav id="mTabs" aria-label="Seções do menu"></nav>
     <div id="mBody"></div>
-    <div class="row"><button id="mMute">Som</button><button id="mAuto">Golpe automático</button><button id="mReset">Apagar progresso</button><button id="mClose">Fechar</button></div>
+    <div class="row"><button id="mMute">Som</button><button id="mAuto">Golpe automático</button><button id="mFull">Tela cheia</button><button id="mReset">Apagar progresso</button><button id="mClose">Fechar</button></div>
   </section>
 
   <section id="result" class="panel modal" hidden>
@@ -225,7 +243,7 @@ body[data-p2="1"] .pad{display:none}
   </div>
   <div id="fade"></div>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/vendor/three.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/pixel.js"></script>
 <script src="js/audio.js"></script>

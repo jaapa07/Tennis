@@ -284,9 +284,9 @@ RP.World = (() => {
     const plant = (m, x, y, sx, sy, sh) => { const s = new T3.Sprite(m); s.center.set(0.5, 0.02); s.scale.set(sx, sy, 1); s.position.set(x, 0, y); scene.add(s); if (sh) blob(x, y - 0.05, sx * 0.8); };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const c = map[y][x];
-      if (c === 'T') plant(treeM[Math.floor(tr() * 3)], x + 0.5, y + 0.75, 2, 2.75, true);
-      if (c === 'N') plant(pineM[Math.floor(tr() * 2)], x + 0.5, y + 0.8, 1.6, 2.9, true);
-      if (c === 'P') plant(palmM[Math.floor(tr() * 2)], x + 0.5, y + 0.75, 2.5, 3.25, true);
+      if (c === 'T') plant(treeM[Math.floor(tr() * 3)], x + 0.5, y + 0.75, 2.3, 3.15, true);
+      if (c === 'N') plant(pineM[Math.floor(tr() * 2)], x + 0.5, y + 0.8, 1.8, 3.3, true);
+      if (c === 'P') plant(palmM[Math.floor(tr() * 2)], x + 0.5, y + 0.75, 2.8, 3.6, true);
     }
     for (let x = -2; x < 58; x++) for (const y of [-2, -1]) plant(treeM[Math.floor(tr() * 3)], x + 0.5, y + 0.75, 2, 2.75, false);
     for (let x = -2; x < 36; x++) for (const y of [H, H + 1]) plant(treeM[Math.floor(tr() * 3)], x + 0.5, y + 0.75, 2, 2.75, false);
@@ -303,8 +303,8 @@ RP.World = (() => {
     if (look) {
       e.tex = R.charCache(look);
       e.spr = new T3.Sprite(new T3.SpriteMaterial({ map: e.tex.walk[e.dir][0], alphaTest: 0.5 }));
-      e.spr.center.set(0.5, 0.05); e.spr.scale.set(2, 2, 1);
-      e.sh = blob(x, y, 1);
+      e.spr.center.set(0.5, 0.05); e.spr.scale.set(1.55, 1.55, 1);
+      e.sh = blob(x, y, 0.8);
     } else {
       e.sign = true;
       e.spr = new T3.Sprite(new T3.SpriteMaterial({ map: signTx(), alphaTest: 0.5 }));
@@ -428,7 +428,7 @@ RP.World = (() => {
         if (d < best && (dx * f[0] + dy * f[1]) / (d || 1) > 0.35) { best = d; target = n; }
       }
       bubble.visible = !!target && !frozen;
-      if (target) { const k = target.def.kind === 'shop' ? 'shop' : target.def.rival && target.def.rival() ? 'rival' : 'talk'; bubble.material.map = bubbleTx[k]; bubble.position.set(target.x, (target.sign ? 1.5 : 2.3) + Math.sin(t * 5) * 0.06, target.y); }
+      if (target) { const k = target.def.kind === 'shop' ? 'shop' : target.def.rival && target.def.rival() ? 'rival' : 'talk'; bubble.material.map = bubbleTx[k]; bubble.position.set(target.x, (target.sign ? 1.5 : 1.85) + Math.sin(t * 5) * 0.06, target.y); }
       // region
       const rg = regionAt(player.x, player.y);
       if (rg !== region) { region = rg; onRegion && onRegion(rg); }

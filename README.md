@@ -4,7 +4,20 @@ RPG de tênis em pixel art 2.5D feito com **three.js**. Explore a Vila Raquete, 
 
 ## Como jogar
 
-Abra o `index.html` em um navegador moderno. Ele carrega o three.js do cdnjs, então precisa de internet. Se o navegador bloquear scripts locais, sirva a pasta:
+O jogo roda no PC (teclado) e no celular (controles de toque na tela), em pé ou deitado. Não precisa de internet: o three.js vem junto, em `js/vendor/`.
+
+### Instalar como app (PC e celular)
+
+1. Publique a pasta no GitHub Pages. No repositório, abra **Settings → Pages**. Em *Build and deployment*, escolha **Deploy from a branch**, depois a branch `main` e a pasta `/ (root)`, e salve. Em um ou dois minutos o jogo fica em `https://jaapa07.github.io/tennis/`.
+2. Abra esse endereço:
+   - **Android (Chrome):** menu ⋮ → **Instalar app** ou **Adicionar à tela inicial**.
+   - **iPhone (Safari):** botão Compartilhar → **Adicionar à Tela de Início**.
+   - **PC (Chrome ou Edge):** ícone de instalar na barra de endereço → **Instalar**.
+3. O app abre em tela cheia, com ícone próprio, e funciona offline depois da primeira visita.
+
+No navegador comum dá para jogar em tela cheia pelo menu → **Tela cheia** (no celular, ele tenta girar para deitado).
+
+Para testar localmente:
 
 ```bash
 python3 -m http.server 8000
@@ -31,6 +44,8 @@ Na partida:
 
 ```
 index.html        HUD, diálogos, menus, controles de toque
+manifest.webmanifest, sw.js, icons/   app instalável e cache offline
+js/vendor/        three.js r128 (MIT)
 js/core.js        utilidades e buffer de pixels
 js/pixel.js       gerador de sprites (personagens, árvores, torcida)
 js/audio.js       música chiptune e efeitos

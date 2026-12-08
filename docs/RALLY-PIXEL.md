@@ -244,7 +244,13 @@ No título, **2 jogadores** abre uma partida local no mesmo teclado, em qualquer
 | `js/game.js` | Elenco, diálogos, XP e atributos, menu, save, entrada e loop principal |
 | `prototipo/rally-pixel-v1.html` | Primeira versão (só a partida) |
 
-O loop tem passo fixo de 1/60 s. O three.js r128 é carregado do cdnjs (build UMD).
+O loop tem passo fixo de 1/60 s. O three.js r128 (build UMD, licença MIT) vai junto em `js/vendor/`, então o jogo não depende de CDN.
+
+### PC e celular
+- **App instalável (PWA):** `manifest.webmanifest`, ícones em `icons/` e `sw.js`, que guarda os arquivos para jogar offline. O app abre em tela cheia. O service worker só é registrado quando o jogo é servido de um endereço próprio, como o GitHub Pages, e não dentro de um iframe.
+- **Telas:** o layout se ajusta a PC, celular em pé e celular deitado (D-pad e botões menores, diálogo entre os controles). Respeita as bordas do iPhone (`safe-area-inset`).
+- **Tela cheia:** botão no menu, que no celular também tenta travar a tela deitada.
+- **Escala no mapa:** personagens com 1,55 de altura e árvores com 3,15, pinheiros com 3,3 e coqueiros com 3,6, para os bonecos ficarem bem menores que a vegetação.
 
 ## 7. Histórico
 ### Versão 3
@@ -256,6 +262,7 @@ O loop tem passo fixo de 1/60 s. O three.js r128 é carregado do cdnjs (build UM
 6. ✅ Personagens chibi.
 
 ### Versão 4
+0. ✅ App instalável para PC e celular, com layout para tela deitada e personagens menores que as árvores.
 1. ✅ Partidas de simples (1 contra 1), Torneio de Simples e simples no modo 2 jogadores.
 2. ✅ Golpes especiais com barra de energia, cinco especiais para aprender e um especial por rival.
 3. ✅ Ciclo de dia e noite, postes acesos, chuva com efeito na física e descanso no Refúgio.

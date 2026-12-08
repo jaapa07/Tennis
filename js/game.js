@@ -633,6 +633,15 @@
     renderMenu();
   }
   $('#mClose').addEventListener('click', closeMenu);
+  // fullscreen (and landscape lock on phones, where the browser allows it)
+  const canFull = !!document.documentElement.requestFullscreen;
+  $('#mFull').hidden = !canFull;
+  $('#mFull').addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape').catch(() => {}); }
+    } catch (e) {}
+  });
   $('#mMute').addEventListener('click', () => { R.Audio.toggle(); renderMenu(); });
   $('#mAuto').addEventListener('click', () => { st.auto = !st.auto; save(); renderMenu(); });
   $('#mReset').addEventListener('click', () => { if ($('#mReset').dataset.sure) { try { localStorage.removeItem(SAVE); } catch (e) {} location.reload(); } else { $('#mReset').dataset.sure = 1; $('#mReset').textContent = 'Confirmar: apagar progresso'; } });
@@ -734,6 +743,8 @@
     fit(); setScene('world'); renderTitle(); hud();
     requestAnimationFrame(frame);
   }
+  // installable app: offline cache when served from a real web address (not inside the artifact viewer)
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
   window.claude?.hot?.snapshot?.(() => ({ st }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
   RP.debug = { talk: id => TALK[id](), get st() { return st; }, startMatch, startTraining, start2P, press, release, get scene() { return scene; }, get mode() { return mode; }, openMenu, closeMenu, set tab(v) { tab = v; renderMenu(); } };
