@@ -2,6 +2,14 @@
 
 RPG de tênis em pixel art 2.5D feito com **three.js**. Explore a Vila Raquete, a Praia Coral, o Pico Ventania e o Campo do Lago. Converse com os moradores e desafie cinco duplas rivais em quadras de piso duro, grama, saibro, areia e montanha. Ganhe XP e moedas, compre raquetes e tênis e escolha sua dupla. Ajude a Dona Lurdes a achar as bolas perdidas e bata recordes no treino de alvos até a final na Arena Ciano. Jogue duplas ou simples, aprenda golpes especiais e enfrente o dia, a noite e a chuva. Faça as missões da Nina e do Seu Zé e descubra a rival secreta que só aparece à noite na praia. Tem também uma exibição para 2 jogadores no mesmo teclado, em duplas ou simples.
 
+## O que tem no jogo
+
+- **Ato 1, Circuito Ciano:** 5 rivais pela Vila Raquete, Copa Ciano na Arena, Torneio de Simples e a Capitã Maré.
+- **Ato 2, Arquipélago Solar:** três ilhas (Brasa, Névoa e Coroa), 6 rivais, 2 insígnias, a Liga Real de 5 partidas e um chefe secreto.
+- **Ranking Mundial:** 100 tenistas, 12 torneios e 4 Grand Slams. O objetivo é chegar ao nº 1.
+- **Extras:** 6 missões, 20 selos dourados, 24 conquistas, 11 parceiros de dupla, 9 especiais e mais de 25 equipamentos.
+- **Duração estimada:** de 12 a 15 horas para fazer tudo.
+
 ## Como jogar
 
 O jogo roda no PC (teclado) e no celular (controles de toque na tela), em pé ou deitado. Não precisa de internet: o three.js vem junto, em `js/vendor/`.

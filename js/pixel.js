@@ -258,6 +258,16 @@
     b.outline(OUT);
     return b.tex();
   };
+  // golden seal (collectible star)
+  R.sealTex = () => {
+    const b = new R.Buf(13, 13);
+    const pts = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.6 : 6, an = -Math.PI / 2 + i * Math.PI / 5; pts.push([6.5 + Math.cos(an) * r, 6.6 + Math.sin(an) * r]); }
+    const inside = (x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+    for (let y = 0; y < 13; y++) for (let x = 0; x < 13; x++) if (inside(x + 0.5, y + 0.5)) b.px(x, y, y < 6 ? '#fff2a0' : '#ffc928');
+    b.px(5, 5, '#ffffff'); b.px(6, 4, '#ffffff');
+    b.outline(OUT);
+    return b.tex();
+  };
   R.crowdTex = seed => {
     const b = new R.Buf(48, 16), rn = R.seed(seed);
     const skins = ['#f7d6b5', '#e8b48a', '#c98a5d', '#8d5a3b'], shirts = ['#ff5d4f', '#ffd23f', '#3aa0ff', '#ffffff', '#36c46e', '#8a5cf0', '#ff8a1e'], hairs = ['#2b1a12', '#ffcf3a', '#5a3a22', '#1b1b2a', '#c0c0d0'];

@@ -2,14 +2,14 @@
 // The tile map is painted into one pixel texture; buildings, rocks, hedges and props are 3D; plants and people are sprites.
 RP.World = (() => {
   const R = RP, T3 = THREE;
-  const W = 64, H = 56, TS = 16;
+  const W = 128, H = 56, TS = 16, W0 = 64; // W0: the home island; x >= 64 is the Solar Archipelago
   const map = Array.from({ length: H }, () => Array(W).fill('.'));
   const fill = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (map[j] && map[j][i] !== undefined) map[j][i] = c; };
   const at = (x, y) => (map[y] && map[y][x] !== undefined ? map[y][x] : x >= 58 || (y >= 53 && x >= 36) ? 'o' : 'T');
   const round = (x, y, w, h, base) => [[x, y], [x + w - 1, y], [x, y + h - 1], [x + w - 1, y + h - 1]].forEach(([i, j]) => { map[j][i] = base; });
 
   // ---------- layout ----------
-  fill(58, 0, 6, H, 'o'); fill(36, 53, 28, 3, 'o');
+  fill(58, 0, W - 58, H, 'o'); fill(36, 53, 28, 3, 'o');
   fill(46, 13, 12, 40, 's'); fill(36, 50, 22, 3, 's');
   fill(1, 13, 16, 42, 'd');
   fill(1, 11, 57, 2, 'w'); fill(31, 11, 2, 2, 'b');
@@ -25,8 +25,26 @@ RP.World = (() => {
     { id: 'c3', x: 25, y: 29, w: 5, h: 4, hgt: 2.2, wall: '#f6e0cc', trim: '#b5523b', roof: '#c8643c' },
     { id: 'c4', x: 36, y: 29, w: 5, h: 4, hgt: 2.2, wall: '#e2e6f6', trim: '#4a5ab5', roof: '#5a6ad0' },
     { id: 'kiosk', x: 49, y: 17, w: 6, h: 4, hgt: 2.3, wall: '#fdf0d8', trim: '#ff8a3d', roof: '#ff8a3d', sign: 'QUIOSQUE', straw: true },
-    { id: 'cabin', x: 3, y: 31, w: 7, h: 4, hgt: 2.4, wall: '#c89a6a', trim: '#6b3f22', roof: '#7a4a2a', sign: 'REFUGIO', log: true }
+    { id: 'cabin', x: 3, y: 31, w: 7, h: 4, hgt: 2.4, wall: '#c89a6a', trim: '#6b3f22', roof: '#7a4a2a', sign: 'REFUGIO', log: true },
+    // Solar Archipelago: Ilha Brasa (south), Ilha Névoa (north), Ilha Coroa (east)
+    { id: 'pousada', x: 75, y: 37, w: 7, h: 4, hgt: 2.5, wall: '#fbe0c8', trim: '#b5523b', roof: '#c8443a', sign: 'POUSADA' },
+    { id: 'loja2', x: 86, y: 37, w: 6, h: 4, hgt: 2.4, wall: '#fff0d0', trim: '#a8321e', roof: '#e0602a', sign: 'LOJA BRASA' },
+    { id: 'casa5', x: 76, y: 33, w: 4, h: 3, hgt: 2.1, wall: '#f2d8c0', trim: '#7a4a2a', roof: '#a0522d' },
+    { id: 'templo', x: 77, y: 4, w: 7, h: 4, hgt: 2.6, wall: '#dfe8e4', trim: '#3a6a5a', roof: '#4a7a6a', sign: 'TEMPLO', log: true },
+    { id: 'cha', x: 89, y: 5, w: 6, h: 4, hgt: 2.3, wall: '#e8f0e0', trim: '#5a8a4a', roof: '#6a9a5a', sign: 'CASA DE CHA' },
+    { id: 'estadio', x: 107, y: 4, w: 16, h: 6, hgt: 4.8, wall: '#f6f2e6', trim: '#b8860b', roof: '#2a2f6a', sign: 'ESTADIO COROA', arena: true },
+    { id: 'boutique', x: 106, y: 17, w: 6, h: 4, hgt: 2.5, wall: '#f4ecff', trim: '#6a4ab5', roof: '#7a5ad0', sign: 'BOUTIQUE' },
+    { id: 'hotel', x: 117, y: 17, w: 7, h: 4, hgt: 2.8, wall: '#fff6e0', trim: '#b8860b', roof: '#c8a030', sign: 'HOTEL REAL' }
   ];
+  // archipelago ground: sand rims, ash and lava on Brasa, misty moss on Névoa, royal city on Coroa
+  fill(72, 31, 28, 23, 's'); fill(73, 32, 26, 21, '.');
+  fill(92, 32, 7, 11, 'v'); fill(94, 34, 3, 4, 'h');
+  fill(72, 2, 28, 25, 's'); fill(73, 3, 26, 23, 'n');
+  fill(104, 3, 23, 46, 's'); fill(105, 4, 21, 44, '.');
+  fill(68, 44, 5, 2, 'j'); fill(84, 27, 2, 4, 'q'); fill(100, 12, 4, 2, 'u');
+  fill(73, 44, 24, 2, '='); fill(84, 32, 2, 12, '='); fill(84, 46, 2, 6, '=');
+  fill(84, 6, 2, 21, '='); fill(74, 12, 26, 2, '='); fill(80, 8, 2, 4, '=');
+  fill(104, 12, 22, 2, 'p'); fill(113, 10, 4, 36, 'p'); fill(108, 23, 16, 2, 'p'); fill(105, 40, 20, 2, 'p');
   // roads first, buildings and courts over them
   fill(22, 7, 20, 3, 'p'); fill(31, 10, 2, 1, '=');
   fill(2, 26, 50, 2, '='); fill(31, 13, 2, 33, '='); fill(18, 20, 28, 2, '='); fill(18, 33, 28, 2, '=');
@@ -37,7 +55,10 @@ RP.World = (() => {
     { id: 'lawn', x: 35, y: 37, w: 9, h: 7, t: 'g', hedge: true, gate: [39, 36] },
     { id: 'clay', x: 30, y: 46, w: 9, h: 6, t: 'k', hedge: true, gate: [31, 45] },
     { id: 'sand', x: 48, y: 31, w: 8, h: 7, t: 'a' },
-    { id: 'peak', x: 3, y: 15, w: 9, h: 7, t: 'm' }
+    { id: 'peak', x: 3, y: 15, w: 9, h: 7, t: 'm' },
+    { id: 'brasa1', x: 74, y: 47, w: 9, h: 5, t: 'x' }, { id: 'brasa2', x: 87, y: 47, w: 9, h: 5, t: 'x' },
+    { id: 'nevoa1', x: 74, y: 16, w: 9, h: 6, t: 'y' }, { id: 'nevoa2', x: 87, y: 16, w: 9, h: 6, t: 'y' },
+    { id: 'real1', x: 105, y: 28, w: 7, h: 8, t: 'z' }, { id: 'real2', x: 118, y: 28, w: 7, h: 8, t: 'z' }
   ];
   COURTS.forEach(c => {
     if (c.hedge) { fill(c.x - 1, c.y - 1, c.w + 2, c.h + 2, 'f'); map[c.gate[1]][c.gate[0]] = '='; if (c.id === 'clay') map[45][32] = '='; }
@@ -54,20 +75,20 @@ RP.World = (() => {
     if (map[y][x] === '.' && rn() < 0.08) map[y][x] = ',';
     if (map[y][x] === 'd' && rn() < 0.05) map[y][x] = 'e';
   }
-  const busy = '=pBFcfwbjgkamo';
+  const busy = '=pBFcfwbjgkamoqqxyzhu';
   const nearBusy = (x, y, r = 1) => { for (let j = y - r; j <= y + r; j++) for (let i = x - r; i <= x + r; i++) if (busy.includes(at(i, j))) return true; return false; };
   const KEEP = [];
   const keep = (x, y) => KEEP.push([x, y]);
   const kept = (x, y) => KEEP.some(([a, b]) => Math.abs(a - x) < 2 && Math.abs(b - y) < 2);
-  function scatter(n, base, ch, r = 1) {
+  function scatter(n, base, ch, r = 1, x0 = 1, x1 = W0 - 1) {
     for (let k = 0, c = 0; k < n * 20 && c < n; k++) {
-      const x = 1 + Math.floor(rn() * (W - 2)), y = 1 + Math.floor(rn() * (H - 2));
+      const x = x0 + Math.floor(rn() * (x1 - x0)), y = 1 + Math.floor(rn() * (H - 2));
       if (base.includes(at(x, y)) && !nearBusy(x, y, r) && !kept(x, y)) { map[y][x] = ch; c++; }
     }
   }
 
-  let bridgeOpen = false;
-  const solid = (x, y) => { const c = at(Math.floor(x), Math.floor(y)); return 'TNPrwoBFf'.includes(c) || (c === 'b' && !bridgeOpen); };
+  const gates = { b: false, q: false, u: false };
+  const solid = (x, y) => { const c = at(Math.floor(x), Math.floor(y)); return 'TNPrwoBFfh'.includes(c) || gates[c] === false; };
 
   // ---------- ground texture ----------
   let groundBuf = null;
@@ -76,9 +97,9 @@ RP.World = (() => {
     const grass = ['#5cbf4c', '#57b847', '#62c653', '#54b345'], dark = ['#3f9a4a', '#3a9245', '#45a250', '#37893f'];
     const sand = ['#e3c58c', '#dcbc80', '#e8cd98'], beach = ['#f2dca6', '#ecd49a', '#f6e4b4'];
     const stone = ['#d6cfc2', '#dcd5c9', '#cfc8ba'], water = ['#3b8fd8', '#3786d0', '#4096dd'], ocean = ['#2a78c8', '#2672c0', '#2f80d0'];
-    const isGrass = ch => '.,TfeNdr'.includes(ch);
-    const isLand = ch => !'wob'.includes(ch);
-    const COURT = { c: ['#4cc6e2', '#48c0dc'], g: ['#62c258', '#5aba50'], k: ['#d9774a', '#d0703f'], a: ['#efdcaa', '#e8d49e'], m: ['#7b6fd6', '#7468cf'] };
+    const isGrass = ch => '.,TfeNdrnv'.includes(ch);
+    const isLand = ch => !'wobqu'.includes(ch);
+    const COURT = { c: ['#4cc6e2', '#48c0dc'], g: ['#62c258', '#5aba50'], k: ['#d9774a', '#d0703f'], a: ['#efdcaa', '#e8d49e'], m: ['#7b6fd6', '#7468cf'], x: ['#b8432f', '#b03d2a'], y: ['#5e9a72', '#58926b'], z: ['#2b3f9a', '#283a90'] };
     for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) {
       const c = at(tx, ty), ox = tx * TS, oy = ty * TS;
       const nb = [at(tx, ty - 1), at(tx + 1, ty), at(tx, ty + 1), at(tx - 1, ty)];
@@ -117,8 +138,19 @@ RP.World = (() => {
         noise(ocean, 3);
         for (let k = 0; k < 2; k++) b.rect(ox + 2 + Math.floor(rn() * 9), oy + 3 + Math.floor(rn() * 10), 5, 1, '#5aa6e8');
         edge(n => isLand(n) && n !== 'j', '#7cc8f0', 3); edge(n => isLand(n) && n !== 'j', '#ffffff', 1);
-      } else if (c === 'b' || c === 'j') {
-        for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) b.px(ox + x, oy + y, (c === 'b' ? y : x) % 4 === 3 ? '#7a4f2a' : (c === 'b' ? x : y) % 7 === 0 ? '#a06c3c' : '#b98048');
+      } else if (c === 'n') {
+        noise(['#4f9a86', '#4a9280', '#55a08c', '#468a78']);
+        for (let k = 0; k < 4; k++) { const x = ox + 1 + Math.floor(rn() * 14), y = oy + 2 + Math.floor(rn() * 13); b.px(x, y, '#3a7a68'); b.px(x, y - 1, '#6ab8a0'); }
+        if (rn() < 0.1) b.px(ox + 4 + Math.floor(rn() * 8), oy + 4 + Math.floor(rn() * 8), '#e8f4ff');
+      } else if (c === 'v') {
+        noise(['#5a4c4a', '#54464a', '#605250', '#4c4042']);
+        for (let k = 0; k < 3; k++) b.px(ox + Math.floor(rn() * 16), oy + Math.floor(rn() * 16), '#3a2e2e');
+      } else if (c === 'h') {
+        for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) b.px(ox + x, oy + y, ['#ff6a1a', '#ff8a2a', '#ffb03a', '#e8501a'][Math.floor(rn() * 4)]);
+        edge(n => n !== 'h', '#3a2020', 2);
+      } else if ('bjqu'.includes(c)) {
+        const vert = c === 'q';
+        for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) b.px(ox + x, oy + y, ((c === 'b' || c === 'u') ? y : vert ? x : x) % 4 === 3 ? '#7a4f2a' : ((c === 'b' || c === 'u') ? x : y) % 7 === 0 ? '#a06c3c' : '#b98048');
       } else if (COURT[c]) {
         const pal = COURT[c];
         for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) b.px(ox + x, oy + y, c === 'g' ? pal[(tx % 2)] : pal[rn() < 0.5 ? 0 : 1]);
@@ -126,7 +158,7 @@ RP.World = (() => {
     }
     // court markings
     COURTS.forEach(c => {
-      const wl = c.t === 'a' ? '#2f6fb5' : c.t === 'k' ? '#f8efe2' : '#f4fbff';
+      const wl = c.t === 'a' ? '#2f6fb5' : c.t === 'k' ? '#f8efe2' : c.t === 'z' ? '#ffd23f' : c.t === 'x' ? '#ffe2a0' : '#f4fbff';
       const x0 = c.x * TS + 6, y0 = c.y * TS + 6, cw = c.w * TS - 12, ch = c.h * TS - 12;
       b.rect(x0, y0, cw, 1, wl); b.rect(x0, y0 + ch, cw + 1, 1, wl); b.rect(x0, y0, 1, ch, wl); b.rect(x0 + cw, y0, 1, ch, wl);
       b.rect(x0, y0 + 12, cw, 1, wl); b.rect(x0, y0 + ch - 12, cw, 1, wl);
@@ -149,12 +181,13 @@ RP.World = (() => {
   const add = (geo, mat, x, y, z) => { const m = new T3.Mesh(geo, mat); m.position.set(x, y, z); scene.add(m); return m; };
   const lam = c => new T3.MeshLambertMaterial({ color: c });
   let built = false, ground;
+  let lavaGlow = null;
   const flags = [], waters = [], spray = [], pickups = [], ents = [], npcs = [], trail = [], glows = [];
   const BASE_BG = new T3.Color('#2d7a3e');
   let rain = null, rainAmt = 0, rainTo = 0;
   // ambience: dust puffs, critters, cloud shadows, rival "!" emote
   const fx = [], critters = [], clouds = [];
-  let nightF = 0, bubbleK = '', bubbleT = 0, bang = null, bangT = 0, bangOn = null, dustT = 0;
+  let smokeT = 0, nightF = 0, bubbleK = '', bubbleT = 0, bang = null, bangT = 0, bangOn = null, dustT = 0;
   const seenRival = {};
   let player = null, follower = null, bubble, bubbleTx = {};
 
@@ -191,17 +224,18 @@ RP.World = (() => {
     ground = new T3.Mesh(new T3.PlaneGeometry(W, H), new T3.MeshBasicMaterial({ map: paint() }));
     ground.rotation.x = -Math.PI / 2; ground.position.set(W / 2, 0, H / 2); scene.add(ground);
     const outside = new T3.Mesh(new T3.PlaneGeometry(200, 200), new T3.MeshBasicMaterial({ color: '#3f9a3a' }));
-    outside.rotation.x = -Math.PI / 2; outside.position.set(W / 2 - 60, -0.04, H / 2 - 60); scene.add(outside);
+    outside.rotation.x = -Math.PI / 2; outside.position.set(W0 / 2 - 60, -0.04, H / 2 - 60); scene.add(outside);
     const sea = new T3.Mesh(new T3.PlaneGeometry(200, 200), new T3.MeshBasicMaterial({ color: '#2672c0' }));
-    sea.rotation.x = -Math.PI / 2; sea.position.set(W + 100 - 6, -0.05, H / 2 + 40); scene.add(sea);
-    const sea2 = sea.clone(); sea2.position.set(W / 2 + 40, -0.05, H + 100 - 3); scene.add(sea2);
+    sea.rotation.x = -Math.PI / 2; sea.position.set(W0 + 100 - 6, -0.05, H / 2 + 40); scene.add(sea);
+    const sea2 = sea.clone(); sea2.position.set(W0 / 2 + 40, -0.05, H + 100 - 3); scene.add(sea2);
+    const sea3 = sea.clone(); sea3.position.set(W0 + 100, -0.05, -90); scene.add(sea3);
 
     // water sparkle overlays
     const spB = new R.Buf(32, 32), spR = R.seed(3);
     for (let k = 0; k < 7; k++) { const x = Math.floor(spR() * 30), y = Math.floor(spR() * 30); spB.rect(x, y, 2, 1, '#e6f6ff'); }
     const spT = spB.tex(true);
     const wplane = (x, y, w, h, dir) => { const t = spT.clone(); t.needsUpdate = true; t.repeat.set(w / 2, h / 2); const m = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.7, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x + w / 2, 0.01, y + h / 2); scene.add(m); waters.push({ m, dir }); };
-    wplane(1, 11, 30, 2, 1); wplane(33, 11, 25, 2, 1); wplane(19.3, 46.3, 7.4, 5.4, 0); wplane(9.3, 45.3, 5.4, 5.4, 0); wplane(58, 0, 40, 80, -1); wplane(36, 53, 22, 30, -1);
+    wplane(1, 11, 30, 2, 1); wplane(33, 11, 25, 2, 1); wplane(19.3, 46.3, 7.4, 5.4, 0); wplane(9.3, 45.3, 5.4, 5.4, 0); wplane(58, 0, 40, 80, -1); wplane(36, 53, 22, 30, -1); wplane(98, 0, 40, 80, -1); wplane(58, -30, 80, 30, -1);
 
     // buildings
     BLD.forEach(B => {
@@ -255,7 +289,24 @@ RP.World = (() => {
     const glowS = new T3.SpriteMaterial({ map: R.glowTex(), blending: T3.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }); glowS.userData.noTint = true;
     [30.95, 33.05].forEach(x => { add(new T3.BoxGeometry(0.12, 0.12, 2.2), woodM, x, 0.55, 12); [10.95, 12, 13.05].forEach(z => add(new T3.BoxGeometry(0.16, 0.6, 0.16), woodM, x, 0.3, z)); });
     for (let x = 56; x <= 63; x += 1.5) [41.9, 44.1].forEach(z => add(new T3.BoxGeometry(0.18, 0.9, 0.18), woodM, x, 0.2, z));
-    [[25.6, 21.6], [38.4, 21.6], [25.6, 26.4], [21.4, 9.6], [42.6, 9.6], [17.6, 34.6], [45.4, 34.6], [30.4, 44.6], [11.4, 27.6], [52.6, 28.4]].forEach(([x, z]) => { add(new T3.CylinderGeometry(0.06, 0.08, 1.8, 6), lampM, x, 0.9, z); add(new T3.BoxGeometry(0.28, 0.32, 0.28), glowM, x, 1.9, z); blob(x, z, 0.6); const g = new T3.Sprite(glowS); g.scale.set(1.5, 1.5, 1); g.position.set(x, 1.9, z); scene.add(g); glows.push(g); });
+    for (let x = 68; x <= 72.5; x += 1.5) [43.9, 46.1].forEach(z => add(new T3.BoxGeometry(0.18, 0.9, 0.18), woodM, x, 0.2, z));
+    [83.95, 86.05].forEach(x => { add(new T3.BoxGeometry(0.12, 0.12, 4.2), woodM, x, 0.55, 29); [27, 28.4, 29.6, 31].forEach(z => add(new T3.BoxGeometry(0.16, 0.6, 0.16), woodM, x, 0.3, z)); });
+    [11.95, 14.05].forEach(z => { add(new T3.BoxGeometry(4.2, 0.12, 0.12), woodM, 102, 0.55, z); [100, 101.4, 102.6, 104].forEach(x => add(new T3.BoxGeometry(0.16, 0.6, 0.16), woodM, x, 0.3, z)); });
+    // the volcano of Ilha Brasa: a cone over the lava pool, glowing crater
+    const lavaM = new T3.MeshBasicMaterial({ color: '#ff7a2a' }); lavaM.userData.noTint = true;
+    add(new T3.CylinderGeometry(1.1, 3.4, 4.2, 9, 1, true), new T3.MeshLambertMaterial({ color: '#5a4446', flatShading: true }), 95.5, 2.1, 36);
+    add(new T3.CylinderGeometry(1.05, 1.05, 0.1, 9), lavaM, 95.5, 4.1, 36);
+    const lavaS = new T3.SpriteMaterial({ map: R.glowTex(), color: '#ff8a3a', blending: T3.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.5 }); lavaS.userData.noTint = true;
+    [[95.5, 4.4, 36, 3], [94.5, 0.4, 38.2, 1.8], [97, 0.4, 34.5, 1.6]].forEach(([x, y, z, k]) => { const g = new T3.Sprite(lavaS); g.scale.set(k, k, 1); g.position.set(x, y, z); scene.add(g); });
+    lavaGlow = lavaS;
+    // a stone fountain and gold statues for Ilha Coroa
+    add(new T3.CylinderGeometry(0.9, 1, 0.4, 16), stoneM, 115, 0.2, 31.5);
+    add(new T3.CylinderGeometry(0.75, 0.75, 0.05, 16), new T3.MeshLambertMaterial({ color: '#5ab8ff', emissive: '#103a5a' }), 115, 0.4, 31.5);
+    const goldM = new T3.MeshLambertMaterial({ color: '#e8b830', emissive: '#3a2a00' });
+    [[112.5, 26.5], [117.5, 26.5]].forEach(([x, z]) => { add(new T3.BoxGeometry(0.8, 0.6, 0.8), stoneM, x, 0.3, z); add(new T3.SphereGeometry(0.32, 8, 6), goldM, x, 0.95, z); add(new T3.TorusGeometry(0.32, 0.05, 6, 12), goldM, x, 1.1, z + 0.1); });
+    [[25.6, 21.6], [38.4, 21.6], [25.6, 26.4], [21.4, 9.6], [42.6, 9.6], [17.6, 34.6], [45.4, 34.6], [30.4, 44.6], [11.4, 27.6], [52.6, 28.4],
+      [74.6, 43.4], [83.4, 41.6], [86.6, 46.6], [96.6, 43.4], [83.4, 14.6], [86.6, 10.6], [76, 11.4], [97, 11.4],
+      [112.4, 11], [117.6, 11], [112.4, 22], [117.6, 22], [112.4, 38.5], [117.6, 38.5], [106, 25.2], [124, 25.2]].forEach(([x, z]) => { add(new T3.CylinderGeometry(0.06, 0.08, 1.8, 6), lampM, x, 0.9, z); add(new T3.BoxGeometry(0.28, 0.32, 0.28), glowM, x, 1.9, z); blob(x, z, 0.6); const g = new T3.Sprite(glowS); g.scale.set(1.5, 1.5, 1); g.position.set(x, 1.9, z); scene.add(g); glows.push(g); });
     rain = R.makeRain(scene);
     buildAmbience();
     const ur = R.seed(41);
@@ -266,12 +317,15 @@ RP.World = (() => {
       add(new T3.BoxGeometry(0.7, 0.04, 1.4), lam(['#ffffff', cc][i % 2]), x + 0.9, 0.03, z + 0.4);
       blob(x + 0.4, z + 0.3, 1.8);
     });
+    const mkBoat = (bx, bz) => {
     const boat = new T3.Group();
     const hull = new T3.Mesh(new T3.BoxGeometry(1.2, 0.45, 2.8), lam('#ffffff')); hull.position.y = 0.15; boat.add(hull);
     const stripe = new T3.Mesh(new T3.BoxGeometry(1.22, 0.12, 2.82), lam('#ff5d4f')); stripe.position.y = 0.3; boat.add(stripe);
     const mast = new T3.Mesh(new T3.CylinderGeometry(0.04, 0.04, 2.2, 6), woodM); mast.position.y = 1.3; boat.add(mast);
     const sail = new T3.Mesh(new T3.PlaneGeometry(1, 1.5), new T3.MeshLambertMaterial({ color: '#fdf6e3', side: T3.DoubleSide })); sail.position.set(0, 1.4, 0.5); sail.rotation.y = Math.PI / 2; boat.add(sail);
-    boat.position.set(60.5, 0, 47); scene.add(boat); flags.push(boat);
+    boat.position.set(bx, 0, bz); scene.add(boat); flags.push(boat);
+    };
+    mkBoat(60.5, 47); mkBoat(66.6, 46.8);
     const nb = new R.Buf(2, 2); nb.px(0, 0, '#12202a'); nb.px(1, 1, '#12202a');
     const netT = nb.tex(true);
     COURTS.forEach(c => {
@@ -338,9 +392,9 @@ RP.World = (() => {
   function ambience(dt) {
     for (const p of fx) {
       if (p.life <= 0) continue;
-      p.life -= dt; p.x += p.vx * dt; p.z += p.vz * dt; p.vz -= 1.2 * dt;
+      p.life -= dt; p.x += p.vx * dt; p.z += p.vz * dt; p.vz -= (p.z > 3 ? 0.6 : 1.2) * dt;
       if (p.life <= 0) { p.s.visible = false; continue; }
-      p.s.position.set(p.x, Math.max(0.03, p.z), p.y); const k = Math.min(1, p.life * 2.5); p.s.scale.setScalar(0.16 + (1 - k) * 0.2); p.s.material.opacity = k * 0.8;
+      p.s.position.set(p.x, Math.max(0.03, p.z), p.y); const k = Math.min(1, p.life * 2.5); p.s.scale.setScalar(p.z > 3 ? 0.4 + (1.6 - p.life) * 0.5 : 0.16 + (1 - k) * 0.2); p.s.material.opacity = k * 0.8;
     }
     const day = 1 - nightF, wet = rainAmt;
     for (const c of critters) {
@@ -365,6 +419,7 @@ RP.World = (() => {
         c.s.position.set(c.hx + Math.sin(a) * 1.4, 0.5 + Math.sin(a * 1.9) * 0.35, c.hy + Math.cos(a * 1.3) * 1);
       }
     }
+    if ((smokeT -= dt) <= 0) { smokeT = 0.35; const p = fx.find(q => q.life <= 0); if (p && Math.abs(player ? player.x - 95 : 99) < 22) { Object.assign(p, { x: 95.5 + R.rnd(-0.3, 0.3), y: 36, z: 4.3, vx: R.rnd(-0.1, 0.3), vz: 1.6, life: 1.6 }); p.s.material.color.set(nightF > 0.5 ? '#8a6a6a' : '#b8aaa8'); p.s.visible = true; } }
     for (const m of clouds) { m.position.x += dt * (0.5 + wet * 0.6); m.position.z += dt * 0.12; if (m.position.x > W + 8) { m.position.x = -8; m.position.z = 8 + Math.random() * (H - 12); } if (m.position.z > H) m.position.z = 6; m.material.opacity = 0.16 * day + wet * 0.08; }
   }
   const signTx = () => (signTx.t = signTx.t || R.signTex());
@@ -405,9 +460,9 @@ RP.World = (() => {
     e.spr.position.set(e.x, lift, e.y);
     e.spr.visible = !e.hidden; if (e.sh) e.sh.visible = !e.hidden;
   }
-  const REGION = { north: 'Arena Ciano', mountain: 'Pico Ventania', beach: 'Praia Coral', meadow: 'Campo do Lago', village: 'Vila Raquete' };
-  const regionAt = (x, y) => (y < 11 ? 'north' : x < 17 ? 'mountain' : x >= 46 ? 'beach' : y >= 45 ? 'meadow' : 'village');
-  let camX = 22, camY = 22, aspectK = 1, t = 0, target = null, region = null, onRegion = null, onPickup = null;
+  const REGION = { north: 'Arena Ciano', mountain: 'Pico Ventania', beach: 'Praia Coral', meadow: 'Campo do Lago', village: 'Vila Raquete', brasa: 'Ilha Brasa', nevoa: 'Ilha Névoa', coroa: 'Ilha Coroa' };
+  const regionAt = (x, y) => (x >= 64 ? (x >= 100 ? 'coroa' : y < 28.5 ? 'nevoa' : 'brasa') : y < 11 ? 'north' : x < 17 ? 'mountain' : x >= 46 ? 'beach' : y >= 45 ? 'meadow' : 'village');
+  let fogK = 0, camX = 22, camY = 22, aspectK = 1, t = 0, target = null, region = null, onRegion = null, onPickup = null;
 
   return {
     scene, cam, W, H, map, BLD, REGION, regionAt,
@@ -417,7 +472,10 @@ RP.World = (() => {
       items.forEach(p => keep(Math.floor(p.x), Math.floor(p.y)));
       keep(22, 21);
       scatter(70, '.,', 'T'); scatter(55, 'de', 'N'); scatter(26, 'de', 'r'); scatter(24, 's', 'P');
-      defs.concat(items).forEach(d => { const x = Math.floor(d.x), y = Math.floor(d.y); if ('TNPr'.includes(map[y][x])) map[y][x] = x < 17 ? 'd' : x >= 46 ? 's' : '.'; });
+      scatter(34, '.', 'P', 1, 73, 92); scatter(10, '.', 'T', 1, 73, 99); scatter(16, 'v', 'r', 0, 92, 99);
+      scatter(70, 'n', 'N', 1, 73, 99); scatter(12, 'n', 'r', 1, 73, 99);
+      scatter(26, '.', 'T', 1, 105, 126); scatter(14, 's', 'P', 1, 104, 127);
+      defs.concat(items).forEach(d => { const x = Math.floor(d.x), y = Math.floor(d.y); if ('TNPr'.includes(map[y][x])) map[y][x] = x >= 64 ? (x < 100 && y < 27 ? 'n' : '.') : x < 17 ? 'd' : x >= 46 ? 's' : '.'; });
       build();
       player = ent(look, 22, 21.5, 'down');
       follower = ent(partnerLook, 22, 21, 'down');
@@ -426,8 +484,8 @@ RP.World = (() => {
         Object.assign(e, { id: d.id, def: d, home: [d.x, d.y], wander: d.wander, wt: 1 + Math.random() * 2 });
         npcs.push(e);
       });
-      const pt = R.pickupTex();
-      items.forEach(p => { const s = new T3.Sprite(new T3.SpriteMaterial({ map: pt, alphaTest: 0.5 })); s.scale.set(0.55, 0.55, 1); scene.add(s); pickups.push({ ...p, s, sh: blob(p.x, p.y, 0.5) }); });
+      const pt = R.pickupTex(), stT = R.sealTex();
+      items.forEach(p => { const s = new T3.Sprite(new T3.SpriteMaterial({ map: p.kind === 'selo' ? stT : pt, alphaTest: 0.5 })); s.scale.set(0.55, 0.55, 1); scene.add(s); pickups.push({ ...p, s, sh: blob(p.x, p.y, 0.5) }); });
       onRegion = cbs.region; onPickup = cbs.pickup;
     },
     get player() { return player; },
@@ -439,7 +497,8 @@ RP.World = (() => {
       follower.x = x; follower.y = y - 0.6; trail.length = 0;
       camX = x; camY = y; region = null;
     },
-    setBridge(open) { bridgeOpen = open; },
+    setBridge(open) { gates.b = open; },
+    setGate(ch, open) { gates[ch] = open; },
     show(id, on) { const n = this.npc(id); if (n) n.hidden = !on; },
     // hour 0..24, rain 0..1 target; tints the whole town, lights the lamps at night
     setSky(hour, rainOn) {
@@ -448,6 +507,7 @@ RP.World = (() => {
       R.tintScene(scene, sk.tint, BASE_BG);
       nightF = sk.night;
       glows.forEach(g => { g.material.opacity = Math.min(1, sk.night * 1.2) * 0.55; });
+      if (lavaGlow) lavaGlow.opacity = 0.35 + sk.night * 0.45;
       return sk;
     },
     moveNPC(id, x, y, dir) { const n = this.npc(id); if (n) { n.x = x; n.y = y; n.home = [x, y]; if (dir) n.dir = dir; } },
@@ -532,7 +592,8 @@ RP.World = (() => {
       flags.forEach((fl, i) => { if (fl.isGroup) { fl.position.y = Math.sin(t * 1.4) * 0.06; fl.rotation.z = Math.sin(t * 1.1) * 0.04; } else fl.rotation.y = Math.sin(t * 3 + i) * 0.35; });
       waters.forEach((w, i) => { w.m.material.map.offset.set(t * 0.03 * (w.dir || 0.5), Math.sin(t * 0.6 + i) * 0.04 + (w.dir < 0 ? t * 0.02 : 0)); });
       spray.forEach(p => { const k = (t * 0.9 + p.t) % 1; p.s.position.set(32 + Math.cos(p.a) * k * 0.7, 1.25 + k * 0.9 - k * k * 1.3, 24 + Math.sin(p.a) * k * 0.7); });
-      scene.fog.near = 18; scene.fog.far = 38;
+      const mist = region === 'nevoa' ? 1 : 0; fogK = R.lerp(fogK, mist, 0.03);
+      scene.fog.near = 18 - fogK * 8; scene.fog.far = 38 - fogK * 12;
       rainAmt = R.clamp(rainAmt + Math.sign(rainTo - rainAmt) * dt * 0.4, 0, 1);
       rain.update(dt, camX, camY - 2, rainAmt);
       camX = R.lerp(camX, R.clamp(player.x, 9, W - 7), 0.1);

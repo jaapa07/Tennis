@@ -18,13 +18,18 @@ RP.Match = (() => {
     clay: { court: '#d9774a', out: '#c9683f', line: '#f8efe2', e: 1.12, f: 0.86, dust: '#efb08a', name: 'Saibro' },
     grass: { court: '#62c258', out: '#4fae47', line: '#f6fff2', e: 0.8, f: 1.05, name: 'Grama' },
     sand: { court: '#efdcaa', out: '#e6cf98', line: '#2f6fb5', e: 0.72, f: 0.8, dust: '#f6e8c0', name: 'Areia' },
-    peak: { court: '#7b6fd6', out: '#685cc4', line: '#ffffff', e: 1.04, f: 1.08, name: 'Quadra do Pico' }
+    peak: { court: '#7b6fd6', out: '#685cc4', line: '#ffffff', e: 1.04, f: 1.08, name: 'Quadra do Pico' },
+    brasa: { court: '#b8432f', out: '#8f3324', line: '#ffe2a0', e: 1.14, f: 1.1, dust: '#5a4a48', name: 'Brasa' },
+    musgo: { court: '#5e9a72', out: '#4c8560', line: '#eaffef', e: 0.84, f: 0.88, dust: '#9fc8a8', name: 'Musgo' },
+    real: { court: '#2b3f9a', out: '#22337e', line: '#ffd23f', e: 0.96, f: 1.16, name: 'Tapete Real' }
   };
   const VENUE = {
     park: { ground: '#2f8a4a', sky: '#2a7a44' }, meadow: { ground: '#3d9a4a', sky: '#8fd0ff' },
     arena: { ground: '#1d4f7a', sky: '#163e62' }, beach: { ground: '#f0d9a0', sky: '#8fd0ff' },
-    mountain: { ground: '#2f6e40', sky: '#9fc8ef' }
+    mountain: { ground: '#2f6e40', sky: '#9fc8ef' }, volcano: { ground: '#3a2c2a', sky: '#7a5a58' },
+    forest: { ground: '#2f5a4a', sky: '#a8bcc8' }, royal: { ground: '#1a2a5a', sky: '#121e44' }
   };
+  const LIT = { arena: 1, royal: 1 }; // floodlit stadiums
   const $ = s => document.querySelector(s);
   const pos = (m, x, y, z = 0) => m.position.set(x, z, y); // game (x, depth y, height z) -> three
   let scene, cam, built = false, P, ball, S, cfg, done, aspectK = 1;
@@ -40,6 +45,9 @@ RP.Match = (() => {
       if (kind === 'clay' && rn() < 0.05) k -= 0.08;
       if (kind === 'sand') k += (rn() - 0.5) * 0.08 + (Math.sin(x * 0.7 + y * 0.3) > 0.8 ? -0.05 : 0);
       if (kind === 'peak' && (x + y) % 16 === 0) k += 0.04;
+      if (kind === 'brasa' && rn() < 0.04) k += 0.12;
+      if (kind === 'musgo') k += (Math.sin(x * 0.4) + Math.cos(y * 0.3)) * 0.03;
+      if (kind === 'real' && (x % 8 === 0 || y % 8 === 0)) k += 0.03;
       b.px(x, y, R.shade(c, k));
     }
     return (surfCache[kind] = b.tex());
@@ -117,9 +125,23 @@ RP.Match = (() => {
       const m = new T3.Mesh(new T3.ConeGeometry(r, h, 6), new T3.MeshLambertMaterial({ color: '#6a86a8', flatShading: true })); pos(m, x, y, h / 2); mountain.add(m);
       const cap = new T3.Mesh(new T3.ConeGeometry(r * 0.32, h * 0.32, 6), new T3.MeshLambertMaterial({ color: '#f4f8ff', flatShading: true })); pos(cap, x, y, h - h * 0.16 + 0.05); mountain.add(cap);
     });
-    // arena
-    const arena = venues.arena = new T3.Group();
-    const standM = lam('#2c5f8f'), standM2 = lam('#244f78'), ctex = [R.crowdTex(2), R.crowdTex(8), R.crowdTex(13)];
+    // volcano: dark rocks, a smoking cone behind the court
+    const volcano = venues.volcano = new T3.Group();
+    const vrock = new T3.MeshLambertMaterial({ color: '#4a3c3a', flatShading: true });
+    for (let i = 0; i < 18; i++) { const r = new T3.Mesh(new T3.IcosahedronGeometry(0.6 + tr() * 0.9, 0), vrock); pos(r, (i % 2 ? 1 : -1) * (9.6 + tr() * 2.5), -17 + i * 2, 0.3); r.rotation.set(tr() * 3, tr() * 3, 0); volcano.add(r); }
+    ring(volcano, palms, 12, 3.4, 4.4);
+    const cone = new T3.Mesh(new T3.ConeGeometry(26, 30, 7, 1, true), new T3.MeshLambertMaterial({ color: '#4a3436', flatShading: true })); pos(cone, 0, -78, 14); volcano.add(cone);
+    const lavaM = new T3.MeshBasicMaterial({ color: '#ff7a2a' }); lavaM.userData.noTint = true;
+    const crater = new T3.Mesh(new T3.CylinderGeometry(6.2, 6.2, 0.4, 10), lavaM); pos(crater, 0, -78, 28.5); volcano.add(crater);
+    [[-14, -30], [16, -34], [-30, -40]].forEach(([x, y]) => { const l = new T3.Mesh(new T3.PlaneGeometry(5, 3), lavaM); l.rotation.x = -Math.PI / 2; pos(l, x, y, 0.01); volcano.add(l); });
+    // forest: dense pines in the mist
+    const forest = venues.forest = new T3.Group();
+    ring(forest, pines, 40, 2.8, 5);
+    ring(forest, pines, 30, 2.2, 4);
+    // stadiums: Arena Ciano (blue) and Estádio Coroa (navy and gold)
+    const stadium = (name, c1, c2, flagsC) => {
+    const arena = venues[name] = new T3.Group();
+    const standM = lam(c1), standM2 = lam(c2), ctex = [R.crowdTex(2), R.crowdTex(8), R.crowdTex(13)];
     for (let k = 0; k < 4; k++) {
       const h = 0.7 * (k + 1);
       for (const sd of [-1, 1]) {
@@ -132,7 +154,10 @@ RP.Match = (() => {
       const t = ctex[k % 3].clone(); t.needsUpdate = true; t.repeat.set((24 + k * 3.2) / 3, 1);
       const c = new T3.Mesh(new T3.PlaneGeometry(24 + k * 3.2, 1), new T3.MeshBasicMaterial({ map: t, alphaTest: 0.5 })); pos(c, 0, -(17.6 + k * 1.6), h + 0.5); arena.add(c); crowd.push({ m: c, base: h + 0.5, k: k + 8 });
     }
-    [['#ff5d4f', -6], ['#ffd23f', 0], ['#36c46e', 6]].forEach(([col, x]) => { const b = new T3.Mesh(new T3.BoxGeometry(5, 0.7, 0.1), lam(col)); pos(b, x, -16.7, 0.4); arena.add(b); });
+    flagsC.forEach((col, i) => { const b = new T3.Mesh(new T3.BoxGeometry(5, 0.7, 0.1), lam(col)); pos(b, (i - 1) * 6, -16.7, 0.4); arena.add(b); });
+    };
+    stadium('arena', '#2c5f8f', '#244f78', ['#ff5d4f', '#ffd23f', '#36c46e']);
+    stadium('royal', '#2a2f6a', '#3a3f86', ['#ffd23f', '#ffffff', '#ffd23f']);
     Object.values(venues).forEach(g => { g.visible = false; scene.add(g); });
 
     // ball machine for training
@@ -538,7 +563,7 @@ RP.Match = (() => {
       groundM.color.set(v.ground); scene.background = new T3.Color(v.sky); scene.fog.color.set(v.sky);
       [groundM, outM, lineM].forEach(m => { m.userData.c0 = null; });
       const sk = R.sky(cfg.hour, cfg.rain ? 1 : 0);
-      tint = sk.tint.clone().lerp(new T3.Color(1, 1, 1), c.venue === 'arena' ? 0.65 : 0.3); // floodlights
+      tint = sk.tint.clone().lerp(new T3.Color(1, 1, 1), LIT[c.venue] ? 0.65 : 0.3); // floodlights
       R.tintScene(scene, tint, new T3.Color(v.sky));
       machine.visible = training;
       $('#n0').textContent = c.names[0]; $('#n1').textContent = c.names[1];

@@ -29,12 +29,41 @@
     ze: { skin: '#b9784f', hair: '#e8e8e8', style: 'cap', cap: '#f4e2b0', shirt: '#3a7bd5', trim: '#ffffff', shorts: '#4a4a5a' },
     tome: { skin: '#e8c09a', hair: '#ffffff', style: 'short', shirt: '#8a5a32', trim: '#e8c070', shorts: '#4a3a2a' },
     capita: { skin: '#b9784f', hair: '#e8f4ff', style: 'long', shirt: '#1f4f8a', trim: '#7ad8ff', shorts: '#1f4f8a', skirt: true, band: '#7ad8ff', racket: '#2fb0ff', eye: '#2fb0ff' },
+    // Solar Archipelago
+    gael: { skin: '#c98a5d', hair: '#ff5d1a', style: 'spiky', shirt: '#c8443a', trim: '#ffd23f', shorts: '#3a2a2a', band: '#ffd23f', racket: '#c8443a' },
+    tita: { skin: '#f2c7a0', hair: '#2b1a12', style: 'buns', shirt: '#c8443a', trim: '#ffd23f', shorts: '#3a2a2a', skirt: true, racket: '#c8443a' },
+    jade: { skin: '#e8c09a', hair: '#1b1b2a', style: 'long', shirt: '#2e9e7b', trim: '#ffffff', shorts: '#1f5a4a', skirt: true, band: '#2e9e7b', racket: '#2e9e7b', eye: '#2e9e7b' },
+    fogareu: { skin: '#8d5a3b', hair: '#ffffff', style: 'short', shirt: '#ff7a2a', trim: '#3a2a2a', shorts: '#3a2a2a', band: '#ff5d1a', racket: '#ff7a2a' },
+    cinza: { skin: '#b9784f', hair: '#6a6a6a', style: 'bob', shirt: '#5a5a6a', trim: '#ff7a2a', shorts: '#3a3a4a', racket: '#5a5a6a' },
+    lis: { skin: '#f7d6b5', hair: '#b8e0ff', style: 'pony', shirt: '#4a8a7a', trim: '#e8f4ff', shorts: '#2a5a4a', skirt: true, racket: '#4a8a7a', eye: '#4a8aa8' },
+    bruma: { skin: '#c98a5d', hair: '#e8e8e8', style: 'short', shirt: '#4a8a7a', trim: '#e8f4ff', shorts: '#2a5a4a', racket: '#4a8a7a' },
+    oto: { skin: '#8d5a3b', hair: '#3a5a2a', style: 'afro', shirt: '#6a9a5a', trim: '#ffffff', shorts: '#3a5a2a', racket: '#6a9a5a' },
+    neblina: { skin: '#f2c7a0', hair: '#d8e8f0', style: 'long', shirt: '#e8f0f4', trim: '#5a8aa8', shorts: '#5a8aa8', skirt: true, band: '#5a8aa8', racket: '#5a8aa8', eye: '#5a8aa8' },
+    ravi: { skin: '#b9784f', hair: '#1b1b2a', style: 'short', shirt: '#6a4ab5', trim: '#ffd23f', shorts: '#2a2a3e', racket: '#6a4ab5' },
+    sora: { skin: '#f7d6b5', hair: '#ff9de2', style: 'long', shirt: '#ffffff', trim: '#ff4fa0', shorts: '#ff4fa0', skirt: true, racket: '#ff4fa0' },
+    kai: { skin: '#e8c09a', hair: '#ff9de2', style: 'spiky', shirt: '#ffffff', trim: '#ff4fa0', shorts: '#ff4fa0', racket: '#ff4fa0' },
+    ivo: { skin: '#e8b48a', hair: '#7a4a2a', style: 'cap', cap: '#2a2f6a', shirt: '#2a2f6a', trim: '#ffd23f', shorts: '#ffffff', racket: '#2a2f6a' },
+    elis: { skin: '#8d5a3b', hair: '#ffd23f', style: 'buns', shirt: '#b8860b', trim: '#ffffff', shorts: '#ffffff', skirt: true, band: '#ffffff', racket: '#b8860b' },
+    noa: { skin: '#c98a5d', hair: '#ffd23f', style: 'short', shirt: '#b8860b', trim: '#ffffff', shorts: '#ffffff', racket: '#b8860b' },
+    leandro: { skin: '#e8c09a', hair: '#ffd23f', style: 'spiky', shirt: '#ffffff', trim: '#b8860b', shorts: '#2a2f6a', band: '#b8860b', racket: '#ffd23f', eye: '#b8860b' },
+    sombra: { skin: '#7a7a9a', hair: '#1b1b2a', style: 'long', shirt: '#1b1b2a', trim: '#8a5cf0', shorts: '#1b1b2a', racket: '#8a5cf0', eye: '#ff4fa0' },
+    bel: { skin: '#f2c7a0', hair: '#ff8a1e', style: 'bob', shirt: '#3a7bd5', trim: '#ffffff', shorts: '#2a3a6a', skirt: true },
+    rosa: { skin: '#c98a5d', hair: '#5a3a22', style: 'buns', shirt: '#f0a020', trim: '#ffffff', shorts: '#8a4a2a', skirt: true },
+    toni: { skin: '#e8b48a', hair: '#3a2a1a', style: 'short', shirt: '#e0602a', trim: '#ffffff', shorts: '#4a3a2a' },
+    pepe: { skin: '#b9784f', hair: '#2b1a12', style: 'spiky', shirt: '#ffd23f', trim: '#c8443a', shorts: '#3a5aa8' },
+    flor: { skin: '#f7d6b5', hair: '#e8e8e8', style: 'buns', shirt: '#6a9a5a', trim: '#ffffff', shorts: '#3a5a2a', skirt: true },
+    lu: { skin: '#b9784f', hair: '#1b1b2a', style: 'bob', shirt: '#7a5ad0', trim: '#ffd23f', shorts: '#2a2a3e', skirt: true },
+    vigia: { skin: '#c98a5d', hair: '#2b1a12', style: 'cap', cap: '#c8443a', shirt: '#c8443a', trim: '#ffd23f', shorts: '#2a2a3a' },
+    sentinela: { skin: '#e8c09a', hair: '#3a2a1a', style: 'cap', cap: '#2a2f6a', shirt: '#2a2f6a', trim: '#ffd23f', shorts: '#2a2a3a' },
     // 2P exhibition outfit for player 2
     p2: { skin: '#f2c7a0', hair: '#ff5d4f', style: 'spiky', shirt: '#36c46e', trim: '#ffffff', shorts: '#1f5a3a', band: '#ffffff', racket: '#36c46e' },
     p2b: { skin: '#8d5a3b', hair: '#1b1b2a', style: 'buns', shirt: '#36c46e', trim: '#ffd23f', shorts: '#1f5a3a', skirt: true, racket: '#36c46e' }
   };
   Object.keys(LOOK).forEach(k => { LOOK[k].id = k; });
-  const NAME = { tuca: 'Tuca', lia: 'Lia', marta: 'Treinadora Marta', bento: 'Bento', pipo: 'Pipo', nino: 'Nino', duda: 'Duda', zara: 'Zara', kenji: 'Kenji', rafa: 'Rafa', iara: 'Iara', davi: 'Davi', bia: 'Bia Faísca', teo: 'Téo', otavio: 'Otávio Trovão', vera: 'Vera', guarda: 'Guarda Rui', lurdes: 'Dona Lurdes', caio: 'Caio', nina: 'Nina', lojista: 'Dona Cida', ze: 'Seu Zé', tome: 'Velho Tomé', capita: 'Capitã Maré', sign: 'Placa', p2: 'J2', p2b: 'J2' };
+  const NAME = { tuca: 'Tuca', lia: 'Lia', marta: 'Treinadora Marta', bento: 'Bento', pipo: 'Pipo', nino: 'Nino', duda: 'Duda', zara: 'Zara', kenji: 'Kenji', rafa: 'Rafa', iara: 'Iara', davi: 'Davi', bia: 'Bia Faísca', teo: 'Téo', otavio: 'Otávio Trovão', vera: 'Vera', guarda: 'Guarda Rui', lurdes: 'Dona Lurdes', caio: 'Caio', nina: 'Nina', lojista: 'Dona Cida', ze: 'Seu Zé', tome: 'Velho Tomé', capita: 'Capitã Maré', sign: 'Placa',
+    gael: 'Gael', tita: 'Tita', jade: 'Jade', fogareu: 'Mestre Fogaréu', cinza: 'Cinza', lis: 'Lis', bruma: 'Bruma', oto: 'Oto', neblina: 'Sábia Neblina',
+    ravi: 'Duque Ravi', sora: 'Lady Sora', kai: 'Kai', ivo: 'Barão Ivo', elis: 'Rainha Elis', noa: 'Noa', leandro: 'Rei Leandro', sombra: 'Sombra',
+    bel: 'Locutora Bel', rosa: 'Dona Rosa', toni: 'Seu Toninho', pepe: 'Pepe', flor: 'Dona Flor', lu: 'Madame Lu', vigia: 'Vigia Duda Brasa', sentinela: 'Sentinela Real', ze2: 'Seu Zé', bel2: 'Locutora Bel', vigia2: 'Vigia Névoa', hotel: 'Recepcionista', p2: 'J2', p2b: 'J2' };
 
   const RIVALS = {
     treino: { id: 'marta', partner: 'bento', surface: 'hard', venue: 'park', games: 1, xp: 20, coins: 10, ai: { spd: 0.75, err: 0.2, pow: 0.85 } },
@@ -60,6 +89,32 @@
   RIVALS.capita = { id: 'capita', partner: null, surface: 'sand', venue: 'beach', games: 3, xp: 200, coins: 200, singles: true, ai: { spd: 1.12, err: 0.05, pow: 1.12 },
     hi: ['Hm. Uma tenista na minha praia a esta hora? Sou a Capitã Maré.', 'O Zé contou que você consertou o barco dele. Aqui só jogo simples, sob a lua. Encara?'],
     won: ['A maré virou a seu favor... Leve a minha jogada: Maré Alta. Use com sabedoria.'], lost: ['A maré sempre volta. E você também, imagino.'] };
+  Object.assign(RIVALS, {
+    gael: { id: 'gael', partner: 'tita', surface: 'brasa', venue: 'volcano', games: 2, xp: 300, coins: 150, ai: { spd: 1.1, err: 0.06, pow: 1.1 }, req: () => st.arch, reqText: 'Chegou agora? Descansa um pouco e depois a gente joga.',
+      hi: ['Bem-vinda à Ilha Brasa! Aqui a quadra é de pedra vulcânica: a bola quica alto e voa.', 'Eu e a Tita somos a dupla mais quente do porto. Encara?'],
+      won: ['Você joga quente mesmo! A Tita vai querer ser sua dupla.', 'O Mestre Fogaréu, perto do vulcão, só joga com quem venceu eu e a Jade.'], lost: ['Queimou a largada, hein? Volta depois!'] },
+    jade: { id: 'jade', partner: 'tita', surface: 'brasa', venue: 'volcano', games: 2, xp: 320, coins: 160, singles: true, ai: { spd: 1.13, err: 0.055, pow: 1.12 }, req: () => st.arch, reqText: '...',
+      hi: ['Jade. Eu só jogo simples: sem dupla para culpar.', 'Na Brasa, quem hesita perde. Vamos?'], won: ['Hm. Você é boa. O Mestre vai gostar de você.'], lost: ['Hesitou. Eu avisei.'] },
+    fogareu: { id: 'fogareu', partner: 'cinza', surface: 'brasa', venue: 'volcano', games: 3, xp: 450, coins: 250, ai: { spd: 1.16, err: 0.045, pow: 1.17 }, req: () => st.beat.gael && st.beat.jade, reqText: 'Primeiro vença o Gael e a Jade. Depois venha falar com este velho.',
+      hi: ['Então você é a campeã da Copa Ciano. Eu treinei o Otávio, sabia?', 'Aqui ao pé do vulcão eu guardo a Insígnia Brasa. Eu e o Cinza vamos ver do que você é feita.'],
+      won: ['Ha! Fazia anos que ninguém me vencia. A Insígnia Brasa é sua.', 'Leve também meu golpe, o Vulcão. E a ponte para a Ilha Névoa está aberta, ao norte.'], lost: ['O fogo ainda está baixo em você. Treine e volte.'] },
+    lis: { id: 'lis', partner: 'bruma', surface: 'musgo', venue: 'forest', games: 2, xp: 380, coins: 180, ai: { spd: 1.17, err: 0.045, pow: 1.15 }, req: () => st.beat.fogareu, reqText: 'A ponte só abre para quem tem a Insígnia Brasa.',
+      hi: ['Shhh... na Névoa a gente joga em silêncio. O musgo segura a bola e ela quica baixinho.', 'Eu e a Bruma topamos uma partida. Mas fale baixo, tá?'], won: ['Que lindo jogo. A Bruma vai querer jogar com você.'], lost: ['A névoa confunde, não é? Volte quando enxergar melhor.'] },
+    oto: { id: 'oto', partner: 'bruma', surface: 'musgo', venue: 'forest', games: 2, xp: 400, coins: 190, singles: true, ai: { spd: 1.19, err: 0.04, pow: 1.16 }, req: () => st.beat.fogareu, reqText: 'Ainda não. Traga a Insígnia Brasa.',
+      hi: ['Eu sou o Oto. Corro atrás de toda bola, até das impossíveis.', 'Simples, só eu e você. Pronta?'], won: ['Ufa! Essa você buscou longe. A Sábia Neblina te espera no Templo.'], lost: ['Tô fresquinho ainda! Volta quando quiser.'] },
+    neblina: { id: 'neblina', partner: 'bruma', surface: 'musgo', venue: 'forest', games: 3, xp: 550, coins: 300, singles: true, ai: { spd: 1.21, err: 0.035, pow: 1.18 }, req: () => st.beat.lis && st.beat.oto, reqText: 'Vença a Lis e o Oto. Depois, a névoa vai se abrir para você.',
+      hi: ['Bem-vinda ao Templo da Névoa, Tuca. Eu vi você chegar de longe.', 'Quem vence a névoa enxerga a bola antes dela existir. Uma partida de simples. Venha.'],
+      won: ['Você enxergou. A Insígnia Névoa é sua, e o meu golpe também: Bruma.', 'A ponte para a Ilha Coroa está aberta, a leste. Lá acontece a Liga Real.'], lost: ['Feche os olhos e escute a bola. Depois volte.'] },
+    ravi: { id: 'ravi', partner: 'kai', surface: 'real', venue: 'royal', games: 2, xp: 300, coins: 150, singles: true, liga: true, ai: { spd: 1.22, err: 0.035, pow: 1.2 }, hi: ['Duque Ravi, primeiro do Quarteto Real. Nada pessoal, campeã.'], won: ['Elegante. Siga em frente.'], lost: ['A Liga não perdoa.'] },
+    sora: { id: 'sora', partner: 'kai', surface: 'real', venue: 'royal', games: 2, xp: 300, coins: 150, liga: true, ai: { spd: 1.23, err: 0.03, pow: 1.2 }, hi: ['Lady Sora e Kai! Duplas, querida. Traga sua parceira.'], won: ['Que química! Kai, você viu isso?'], lost: ['Ah, que pena. A gente se vê na próxima Liga.'] },
+    ivo: { id: 'ivo', partner: 'kai', surface: 'real', venue: 'royal', games: 2, xp: 300, coins: 150, singles: true, liga: true, ai: { spd: 1.25, err: 0.03, pow: 1.22 }, hi: ['Barão Ivo. Meu saque já derrubou campeões. Prepare-se.'], won: ['Impossível... meu saque...'], lost: ['Como eu disse.'] },
+    elis: { id: 'elis', partner: 'noa', surface: 'real', venue: 'royal', games: 2, xp: 300, coins: 150, liga: true, ai: { spd: 1.26, err: 0.028, pow: 1.24 }, hi: ['Rainha Elis. Eu e o Noa somos a última muralha antes do Rei.'], won: ['A muralha caiu. O Rei está esperando.'], lost: ['A muralha segue de pé.'] },
+    leandro: { id: 'leandro', partner: 'noa', surface: 'real', venue: 'royal', games: 3, xp: 400, coins: 200, singles: true, liga: true, ai: { spd: 1.28, err: 0.025, pow: 1.26 }, hi: ['Então você é a Tuca. Eu sou o Rei Leandro, campeão da Liga Solar há sete anos.', 'Sete anos sem perder um set. Mostre por que veio até aqui.'], won: ['...Então é assim que é perder. Obrigado, Tuca. A coroa é sua.'], lost: ['Ainda não, menina. Mas você chega lá.'] },
+    sombra: { id: 'sombra', partner: 'bruma', surface: 'musgo', venue: 'forest', games: 3, xp: 700, coins: 500, singles: true, ai: { spd: 1.32, err: 0.02, pow: 1.3 }, req: () => st.ligaWon, reqText: '...',
+      hi: ['...', 'Você venceu o Rei. Mas ainda não me venceu.', 'Uma partida, sob a névoa da meia-noite.'], won: ['...Enfim. A sombra é sua. Leve o Eclipse.'], lost: ['A névoa é minha casa.'] }
+  });
+  const ACT2 = ['gael', 'jade', 'fogareu', 'lis', 'oto', 'neblina'];
+  const LIGA = ['ravi', 'sora', 'ivo', 'elis', 'leandro'];
   const ORDER = ['pipo', 'duda', 'kenji', 'iara', 'bia'];
   // special shots: Tuca learns one from some rivals; every rival has its own
   const SPECS = {
@@ -67,10 +122,16 @@
     curva: { n: 'Curva Cometa', k: 'spC', d: 'faz uma curva no ar', by: 'duda' },
     gelo: { n: 'Gota de Gelo', k: 'spG', d: 'quica baixinho e morre', by: 'kenji' },
     trovao: { n: 'Trovão', k: 'spT', d: 'pancada que quica altíssimo', by: 'bia' },
-    mare: { n: 'Maré Alta', k: 'spT', d: 'pancada que quica altíssimo e longe', by: 'capita' }
+    mare: { n: 'Maré Alta', k: 'spT', d: 'pancada que quica altíssimo e longe', by: 'capita' },
+    vulcao: { n: 'Vulcão', k: 'spF', d: 'bola de fogo que explode no quique', by: 'fogareu' },
+    bruma: { n: 'Bruma', k: 'spC', d: 'curva que some na névoa', by: 'neblina' },
+    real: { n: 'Golpe Real', k: 'spT', d: 'pancada dourada, quique altíssimo', by: 'leandro' },
+    eclipse: { n: 'Eclipse', k: 'spG', d: 'bola escura que morre no chão', by: 'sombra' }
   };
-  const RSPEC = { marta: ['Saque Mestre', 'spT'], pipo: ['Bola Foguete', 'spF'], duda: ['Folha Seca', 'spC'], kenji: ['Gota de Gelo', 'spG'], iara: ['Onda Coral', 'spC'], bia: ['Faísca', 'spF'], otavio: ['Trovão Ciano', 'spT'], capita: ['Maré Alta', 'spT'], p2: ['Curva Rubi', 'spC'] };
-  const rspec = id => ({ n: RSPEC[id][0], k: RSPEC[id][1] });
+  const RSPEC = { marta: ['Saque Mestre', 'spT'], pipo: ['Bola Foguete', 'spF'], duda: ['Folha Seca', 'spC'], kenji: ['Gota de Gelo', 'spG'], iara: ['Onda Coral', 'spC'], bia: ['Faísca', 'spF'], otavio: ['Trovão Ciano', 'spT'], capita: ['Maré Alta', 'spT'], p2: ['Curva Rubi', 'spC'],
+    gael: ['Labareda', 'spF'], jade: ['Chicote Jade', 'spC'], fogareu: ['Vulcão', 'spF'], lis: ['Garoa', 'spG'], oto: ['Bumerangue', 'spC'], neblina: ['Bruma', 'spC'],
+    ravi: ['Florete', 'spC'], sora: ['Pétala', 'spG'], ivo: ['Canhão', 'spF'], elis: ['Muralha', 'spT'], leandro: ['Golpe Real', 'spT'], sombra: ['Eclipse', 'spG'], rk: ['Golpe de Ouro', 'spF'] };
+  const rspec = id => ({ n: (RSPEC[id] || RSPEC.rk)[0], k: (RSPEC[id] || RSPEC.rk)[1] });
   const DIFF = [['Fácil', { spd: 0.9, err: 1.5, pow: 0.93 }], ['Normal', { spd: 1, err: 1, pow: 1 }], ['Difícil', { spd: 1.06, err: 0.7, pow: 1.05 }]];
   // singles cup: three singles matches in a row in the Arena, after the title
   const CUP = ['kenji', 'bia', 'otavio'];
@@ -83,7 +144,12 @@
     zara: { spd: 1.08, err: 0.06, pow: 0.96, by: 'duda', d: 'Muito rápida, golpes leves' },
     rafa: { spd: 0.96, err: 0.03, pow: 1, by: 'kenji', d: 'Quase nunca erra' },
     davi: { spd: 1.04, err: 0.05, pow: 1.02, by: 'iara', d: 'Rápido e firme' },
-    teo: { spd: 1.08, err: 0.04, pow: 1.08, by: 'bia', d: 'O mais completo da vila' }
+    teo: { spd: 1.08, err: 0.04, pow: 1.08, by: 'bia', d: 'O mais completo da vila' },
+    tita: { spd: 1.1, err: 0.04, pow: 1.06, by: 'gael', d: 'Rápida e corajosa na rede' },
+    cinza: { spd: 1.04, err: 0.03, pow: 1.14, by: 'fogareu', d: 'Golpes pesados de veterano' },
+    bruma: { spd: 1.13, err: 0.03, pow: 1.06, by: 'lis', d: 'Silenciosa e muito rápida' },
+    kai: { spd: 1.16, err: 0.03, pow: 1.1, by: 'sora', d: 'Reflexo de elite' },
+    noa: { spd: 1.14, err: 0.022, pow: 1.16, by: 'elis', d: 'O parceiro perfeito' }
   };
   const ITEMS = {
     leve: { n: 'Raquete Leve', slot: 'racket', price: 60, b: { c: 1 }, d: '+1 Controle' },
@@ -94,8 +160,28 @@
     mare: { n: 'Raquete Maré', slot: 'racket', price: 0, b: { f: 1, c: 1 }, d: '+1 Força, +1 Controle', gift: true },
     bone: { n: 'Boné da Nina', slot: 'acc', price: 0, b: { c: 1, s: 1 }, d: '+1 Controle, +1 Saque', gift: true },
     estrela: { n: 'Raquete Estrela', slot: 'racket', price: 0, b: { f: 1, c: 1, s: 1 }, d: '+1 Força, +1 Controle, +1 Saque', gift: true },
-    munhe: { n: 'Munhequeira', slot: 'acc', price: 50, b: { s: 1 }, d: '+1 Saque' }
+    munhe: { n: 'Munhequeira', slot: 'acc', price: 50, b: { s: 1 }, d: '+1 Saque' },
+    rbrasa: { n: 'Raquete Brasa', slot: 'racket', price: 320, b: { f: 2, c: 1 }, d: '+2 Força, +1 Controle' },
+    vento: { n: 'Tênis Vento', slot: 'shoes', price: 300, b: { v: 2 }, d: '+2 Velocidade' },
+    ouro: { n: 'Munhequeira de Ouro', slot: 'acc', price: 300, b: { s: 2 }, d: '+2 Saque' },
+    faixa: { n: 'Faixa Brasa', slot: 'acc', price: 260, b: { f: 1, v: 1 }, d: '+1 Força, +1 Velocidade' },
+    rreal: { n: 'Raquete Real', slot: 'racket', price: 1100, b: { f: 3, c: 2 }, d: '+3 Força, +2 Controle' },
+    cometa: { n: 'Tênis Cometa', slot: 'shoes', price: 1000, b: { v: 3, c: 1 }, d: '+3 Velocidade, +1 Controle' },
+    freal: { n: 'Faixa Real', slot: 'acc', price: 900, b: { c: 2, s: 2 }, d: '+2 Controle, +2 Saque' },
+    tita2: { n: 'Raquete Titã', slot: 'racket', price: 1400, b: { f: 4, c: -1, s: 1 }, d: '+4 Força, −1 Controle, +1 Saque' },
+    tnevoa: { n: 'Tênis Névoa', slot: 'shoes', price: 0, b: { v: 1, c: 2 }, d: '+1 Velocidade, +2 Controle', gift: true },
+    autog: { n: 'Raquete Autografada', slot: 'racket', price: 0, b: { f: 2, s: 1 }, d: '+2 Força, +1 Saque', gift: true },
+    cselo: { n: 'Coroa de Selos', slot: 'acc', price: 0, b: { f: 1, v: 1, c: 1, s: 1 }, d: '+1 em tudo', gift: true },
+    eclipse: { n: 'Raquete Eclipse', slot: 'racket', price: 0, b: { f: 3, c: 3, s: 1 }, d: '+3 Força, +3 Controle, +1 Saque', gift: true },
+    rouro: { n: 'Raquete de Ouro', slot: 'racket', price: 0, b: { f: 3, c: 2, s: 2 }, d: '+3 Força, +2 Controle, +2 Saque', gift: true },
+    solar: { n: 'Tênis Solares', slot: 'shoes', price: 0, b: { v: 3, c: 2 }, d: '+3 Velocidade, +2 Controle', gift: true },
+    pao: { n: 'Avental da Rosa', slot: 'acc', price: 0, b: { v: 1, s: 1 }, d: '+1 Velocidade, +1 Saque', gift: true }
   };
+  const SHOP2 = ['rbrasa', 'vento', 'ouro', 'faixa'], SHOP3 = ['rreal', 'cometa', 'freal', 'tita2'];
+  // golden seals hidden on both maps (Madame Lu collects them)
+  const SELOS = [[5.5, 52.5], [14.5, 15.5], [57.5, 14.5], [44.5, 51.5], [2.5, 3.5], [55.5, 4.5], [27.5, 53.5], [15.5, 40.5],
+    [73.5, 32.5], [97.5, 51.5], [92.5, 41.5], [79.5, 52.5], [73.5, 3.5], [97.5, 24.5], [97.5, 3.5], [76.5, 24.5], [105.5, 4.5], [125.5, 47.5], [105.5, 46.5], [125.5, 4.5]]
+    .map(([x, y], i) => ({ id: 's' + i, x, y, kind: 'selo' }));
   const SLOT = { racket: 'Raquete', shoes: 'Tênis', acc: 'Acessório' };
   const SHOP = ['leve', 'pesada', 'turbo', 'munhe', 'trovao'];
   // Dona Lurdes's lost balls
@@ -104,11 +190,54 @@
     { id: 'b4', x: 47.5, y: 50.5 }, { id: 'b5', x: 24.5, y: 49.3 }, { id: 'b6', x: 44.5, y: 35.5 }
   ];
 
+  // ---------- world ranking ----------
+  const TIERS = [
+    { n: 'Challenger', p: 120, rounds: 3, need: 100, coins: 50, xp: 50 },
+    { n: 'Série 250', p: 250, rounds: 3, need: 90, coins: 90, xp: 75 },
+    { n: 'Série 500', p: 500, rounds: 4, need: 60, coins: 150, xp: 105 },
+    { n: 'Masters', p: 1000, rounds: 4, need: 35, coins: 250, xp: 150 },
+    { n: 'Grand Slam', p: 2000, rounds: 5, need: 15, coins: 400, xp: 210 }
+  ];
+  const TOURS = [
+    { id: 'cvila', n: 'Challenger da Vila', t: 0, surface: 'hard', venue: 'park' },
+    { id: 'cpraia', n: 'Challenger da Praia', t: 0, surface: 'sand', venue: 'beach' },
+    { id: 'l250', n: 'Série 250 do Lago', t: 1, surface: 'clay', venue: 'meadow' },
+    { id: 'b250', n: 'Série 250 da Brasa', t: 1, surface: 'brasa', venue: 'volcano', arch: true },
+    { id: 'v500', n: 'Série 500 Ventania · Duplas', t: 2, surface: 'peak', venue: 'mountain', dbl: true },
+    { id: 'n500', n: 'Série 500 da Névoa', t: 2, surface: 'musgo', venue: 'forest', arch: true },
+    { id: 'mciano', n: 'Masters Ciano', t: 3, surface: 'hard', venue: 'arena' },
+    { id: 'mcoroa', n: 'Masters Coroa · Duplas', t: 3, surface: 'real', venue: 'royal', dbl: true, arch: true },
+    { id: 'gareia', n: 'Aberto da Areia', t: 4, surface: 'sand', venue: 'beach', slam: true },
+    { id: 'ggrama', n: 'Clássico da Grama', t: 4, surface: 'grass', venue: 'park', slam: true },
+    { id: 'gsaibro', n: 'Aberto do Saibro', t: 4, surface: 'clay', venue: 'meadow', slam: true },
+    { id: 'gciano', n: 'Aberto Ciano', t: 4, surface: 'hard', venue: 'arena', slam: true }
+  ];
+  const SLAMS = TOURS.filter(t => t.slam).map(t => t.id);
+  const aiPts = i => Math.round(12000 * Math.pow(0.953, i - 1));
+  const FIRST = ['Alan', 'Bruna', 'Cauã', 'Dani', 'Enzo', 'Fabi', 'Gui', 'Helô', 'Ícaro', 'Júlia', 'Léo', 'Malu', 'Nico', 'Olívia', 'Pedro', 'Quézia', 'Rui', 'Sofia', 'Tomás', 'Uli', 'Vivi', 'Wil', 'Yara', 'Zeca', 'Lara', 'Mateus', 'Nara', 'Otto', 'Paula', 'Raul', 'Sami', 'Tati', 'Vini', 'Bela', 'Caco', 'Dora', 'Edu', 'Fê', 'Gabi', 'Hugo', 'Iris', 'João', 'Kika', 'Luan', 'Maya', 'Nina R.', 'Oli', 'Pri'];
+  const LAST = ['Lima', 'Rocha', 'Prado', 'Vento', 'Marés', 'Sol', 'Brito', 'Campos', 'Torres', 'Nunes', 'Reis', 'Pires', 'Dias', 'Lobo', 'Neves', 'Serra', 'Costa', 'Melo', 'Luz', 'Brisa'];
+  const SKINS = ['#f7d6b5', '#f2c7a0', '#e8c09a', '#e8b48a', '#c98a5d', '#b9784f', '#8d5a3b'], HAIRS = ['#1b1b2a', '#2b1a12', '#5a3a22', '#7a4a2a', '#ffcf3a', '#ff8a1e', '#e8e8e8', '#ff4fa0', '#36c46e', '#3a6ad8', '#b23a8a'];
+  const CLOTH = ['#3aa0ff', '#ff5d4f', '#36c46e', '#ffd23f', '#8a5cf0', '#ff8a3d', '#2a2a3e', '#ffffff', '#2e9e7b', '#e84a5f', '#2f6fb5', '#b8860b'];
+  const STYLES = ['spiky', 'pony', 'short', 'long', 'bob', 'buns', 'afro', 'cap'];
+  const proCache = {};
+  const PRO_NAMES = (() => { const r = R.seed(99), all = []; FIRST.forEach(f => LAST.forEach(l => all.push(f + ' ' + l))); for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; } const used = new Set(), out = []; for (const n of all) { const f = n.split(' ')[0]; if (out.length < 30 && used.has(f)) continue; used.add(f); out.push(n); if (out.length === 99) break; } return out; })();
+  // the computer players of the ranking: the same name and look for each position, always
+  function pro(rk) {
+    if (proCache[rk]) return proCache[rk];
+    const r = R.seed((rk * 2654435761) % 1000003 + 17), q = a => a[Math.floor(r() * a.length)]; r(); r();
+    const style = q(STYLES), shirt = q(CLOTH), trim = q(CLOTH.filter(c => c !== shirt));
+    const look = { id: 'rk' + rk, skin: q(SKINS), hair: q(HAIRS), style, cap: shirt, shirt, trim, shorts: q(['#2a2a3e', '#ffffff', '#1b3a7a', '#3a3a5a', trim]), skirt: ['pony', 'long', 'buns', 'bob'].includes(style) && r() < 0.6, racket: trim, band: r() < 0.4 ? trim : undefined };
+    const name = PRO_NAMES[rk - 1];
+    const k = (rk - 1) / 98, ai = { spd: 1.3 - 0.4 * k, err: 0.022 + 0.13 * k, pow: 1.27 - 0.33 * k };
+    return (proCache[rk] = { rk, look, name, ai });
+  }
+
   // ---------- state ----------
   const SAVE = 'rally-rpg-2';
   const fresh = () => ({ lv: 1, xp: 0, pts: 0, f: 3, v: 3, c: 3, s: 3, beat: {}, x: 22, y: 22.2, dir: 'down', champ: false, intro: false, wins: 0, matches: 0, auto: false,
     coins: 20, inv: [], eq: { racket: null, shoes: null, acc: null }, partner: 'lia', balls: [], quest: 0, train: 0, seen: {},
-    spec: 'fogo', single: {}, cup: 0, cupWon: false, hour: 8, day: 1, wx: null, diff: 1, loss: {}, qNina: 0, cafe: [], cafeT: 0, qZe: 0, ze: {}, capita: false });
+    spec: 'fogo', single: {}, cup: 0, cupWon: false, hour: 8, day: 1, wx: null, diff: 1, loss: {}, qNina: 0, cafe: [], cafeT: 0, qZe: 0, ze: {}, capita: false,
+    arch: false, ins: {}, liga: 0, ligaWon: false, rk: [], tour: null, titles: {}, best: 100, selos: [], lu: 0, ach: {}, qRosa: 0, pao: [], paoT: 0, qFlor: 0, flor: {}, qPepe: 0, autog: [] });
   let st = fresh();
   const hasSave = () => { try { return !!localStorage.getItem(SAVE); } catch (e) { return false; } };
   const load = () => { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d && typeof d.lv === 'number') return { ...fresh(), ...d, eq: { ...fresh().eq, ...d.eq } }; } catch (e) {} return null; };
@@ -118,14 +247,18 @@
     if (scene === 'world' && mode === 'play') { const p = R.World.player; st.x = +p.x.toFixed(2); st.y = +p.y.toFixed(2); st.dir = p.dir; }
     try { localStorage.setItem(SAVE, JSON.stringify(st)); } catch (e) {}
   };
-  const need = lv => 40 + 30 * lv;
+  const need = lv => 40 + 30 * lv + (lv > 15 ? (lv - 15) * 25 : 0);
+  const CAP = 14; // base attribute cap (equipment adds on top)
+  const myPts = () => st.rk.reduce((a, e) => a + e.p, 0);
+  const myRank = () => { const p = myPts(); let n = 1; for (let i = 1; i <= 99; i++) if (aiPts(i) >= p) n++; return n; };
+  const rankOn = () => st.champ;
   const beatCount = () => ORDER.filter(k => st.beat[k]).length;
   const STATS = [['f', 'Força', 'golpes mais rápidos'], ['v', 'Velocidade', 'corre mais na quadra'], ['c', 'Controle', 'mira precisa e alcance maior'], ['s', 'Saque', 'saque forte e certeiro']];
   const rainNow = () => !!(st.wx && st.hour >= st.wx[0] && st.hour < st.wx[1]);
   const isNight = () => st.hour >= 20 || st.hour < 5.5;
   const specsOwned = () => Object.keys(SPECS).filter(k => !SPECS[k].by || st.beat[SPECS[k].by] || (k === 'mare' && st.capita));
   const bonus = k => Object.values(st.eq).reduce((a, id) => a + ((id && ITEMS[id].b[k]) || 0), 0);
-  const eff = () => { const o = {}; STATS.forEach(([k]) => { o[k] = R.clamp(st[k] + bonus(k), 1, 12); }); return o; };
+  const eff = () => { const o = {}; STATS.forEach(([k]) => { o[k] = R.clamp(st[k] + bonus(k), 1, 18); }); return o; };
 
   // ---------- input (player 1 and, in 2P, player 2) ----------
   const held = { u: 0, d: 0, l: 0, r: 0 }, held2 = { u: 0, d: 0, l: 0, r: 0 };
@@ -209,14 +342,15 @@
     $('#xpt').textContent = `${st.xp}/${need(st.lv)} XP`;
     if ($('#coins').textContent !== String(st.coins)) { const c = $('#coinRow'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
     $('#coins').textContent = st.coins;
-    $('#trophies').innerHTML = ORDER.map(k => `<span class="tr${st.beat[k] ? ' on' : ''}" title="${NAME[k]}"></span>`).join('') + `<span class="tr crown${st.champ ? ' on' : ''}" title="Copa Ciano"></span>`;
+    $('#trophies').innerHTML = ORDER.map(k => `<span class="tr${st.beat[k] ? ' on' : ''}" title="${NAME[k]}"></span>`).join('') + `<span class="tr crown${st.champ ? ' on' : ''}" title="Copa Ciano"></span>` +
+      (st.arch ? ['fogareu', 'neblina'].map(k => `<span class="tr ins${st.ins[k] ? ' on' : ''}" title="Insígnia ${k === 'fogareu' ? 'Brasa' : 'Névoa'}"></span>`).join('') + `<span class="tr crown gold${st.ligaWon ? ' on' : ''}" title="Liga Solar"></span>` : '');
     $('#ptsBadge').hidden = !st.pts;
     $('#ptsBadge').textContent = `+${st.pts} pontos · Esc`;
   }
   let bannerT = 0;
   function banner(text) { const b = $('#banner'); b.textContent = text; b.classList.add('on'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), 2200); }
   function toast(text) { const t = $('#toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800); }
-  const MUSIC = { north: 'arena', mountain: 'mountain', beach: 'beach', meadow: 'town', village: 'town' };
+  const MUSIC = { north: 'arena', mountain: 'mountain', beach: 'beach', meadow: 'town', village: 'town', brasa: 'beach', nevoa: 'mountain', coroa: 'arena' };
   let curRegion = 'village';
 
   // ---------- dialogue ----------
@@ -276,13 +410,15 @@
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
   // ---------- NPC talk ----------
-  function rivalReady(id) { const r = RIVALS[id]; if (id === 'capita') return st.qZe >= 2; return r.order === 5 ? beatCount() === 5 : r.order === 0 || st.beat[ORDER[r.order - 1]]; }
+  function rivalReady(id) { const r = RIVALS[id]; if (id === 'capita') return st.qZe >= 2; if (r.liga) return st.ligaWon; if (r.req) return !!r.req(); return r.order === 5 ? beatCount() === 5 : r.order === 0 || st.beat[ORDER[r.order - 1]]; }
   function talkRival(id) {
     const r = RIVALS[id];
     if (!st.intro) return talk(say(id, 'Você é nova por aqui? Fale com a Treinadora Marta primeiro, na porta da Academia.'));
-    if (!rivalReady(id)) return talk(say(id, `Ainda não é hora. Vença ${NAME[ORDER[r.order - 1]]} primeiro e depois a gente conversa.`));
+    if (autographFor(id)) return;
+    if (r.liga && !st.ligaWon) return talk(say(id, ...r.hi, 'Nos vemos na Liga Real. Fale com a Sentinela, na porta do Estádio.'));
+    if (!rivalReady(id)) return talk(say(id, r.reqText || `Ainda não é hora. Vença ${NAME[ORDER[r.order - 1]]} primeiro e depois a gente conversa.`));
     if (r.singles) {
-      const pg = st.capita ? say(id, 'De novo sob a lua? Vamos lá.') : say(id, ...r.hi);
+      const pg = (id === 'capita' ? st.capita : st.beat[id]) ? say(id, id === 'capita' ? 'De novo sob a lua? Vamos lá.' : 'Revanche? Vamos lá.') : say(id, ...r.hi);
       pg[pg.length - 1].choices = [{ t: 'Desafiar (simples)', v: 1 }, { t: 'Agora não', v: 0 }];
       return talk(pg, v => { if (v) startMatch(id, true); });
     }
@@ -292,9 +428,9 @@
     talk(pages, v => { if (v) startMatch(id); else talk(say(id, 'Tô aqui quando quiser.')); });
   }
   const unlockedPartners = () => Object.keys(PARTNERS).filter(k => !PARTNERS[k].by || st.beat[PARTNERS[k].by]);
-  function choosePartner() {
+  function choosePartner(who = 'marta') {
     const list = unlockedPartners();
-    talk([{ who: 'marta', text: list.length > 1 ? 'Quem vai ser sua dupla? Cada um tem um jeito de jogar.' : 'Por enquanto só a Lia está livre. Vença os rivais e os parceiros deles vão querer jogar com você!', choices: list.map(k => ({ t: NAME[k] + (st.partner === k ? ' ✓' : ''), v: k })).concat({ t: 'Voltar', v: 0 }) }], v => {
+    talk([{ who, text: list.length > 1 ? 'Quem vai ser sua dupla? Cada um tem um jeito de jogar.' : 'Por enquanto só a Lia está livre. Vença os rivais e os parceiros deles vão querer jogar com você!', choices: list.map(k => ({ t: NAME[k] + (st.partner === k ? ' ✓' : ''), v: k })).concat({ t: 'Voltar', v: 0 }) }], v => {
       if (!v) return;
       st.partner = v; R.World.setPartner(LOOK[v]); save();
       talk(say(v, v === 'lia' ? 'Juntas de novo, Tuca!' : `Valeu, Tuca! ${PARTNERS[v].d}. Bora!`));
@@ -315,6 +451,181 @@
       talk(say('lojista', `${it.n}: ${it.d}. ${st.eq[it.slot] === id ? 'Já está equipado!' : 'Equipe pelo menu quando quiser.'}`), shopTalk);
     });
   }
+  // ---- Act 2 helpers ----
+  function travel(toArch) {
+    fade(() => {
+      if (toArch) { R.World.place(71, 44.9, 'right'); if (!st.arch) { st.arch = true; save(); setTimeout(() => talk([...say('ze2', 'Chegamos! Ilha Brasa, porta de entrada do Arquipélago Solar.', 'Ao norte fica a Ilha Névoa, e a leste, a Ilha Coroa, onde acontece a Liga Real.', 'Quando quiser voltar pra Vila Raquete, é só falar comigo aqui no cais.'), ...say(st.partner, 'Olha esse vulcão, Tuca! Bora conhecer o pessoal daqui!')], () => hud()), 500); } }
+      else R.World.place(60, 43.1, 'left');
+      R.Audio.sfx(520, 0.2, 0.05);
+    });
+  }
+  function autographFor(id) {
+    const need = ['pipo', 'kenji', 'iara', 'gael', 'oto'];
+    if (st.qPepe !== 1 || !need.includes(id) || st.autog.includes(id)) return false;
+    st.autog.push(id); save(); R.Audio.sfx(1200, 0.1, 0.06);
+    talk(say(id, pick(['Um autógrafo pro Pepe? Claro!', 'Pra um fã? Com todo carinho.', 'Hehe, assino sim! Manda um abraço pra ele.'])), () => toast(`Autógrafo de ${NAME[id]}! ${st.autog.length}/5`));
+    return true;
+  }
+  function deliverPao(id) {
+    if (st.qRosa !== 1 || st.paoT <= 0 || st.pao.includes(id)) return false;
+    st.pao.push(id); R.Audio.sfx(1200, 0.1, 0.06); save();
+    const line = { fogareu: 'Pão de mandioca da Rosa! O melhor da ilha. Obrigado, menina.', toni: 'Ainda quentinho! A Rosa é uma artista.', gael: 'Opa, pão! Valeu, Tuca! Treinar dá fome.' }[id];
+    talk(say(id, line), () => { if (st.pao.length >= 3) { st.paoT = 0; toast('Pães entregues! Volte à Dona Rosa.'); } else toast(`Pão entregue! ${st.pao.length}/3`); });
+    return true;
+  }
+  function shopOf(who, list, hello) {
+    const opts = list.map(id => { const it = ITEMS[id], own = st.inv.includes(id); return { t: `${it.n} · ${own ? 'comprado' : it.price + ' moedas'}`, v: id, off: own || st.coins < it.price }; });
+    talk([{ who, text: `${hello} Você tem ${st.coins} moedas.`, choices: opts.concat({ t: 'Sair', v: 0 }) }], id => {
+      if (!id) return;
+      const it = ITEMS[id];
+      if (st.inv.includes(id) || st.coins < it.price) return talk(say(who, st.inv.includes(id) ? 'Você já tem esse!' : `Faltam ${it.price - st.coins} moedas.`), () => shopOf(who, list, hello));
+      st.coins -= it.price; st.inv.push(id); if (!st.eq[it.slot]) st.eq[it.slot] = id;
+      R.Audio.sfx(1320, 0.1, 0.06); hud(); save(); checkAch();
+      talk(say(who, `${it.n}: ${it.d}. Equipe pelo menu quando quiser.`), () => shopOf(who, list, hello));
+    });
+  }
+  function restAt(who) {
+    talk([{ who, text: 'Quer descansar um pouco?', choices: [{ t: 'Até a noite', v: 21 }, { t: 'Até de manhã', v: 7 }, { t: 'Não, obrigada', v: 0 }] }], v => {
+      if (!v) return;
+      fade(() => { if (v < st.hour) st.day++; st.hour = v; rollWeather(); applySky(true); save(); toast(v === 21 ? 'Você descansou até a noite.' : 'Bom dia! Você descansou até de manhã.'); });
+    });
+  }
+  // ---- ranking: tournaments at Bel's desk ----
+  const roundName = left => ({ 1: 'Final', 2: 'Semifinal', 3: 'Quartas de final', 4: 'Oitavas de final', 5: '1ª rodada' })[left] || 'Rodada';
+  function tourOpp(tr, r) {
+    const T = TIERS[tr.t], lo = [96, 82, 58, 32, 14][tr.t], hi = [62, 40, 18, 6, 1][tr.t];
+    return Math.max(1, Math.round(lo + (hi - lo) * r / (T.rounds - 1)));
+  }
+  function tourOpen(tr) { return myRank() <= TIERS[tr.t].need && (!tr.arch || st.arch); }
+  function belTalk() {
+    if (!rankOn()) return talk(say('bel', 'Oi! Eu narro o Ranking Mundial. Ele abre para quem vencer a Copa Ciano. Boa sorte, Tuca!'));
+    if (st.tour) {
+      const tr = TOURS.find(t => t.id === st.tour.id), T = TIERS[tr.t], o = pro(tourOpp(tr, st.tour.r));
+      return talk([{ who: 'bel', text: `${tr.n}: ${roundName(T.rounds - st.tour.r)} contra ${o.name}, nº ${o.rk} do mundo. Pronta?`, choices: [{ t: 'Jogar!', v: 1 }, { t: 'Abandonar o torneio', v: 2 }, { t: 'Depois', v: 0 }] }], v => {
+        if (v === 1) startTour();
+        if (v === 2) { recordTour(tr, st.tour.r, false); st.tour = null; save(); talk(say('bel', 'Tudo bem. Os pontos da sua campanha foram somados.')); }
+      });
+    }
+    const rk = myRank();
+    talk([{ who: 'bel', text: `Você é a nº ${rk} do mundo, com ${myPts()} pontos. Qual torneio?`, choices: TOURS.map(t => ({ t: `${t.n}${st.titles[t.id] ? ' ★' + st.titles[t.id] : ''}`, v: t.id, off: !tourOpen(t) })).concat({ t: 'Como funciona?', v: 'help' }, { t: 'Sair', v: 0 }) }], v => {
+      if (!v) return;
+      if (v === 'help') return talk(say('bel', 'Cada torneio tem várias rodadas seguidas. Quanto mais longe você vai, mais pontos ganha.', 'Seu ranking soma os pontos dos seus últimos 12 torneios. Por isso, continue jogando!', 'Challenger: qualquer um. Série 250: até o nº 90. Série 500: até o nº 60. Masters: até o nº 35. Grand Slam: até o nº 15.', 'Torneios marcados com Duplas você joga com a sua dupla. Os da Brasa, da Névoa e da Coroa abrem depois que você visitar o Arquipélago Solar.'), belTalk);
+      const tr = TOURS.find(t => t.id === v);
+      st.tour = { id: tr.id, r: 0 }; save();
+      belTalk();
+    });
+  }
+  function startTour() {
+    const tr = TOURS.find(t => t.id === st.tour.id), T = TIERS[tr.t], r = st.tour.r, o = pro(tourOpp(tr, r)), o2 = pro(Math.min(99, o.rk + 1));
+    const left = T.rounds - r, pa = st.partner;
+    const c = {
+      singles: !tr.dbl, me: eff(), meLook: LOOK.tuca, partnerLook: LOOK[pa], partner: PARTNERS[pa], opp: [o.look, o2.look],
+      names: tr.dbl ? [`Tuca e ${NAME[pa]}`, `${o.name.split(' ')[0]} e ${o2.name.split(' ')[0]}`] : ['Tuca', `${o.name} · nº ${o.rk}`],
+      surface: tr.surface, venue: tr.venue, games: tr.slam && left === 1 ? 3 : 2, ai: aiFor('rk' + o.rk, o.ai, !tr.dbl), auto: st.auto,
+      spec: [SPECS[st.spec], rspec('rk')], hour: tr.venue === 'arena' || tr.venue === 'royal' ? 20.5 : st.hour, rain: rainNow() && !['arena', 'royal'].includes(tr.venue)
+    };
+    enterMatch(c, res => finishTour(tr, res, o), ['arena', 'royal'].includes(tr.venue) || left === 1 ? 'arena' : 'match');
+  }
+  const FRAC = { 1: 0.6, 2: 0.36, 3: 0.18, 4: 0.1, 5: 0.05 };
+  function recordTour(tr, r, won) {
+    const T = TIERS[tr.t], p = won ? T.p : Math.round(T.p * FRAC[T.rounds - r]);
+    st.rk.push({ id: tr.id, p }); if (st.rk.length > 12) st.rk.shift();
+    st.best = Math.min(st.best, myRank());
+    return p;
+  }
+  function finishTour(tr, res, o) {
+    const T = TIERS[tr.t], r = st.tour.r, left = T.rounds - r, rk0 = myRank(), lv0 = st.lv;
+    st.matches++; if (res.win) st.wins++;
+    st.loss['rk' + o.rk] = res.win ? 0 : (st.loss['rk' + o.rk] || 0) + 1;
+    const xp = res.win ? T.xp : Math.round(T.xp * 0.3);
+    let coins = res.win ? T.coins : 10, html = `<p>${tr.n} · ${roundName(left)}</p><p>Placar: <b>${res.games[0]} × ${res.games[1]}</b> contra ${o.name}</p>`, title = res.win ? 'Vitória!' : res.forfeit ? 'Desistência' : 'Eliminada';
+    if (res.win && left === 1) {
+      const p = recordTour(tr, r, true); coins += T.coins * 2; st.titles[tr.id] = (st.titles[tr.id] || 0) + 1; st.tour = null; title = 'Campeã!';
+      html += `<p class="up">Título do ${tr.n}! +${p} pontos no ranking.</p>`;
+      if (tr.slam && SLAMS.every(id => st.titles[id]) && !st.inv.includes('rouro')) { giveItem('rouro'); html += '<p class="up">Grand Slam de Ouro! Você ganhou a Raquete de Ouro.</p>'; }
+    } else if (res.win) { st.tour.r++; html += `<p>Próxima: ${roundName(left - 1)} contra ${pro(tourOpp(tr, st.tour.r)).name}.</p>`; }
+    else { const p = recordTour(tr, r, false); st.tour = null; html += `<p>Fim da campanha: +${p} pontos no ranking.</p>`; }
+    st.coins += coins;
+    const ups = gainXP(xp), rk1 = myRank();
+    if (rk1 < rk0) html += `<p class="up">Ranking: nº ${rk0} → nº ${rk1}!</p>`;
+    showResult(res.win, title, html + `<p class="xp">+${xp} XP · +${coins} moedas</p>` + lvLine(ups, lv0), () => {
+      const after = [];
+      if (ups) after.push({ who: st.partner, text: `Você subiu para o nível ${st.lv}! Abra o menu (Esc) para usar os pontos.` });
+      if (rk1 === 1 && rk0 > 1) after.push(...say('bel', 'ATENÇÃO, MUNDO! TUCA É A NOVA NÚMERO 1 DO RANKING MUNDIAL!'));
+      if (st.tour) after.push({ who: 'bel', text: `Próxima rodada do ${tr.n}. Jogar agora?`, choices: [{ t: 'Jogar!', v: 1 }, { t: 'Depois', v: 0 }] });
+      if (after.length) talk(after, v => { hud(); if (v === 1) startTour(); });
+    });
+  }
+  // ---- Liga Real: five matches in a row ----
+  function ligaTalk() {
+    if (st.ligaWon) return talk(say('sentinela', 'Salve, campeã da Liga Solar! O estádio é seu.'));
+    const n = Object.keys(st.ins).length, rk = myRank();
+    if (n < 2 || rk > 30) return talk(say('sentinela', 'A Liga Real só recebe quem tem as duas insígnias do arquipélago e está entre os 30 melhores do Ranking Mundial.', `Você tem ${n} de 2 insígnias e é a nº ${rankOn() ? rk : '—'}. ${rk > 30 ? 'Jogue torneios com a Locutora Bel, aqui do lado.' : ''}`));
+    const id = LIGA[st.liga];
+    talk([{ who: 'sentinela', text: st.liga ? `Liga Real, partida ${st.liga + 1} de 5: ${NAME[id]}. Se perder, recomeça do início. Pronta?` : 'Você pode entrar. A Liga Real são 5 partidas seguidas: o Quarteto Real e, no fim, o Rei Leandro. Se perder, recomeça do início. Pronta?', choices: [{ t: `Jogar: ${NAME[id]}`, v: 1 }, { t: 'Depois', v: 0 }] }], v => { if (v) startLiga(); });
+  }
+  function startLiga() {
+    const id = LIGA[st.liga], r = RIVALS[id], c = matchCfgFor(id, r.singles, { hour: 20.5, rain: false });
+    c.names[1] += ` · Liga ${st.liga + 1}/5`;
+    talk(say(id, ...r.hi), () => enterMatch(c, res => finishLiga(id, res), 'arena'));
+  }
+  function finishLiga(id, res) {
+    const lv0 = st.lv, last = st.liga === LIGA.length - 1, xp = res.win ? 260 + st.liga * 40 : 60;
+    let coins = res.win ? 150 + st.liga * 50 : 10;
+    st.matches++; if (res.win) st.wins++;
+    st.loss[id] = res.win ? 0 : (st.loss[id] || 0) + 1;
+    let html = `<p>Liga Real · partida ${st.liga + 1} de 5</p><p>Placar: <b>${res.games[0]} × ${res.games[1]}</b></p>`;
+    const r = RIVALS[id], newPartner = res.win && PARTNERS[r.partner] && PARTNERS[r.partner].by === id && !st.beat[id] ? r.partner : null;
+    if (res.win) st.beat[id] = true;
+    if (res.win && last) { st.ligaWon = true; st.liga = 0; giveItem('solar'); coins += 1000; html += '<p class="up">Campeã da Liga Solar! +1000 moedas, Tênis Solares e o golpe Golpe Real.</p>'; }
+    else if (res.win) { st.liga++; html += `<p>Próxima: ${NAME[LIGA[st.liga]]}.</p>`; }
+    else { st.liga = 0; html += '<p>Eliminada! A Liga recomeça da primeira partida.</p>'; }
+    if (newPartner) html += `<p class="up">${NAME[newPartner]} agora pode ser sua dupla!</p>`;
+    st.coins += coins;
+    const ups = gainXP(xp);
+    showResult(res.win, res.win ? (last ? 'Campeã da Liga!' : 'Vitória!') : 'Eliminada', html + `<p class="xp">+${xp} XP · +${coins} moedas</p>` + lvLine(ups, lv0), () => {
+      const after = say(id, ...(res.win ? r.won : r.lost));
+      if (res.win && last) after.push(...say(st.partner, 'TUCA!!! CAMPEÃ DA LIGA SOLAR! A MELHOR DO ARQUIPÉLAGO!'), ...say('leandro', 'Mas ouça: dizem que à meia-noite, na Ilha Névoa, alguém joga sozinho na névoa. Ninguém sabe quem é.'), { who: '', text: 'Fim da história principal. Obrigado por jogar! Agora: chegue ao nº 1 do mundo, vença os 4 Grand Slams, ache os 20 selos e descubra a Sombra.' });
+      else if (res.win) after.push({ who: 'sentinela', text: `Próxima partida: ${NAME[LIGA[st.liga]]}. Agora?`, choices: [{ t: 'Jogar!', v: 1 }, { t: 'Depois', v: 0 }] });
+      if (ups) after.push({ who: st.partner, text: `Você subiu para o nível ${st.lv}! Abra o menu (Esc) para usar os pontos.` });
+      talk(after, v => { hud(); if (v === 1) startLiga(); });
+    });
+  }
+  // ---- achievements ----
+  const ACH = [
+    ['v1', 'Primeira vitória', 'Vença uma partida', 20, () => st.wins >= 1],
+    ['v10', 'Embalada', 'Vença 10 partidas', 50, () => st.wins >= 10],
+    ['v50', 'Veterana', 'Vença 50 partidas', 150, () => st.wins >= 50],
+    ['v150', 'Lenda das quadras', 'Vença 150 partidas', 400, () => st.wins >= 150],
+    ['copa', 'Copa Ciano', 'Vença a Copa Ciano', 100, () => st.champ],
+    ['simp', 'Torneio de Simples', 'Vença o Torneio de Simples do Otávio', 150, () => st.cupWon],
+    ['lua', 'Sob a lua', 'Vença a Capitã Maré', 150, () => st.capita],
+    ['mira', 'Mira de ouro', 'Acerte 12 alvos no treino', 100, () => st.train >= 12],
+    ['ins1', 'Insígnia Brasa', 'Vença o Mestre Fogaréu', 150, () => st.ins.fogareu],
+    ['ins2', 'Insígnia Névoa', 'Vença a Sábia Neblina', 150, () => st.ins.neblina],
+    ['liga', 'Liga Solar', 'Vença a Liga Real', 500, () => st.ligaWon],
+    ['sombra', '???', 'Um segredo da Ilha Névoa', 500, () => st.beat.sombra],
+    ['r50', 'Top 50', 'Chegue ao nº 50 do ranking', 100, () => st.best <= 50],
+    ['r10', 'Top 10', 'Chegue ao nº 10 do ranking', 300, () => st.best <= 10],
+    ['r1', 'Número 1', 'Chegue ao nº 1 do ranking', 1000, () => st.best <= 1],
+    ['t1', 'Primeiro título', 'Vença um torneio do ranking', 80, () => Object.keys(st.titles).length >= 1],
+    ['t10', 'Colecionadora de taças', 'Vença 10 torneios do ranking', 300, () => Object.values(st.titles).reduce((a, b) => a + b, 0) >= 10],
+    ['slam', 'Grand Slam de Ouro', 'Vença os 4 Grand Slams', 1500, () => SLAMS.every(id => st.titles[id])],
+    ['selos', 'Caçadora de selos', 'Ache os 20 selos dourados', 300, () => st.selos.length >= 20],
+    ['ajuda', 'Boa vizinha', 'Conclua as 6 missões de ajuda', 200, () => st.quest === 2 && st.qNina === 2 && st.qZe >= 2 && st.qRosa === 2 && st.qFlor === 2 && st.qPepe === 2],
+    ['n20', 'Nível 20', 'Chegue ao nível 20', 100, () => st.lv >= 20],
+    ['n35', 'Nível 35', 'Chegue ao nível 35', 300, () => st.lv >= 35],
+    ['simall', 'Mestre do simples', 'Vença os 5 rivais da Vila no simples', 200, () => ORDER.every(k => st.single[k])],
+    ['estilo', 'Estilista', 'Tenha 12 itens de equipamento', 100, () => st.inv.length >= 12]
+  ];
+  function checkAch() {
+    const got = ACH.filter(([id, , , , ok]) => !st.ach[id] && ok());
+    if (!got.length) return;
+    let c = 0; got.forEach(([id, , , coins]) => { st.ach[id] = 1; c += coins; });
+    st.coins += c; save(); hud();
+    setTimeout(() => { toast(`Conquista: ${got.map(a => a[1]).join(', ')} (+${c} moedas)`); [988, 1319, 1568].forEach((f, i) => setTimeout(() => R.Audio.sfx(f, 0.1, 0.05), i * 80)); }, 600);
+  }
+
   const TALK = {
     marta() {
       if (coffeeFor('marta')) return;
@@ -378,15 +689,64 @@
     ze() {
       if (st.qZe === 0) {
         st.qZe = 1; save();
-        return talk(say('ze', 'Ô, menina. Meu barco tá parado: a corda da vela arrebentou e o casco tá descascando.', 'O Velho Tomé, lá no Refúgio do Pico, guarda corda boa. E a Dona Cida, da Loja, tem tinta.', 'Me traz as duas coisas e eu te conto um segredo da praia...'));
+        return talk(say('ze', 'Ô, menina. Meu barco tá parado: a corda da vela arrebentou e o casco tá descascando.', 'O Velho Tomé, lá no Refúgio do Pico, guarda corda boa. E a Dona Cida, da Loja, tem tinta.', 'Me traz as duas coisas e eu te conto um segredo da praia...'+ (st.champ ? ' E te levo de barco pro Arquipélago Solar!' : '')));
       }
       if (st.qZe === 1) {
         const falta = [!st.ze.corda && 'a corda do Tomé', !st.ze.tinta && 'a tinta da Dona Cida'].filter(Boolean);
-        if (falta.length) return talk(say('ze', `Ainda falta ${falta.join(' e ')}.`));
+        if (falta.length) return talk(say('ze', `Ainda falta ${falta.join(' e ')}.` + (st.champ ? ' Com o barco consertado, eu te levo pro Arquipélago Solar!' : '')));
         st.qZe = 2; giveItem('mare'); gainXP(60); hud(); save(); R.Audio.play('win');
         return talk(say('ze', 'Isso! Corda nova e casco azulzinho. O barco tá novo!', 'Fiz esta raquete com a madeira que sobrou: a Raquete Maré.', 'E o segredo: quando a lua sobe, a Capitã Maré aparece na quadra de areia. Ninguém nunca venceu ela.', 'Se quiser esperar a noite, o Velho Tomé deixa descansar no Refúgio.'), () => { R.Audio.play(MUSIC[curRegion]); toast('Missão concluída! Raquete Maré, +60 XP'); });
       }
-      talk(say('ze', pick(['Peixe hoje, nada. Mas achei uma bolinha de tênis boiando outro dia!', 'Daqui do cais dá pra ver a Arena brilhando à noite.', 'A Iara treina descalça na areia desde pequena. Pernas de aço!']))); },
+      if (st.champ) return talk([{ who: 'ze', text: st.arch ? 'Bora pro Arquipélago Solar?' : 'Campeã da Copa Ciano! Agora o barco tá pronto pra uma viagem de verdade: o Arquipélago Solar, a leste. Lá tem a Liga Real. Vamos?', choices: [{ t: 'Viajar ao Arquipélago', v: 1 }, { t: 'Agora não', v: 0 }] }], v => { if (v) travel(true); });
+      talk(say('ze', pick(['Peixe hoje, nada. Mas achei uma bolinha de tênis boiando outro dia!', 'Daqui do cais dá pra ver a Arena brilhando à noite.', 'A Iara treina descalça na areia desde pequena. Pernas de aço!', 'Lá longe, no mar, tem um arquipélago. Quando você for campeã, eu te levo.']))); },
+    ze2() { talk([{ who: 'ze2', text: 'Voltamos pra Vila Raquete?', choices: [{ t: 'Voltar à Vila', v: 1 }, { t: 'Ficar aqui', v: 0 }] }], v => { if (v) travel(false); }); },
+    bel: () => belTalk(),
+    bel2: () => belTalk(),
+    sentinela: () => ligaTalk(),
+    vigia() { talk(say('vigia', st.ins.fogareu ? 'Insígnia Brasa! Pode passar, a Ilha Névoa é logo ali.' : 'A ponte para a Ilha Névoa só abre para quem tem a Insígnia Brasa. Vença o Mestre Fogaréu, perto do vulcão.')); },
+    vigia2() { talk(say('vigia2', st.ins.neblina ? 'A ponte para a Ilha Coroa está aberta. Boa sorte na Liga!' : 'A ponte para a Ilha Coroa só abre com a Insígnia Névoa. A Sábia Neblina fica no Templo, ao norte.')); },
+    toni() { if (deliverPao('toni')) return; shopOf('toni', SHOP2, 'Loja Brasa, do Seu Toninho! Equipamento forjado no calor do vulcão.'); },
+    lu() {
+      const n = st.selos.length, prizes = [[5, 'coins'], [10, 'ouro'], [15, 'cometa'], [20, 'cselo']];
+      const due = prizes.filter(([k], i) => n >= k && st.lu <= i);
+      if (due.length) {
+        const lines = [];
+        due.forEach(([k, it]) => { st.lu++; if (it === 'coins') { st.coins += 300; lines.push(`${k} selos: 300 moedas!`); } else { giveItem(it); lines.push(`${k} selos: ${ITEMS[it].n}!`); } });
+        save(); hud(); checkAch(); R.Audio.sfx(1320, 0.12, 0.06);
+        return talk(say('lu', 'Que maravilha, selos dourados!', ...lines), () => TALK.lu());
+      }
+      talk([{ who: 'lu', text: n ? `Você tem ${n} de 20 selos dourados. Prêmios aos 5, 10, 15 e 20!` : 'Querida, eu coleciono selos dourados. Tem 20 escondidos pela Vila e pelo Arquipélago. Traga e eu pago bem!', choices: [{ t: 'Ver a Boutique', v: 1 }, { t: 'Tchau', v: 0 }] }], v => { if (v) shopOf('lu', SHOP3, 'Boutique da Madame Lu: só o melhor da realeza.'); });
+    },
+    rosa() {
+      if (st.qRosa === 0) return talk([...say('rosa', 'Seja bem-vinda à Pousada, menina! Que bom ver gente nova.', 'Me ajuda? Fiz pão de mandioca para o Mestre Fogaréu, o Seu Toninho da loja e o Gael. Mas pão bom é pão quente!'), { who: 'rosa', text: 'Você tem 70 segundos. Topa?', choices: [{ t: 'Deixa comigo!', v: 1 }, { t: 'Agora não', v: 0 }] }], v => { if (v) { st.qRosa = 1; st.pao = []; st.paoT = 70; save(); toast('Entregue os 3 pães em 70 segundos!'); } });
+      if (st.qRosa === 1 && st.paoT > 0) return talk(say('rosa', `Corre! Faltam ${3 - st.pao.length} pães.`));
+      if (st.qRosa === 1 && st.pao.length >= 3) { st.qRosa = 2; st.coins += 150; giveItem('pao'); gainXP(120); hud(); save(); checkAch(); R.Audio.sfx(1320, 0.12, 0.06); return talk(say('rosa', 'Todos elogiaram! Tome 150 moedas e o meu avental da sorte.'), () => toast('Missão concluída! +150 moedas, +120 XP, Avental da Rosa')); }
+      if (st.qRosa === 1) return talk([{ who: 'rosa', text: 'Esfriou? Eu asso outra fornada. Tenta de novo?', choices: [{ t: 'Tentar de novo', v: 1 }, { t: 'Depois', v: 0 }] }], v => { if (v) { st.pao = []; st.paoT = 70; save(); toast('Entregue os 3 pães em 70 segundos!'); } });
+      talk([{ who: 'rosa', text: 'Precisa de alguma coisa, querida?', choices: [{ t: 'Descansar', v: 1 }, { t: 'Trocar de dupla', v: 2 }, { t: 'Tchau', v: 0 }] }], v => { if (v === 1) restAt('rosa'); if (v === 2) choosePartner('rosa'); });
+    },
+    flor() {
+      if (st.qFlor === 0) { st.qFlor = 1; save(); return talk(say('flor', 'Chá de névoa é o melhor do mundo, mas me faltam dois ingredientes.', 'Uma folha de névoa, que só a Sábia Neblina sabe colher, e mel da Ilha Brasa. A Dona Rosa, da Pousada, tem o melhor.', 'Traz os dois e eu te dou uma coisa que fiz com carinho.')); }
+      if (st.qFlor === 1) {
+        const falta = [!st.flor.folha && 'a folha (Sábia Neblina)', !st.flor.mel && 'o mel (Dona Rosa, na Brasa)'].filter(Boolean);
+        if (falta.length) return talk(say('flor', `Ainda falta ${falta.join(' e ')}.`));
+        st.qFlor = 2; giveItem('tnevoa'); gainXP(140); st.coins += 100; hud(); save(); checkAch(); R.Audio.play('win');
+        return talk(say('flor', 'Que cheiro! O chá ficou perfeito.', 'Tome: os Tênis Névoa. Leves como a neblina. E 100 moedas.'), () => { R.Audio.play(MUSIC[curRegion]); toast('Missão concluída! Tênis Névoa, +100 moedas, +140 XP'); });
+      }
+      talk([{ who: 'flor', text: pick(['Na Névoa a bola quica baixo. Dobre os joelhos!', 'A Lis e o Oto treinam aqui desde crianças.', 'Dizem que à meia-noite alguém joga sozinho no fundo da ilha...']) + ' Quer descansar um pouco?', choices: [{ t: 'Até a noite', v: 21 }, { t: 'Até meia-noite', v: 23.6 }, { t: 'Até de manhã', v: 7 }, { t: 'Não, obrigada', v: 0 }] }], v => {
+        if (!v) return;
+        fade(() => { if (v < st.hour) st.day++; st.hour = v; rollWeather(); applySky(true); save(); toast('Você descansou na Casa de Chá.'); });
+      });
+    },
+    pepe() {
+      if (st.qPepe === 0) { st.qPepe = 1; save(); return talk(say('pepe', 'VOCÊ É A TUCA?! A campeã da Copa Ciano?!', 'Eu coleciono autógrafos! Me falta o do Pipo, do Kenji e da Iara, lá da Vila, e do Gael e do Oto, daqui do arquipélago.', 'Pega pra mim? Por favooor!')); }
+      if (st.qPepe === 1 && st.autog.length < 5) return talk(say('pepe', `Já tenho ${st.autog.length} de 5! Falta: ${['pipo', 'kenji', 'iara', 'gael', 'oto'].filter(k => !st.autog.includes(k)).map(k => NAME[k]).join(', ')}.`));
+      if (st.qPepe === 1) { st.qPepe = 2; giveItem('autog'); gainXP(140); hud(); save(); checkAch(); R.Audio.play('win'); return talk(say('pepe', 'TODOS OS CINCO!!! Você é a melhor!', 'Toma, é a raquete que todo mundo assinou. Ela é sua!'), () => { R.Audio.play(MUSIC[curRegion]); toast('Missão concluída! Raquete Autografada, +140 XP'); }); }
+      talk(say('pepe', pick(['Quando eu crescer vou jogar a Liga Real!', 'Você viu a fumaça do vulcão? Dá medo!', 'O Rei Leandro nunca perdeu um set. Nunquinha!'])));
+    },
+    s_porto() { talk(say('sign', 'PORTO BRASA · Pousada da Rosa, Loja Brasa. Ao norte: ponte para a Ilha Névoa.')); },
+    s_nevoa() { talk(say('sign', 'ILHA NÉVOA · Templo da Sábia Neblina e Casa de Chá. A leste: ponte para a Ilha Coroa.')); },
+    s_coroa() { talk(say('sign', 'ILHA COROA · Estádio Coroa, Boutique, Hotel Real. Liga Real e Ranking Mundial.')); },
+    hotel() { restAt('hotel'); },
     tome() {
       if (coffeeFor('tome')) return;
       if (st.qZe === 1 && !st.ze.corda) {
@@ -405,7 +765,11 @@
     s_arena() { talk(say('sign', '↑ ARENA CIANO · Final da Copa Ciano. Ponte aberta só para quem venceu os 5 rivais.')); },
     s_vila() { talk(say('sign', 'VILA RAQUETE · Academia Maré, Café, Loja da Dona Cida.')); }
   };
-  ALL.forEach(id => { TALK[id] = () => talkRival(id); });
+  ALL.concat(ACT2, LIGA, ['sombra']).forEach(id => { TALK[id] = () => talkRival(id); });
+  const wrapTalk = (id, fn) => { const base = TALK[id]; TALK[id] = () => fn() || base(); };
+  wrapTalk('neblina', () => { if (st.qFlor === 1 && !st.flor.folha) { st.flor.folha = 1; save(); talk(say('neblina', 'Uma folha de névoa para a Flor? Ela faz o melhor chá. Leve.'), () => toast('Pegou: folha de névoa')); return true; } });
+  wrapTalk('rosa', () => { if (st.qFlor === 1 && !st.flor.mel && st.qRosa !== 1) { st.flor.mel = 1; save(); talk(say('rosa', 'Mel pra Flor? Leva este pote, é do melhor!'), () => toast('Pegou: pote de mel')); return true; } });
+  ['fogareu', 'gael'].forEach(id => wrapTalk(id, () => deliverPao(id)));
   TALK.otavio = () => {
     if (!st.champ) return talkRival('otavio');
     const next = CUP[st.cup];
@@ -436,8 +800,36 @@
     { id: 's_praia', x: 45.5, y: 25.2, sign: true },
     { id: 's_lago', x: 33.6, y: 44.4, sign: true },
     { id: 's_arena', x: 30.2, y: 13.4, sign: true },
-    { id: 's_vila', x: 18.5, y: 25.2, sign: true }
-  ].map(d => ({ ...d, look: d.sign ? null : LOOK[d.id] }));
+    { id: 's_vila', x: 18.5, y: 25.2, sign: true },
+    { id: 'bel', x: 27.5, y: 8.8, dir: 'down' },
+    // Solar Archipelago
+    { id: 'ze2', x: 69.2, y: 44.4, dir: 'right' },
+    { id: 's_porto', x: 74.5, y: 43.2, sign: true },
+    { id: 'rosa', x: 78.5, y: 42, dir: 'down' },
+    { id: 'toni', x: 89, y: 42, dir: 'down', kind: 'shop' },
+    { id: 'pepe', x: 81, y: 35.5, dir: 'down', wander: true },
+    { id: 'gael', x: 78.5, y: 46.2, dir: 'down', rival: rv('gael') },
+    { id: 'jade', x: 91.5, y: 46.2, dir: 'down', rival: rv('jade') },
+    { id: 'fogareu', x: 93.5, y: 43.2, dir: 'down', rival: rv('fogareu') },
+    { id: 'vigia', x: 87, y: 32.6, dir: 'down' },
+    { id: 's_nevoa', x: 83, y: 24.6, sign: true },
+    { id: 'lis', x: 78.5, y: 15.2, dir: 'down', rival: rv('lis') },
+    { id: 'oto', x: 91.5, y: 15.2, dir: 'down', rival: rv('oto') },
+    { id: 'neblina', x: 80.5, y: 8.8, dir: 'down', rival: rv('neblina') },
+    { id: 'flor', x: 92, y: 9.8, dir: 'down' },
+    { id: 'vigia2', x: 97.6, y: 14.8, dir: 'left' },
+    { id: 'sombra', x: 94.5, y: 22.5, dir: 'down', rival: () => st.ligaWon && !st.beat.sombra },
+    { id: 's_coroa', x: 106, y: 14.6, sign: true },
+    { id: 'sentinela', x: 115, y: 10.8, dir: 'down' },
+    { id: 'bel2', x: 111.5, y: 11, dir: 'down' },
+    { id: 'lu', x: 109, y: 21.8, dir: 'down', kind: 'shop' },
+    { id: 'hotel', x: 120.5, y: 21.8, dir: 'down', look: 'rosa' },
+    { id: 'ravi', x: 108.5, y: 26.6, dir: 'down' },
+    { id: 'sora', x: 121.5, y: 26.6, dir: 'down' },
+    { id: 'ivo', x: 108.5, y: 37.4, dir: 'down' },
+    { id: 'elis', x: 121.5, y: 37.4, dir: 'down' },
+    { id: 'leandro', x: 119.5, y: 11, dir: 'down' }
+  ].map(d => ({ ...d, look: d.sign ? null : LOOK[d.look || { ze2: 'ze', bel2: 'bel', vigia2: 'vigia' }[d.id] || d.id] }));
 
   function giveItem(id) { if (!st.inv.includes(id)) st.inv.push(id); if (!st.eq[ITEMS[id].slot]) st.eq[ITEMS[id].slot] = id; }
   function startCoffee() { st.qNina = 1; st.cafe = []; st.cafeT = 90; save(); toast('Entregue os 3 cafés em 90 segundos!'); }
@@ -454,9 +846,14 @@
     const r = rainNow();
     const sk = R.World.setSky(st.hour, r);
     R.World.show('capita', isNight() && st.qZe >= 2);
-    $('#clock').textContent = (st.qNina === 1 && st.cafeT > 0 ? `Café ${Math.ceil(st.cafeT)}s · ` : '') + `Dia ${st.day} · ${R.clockText(st.hour)} · ${r ? 'chuva' : isNight() ? 'noite' : sk.night > 0.05 ? (st.hour < 12 ? 'amanhecer' : 'entardecer') : 'sol'}`;
+    syncWorld();
+    $('#clock').textContent = (st.qNina === 1 && st.cafeT > 0 ? `Café ${Math.ceil(st.cafeT)}s · ` : '') + (st.qRosa === 1 && st.paoT > 0 ? `Pão ${Math.ceil(st.paoT)}s · ` : '') + (rankOn() ? `nº ${myRank()} · ` : '') + `Dia ${st.day} · ${R.clockText(st.hour)} · ${r ? 'chuva' : isNight() ? 'noite' : sk.night > 0.05 ? (st.hour < 12 ? 'amanhecer' : 'entardecer') : 'sol'}`;
     if (lastRain !== null && r !== lastRain && !force && mode === 'play' && scene === 'world') toast(r ? 'Começou a chover!' : 'A chuva parou.');
     lastRain = r;
+  }
+  function syncWorld() {
+    R.World.setGate('q', !!st.ins.fogareu); R.World.setGate('u', !!st.ins.neblina);
+    R.World.show('sombra', isNight() && (st.hour >= 23 || st.hour < 3) && st.ligaWon);
   }
   function interact() {
     const n = R.World.target();
@@ -477,6 +874,11 @@
     if (!st.seen[rg]) { st.seen[rg] = 1; save(); }
   }
   function onPickup(p) {
+    if (p.kind === 'selo') {
+      if (st.selos.includes(p.id)) return;
+      st.selos.push(p.id); R.Audio.sfx(1568, 0.12, 0.07); setTimeout(() => R.Audio.sfx(2093, 0.12, 0.05), 90); save();
+      toast(`Selo dourado! ${st.selos.length}/20`); checkAch(); return;
+    }
     if (st.balls.includes(p.id)) return;
     st.balls.push(p.id); R.Audio.sfx(1200, 0.12, 0.07); save();
     toast(st.quest ? `Bola da Dona Lurdes! ${st.balls.length}/6` : `Achou uma bola antiga! (${st.balls.length}/6)`);
@@ -502,7 +904,7 @@
       singles: one, me: eff(), meLook: LOOK.tuca, partnerLook: LOOK[pa], partner: PARTNERS[pa], opp: [LOOK[r.id], LOOK[r.partner || 'bento']],
       names: one ? ['Tuca', NAME[r.id].split(' ')[0]] : [`Tuca e ${NAME[pa]}`, `${NAME[r.id].split(' ')[0]} e ${NAME[r.partner]}`],
       surface: r.surface, venue: r.venue, games: one && !r.singles ? 2 : r.games, ai: aiFor(id, r.ai, one), auto: st.auto,
-      spec: [SPECS[st.spec], rspec(r.id)], hour: id === 'capita' ? 22 : st.hour, rain: rainNow() && r.venue !== 'arena', ...extra
+      spec: [SPECS[st.spec], rspec(r.id)], hour: id === 'capita' ? 22 : id === 'sombra' ? 0.5 : st.hour, rain: rainNow() && !['arena', 'royal'].includes(r.venue), ...extra
     };
   }
   function startMatch(id, single) {
@@ -526,7 +928,7 @@
     const tick = () => { const k = Math.min(1, (performance.now() - t0 - 250) / 700); cs.forEach(c => { c.textContent = Math.round(+c.dataset.to * Math.max(0, k)); }); if (k < 1 && !$('#result').hidden) requestAnimationFrame(tick); else if (k >= 1 && cs.length) R.Audio.sfx(1320, 0.08, 0.05); };
     requestAnimationFrame(tick);
     if ($('#rBody .up')) setTimeout(() => { [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => R.Audio.sfx(f, 0.1, 0.05), i * 90)); }, 950);
-    resultCb = () => { $('#result').hidden = true; fade(() => { $('#flash').style.opacity = 0; matchCfg = null; document.body.dataset.p2 = ''; setScene('world'); R.Audio.play(MUSIC[curRegion]); syncBridge(); hud(); save(); after && after(); }); };
+    resultCb = () => { $('#result').hidden = true; fade(() => { $('#flash').style.opacity = 0; matchCfg = null; document.body.dataset.p2 = ''; setScene('world'); R.Audio.play(MUSIC[curRegion]); syncBridge(); syncWorld(); hud(); save(); checkAch(); after && after(); }); };
   }
   const lvLine = (ups, lv0) => (ups ? `<p class="up">Subiu para o nível ${st.lv}! +${3 * ups} pontos de atributo.</p>` : `<p>Faltam ${need(st.lv) - st.xp} XP para o nível ${lv0 + 1}.</p>`);
   function finishTraining(res) {
@@ -557,8 +959,11 @@
     if (res.win && id !== 'treino') { st.beat[id] = true; if (single) st.single[id] = true; }
     st.coins += coins;
     const lv0 = st.lv, ups = gainXP(xp), nowOpen = beatCount() === 5;
-    const newPartner = res.win && first && !sOnly && PARTNERS[r.partner] ? r.partner : null;
-    showResult(res.win, res.win ? 'Vitória!' : res.forfeit ? 'Desistência' : 'Derrota', `<p>${single ? 'Simples · ' : ''}Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p class="xp">+${xp} XP · +${coins} moedas</p>` + lvLine(ups, lv0) + (newPartner ? `<p class="up">${NAME[newPartner]} agora pode ser sua dupla!</p>` : '') + (learned ? `<p class="up">Novo especial: ${SPECS[learned].n}!</p>` : ''), () => {
+    const newPartner = res.win && first && !sOnly && PARTNERS[r.partner] && PARTNERS[r.partner].by === id ? r.partner : null;
+    const insig = res.win && ['fogareu', 'neblina'].includes(id) && !st.ins[id];
+    if (insig) st.ins[id] = 1;
+    if (res.win && id === 'sombra' && !st.inv.includes('eclipse')) giveItem('eclipse');
+    showResult(res.win, res.win ? 'Vitória!' : res.forfeit ? 'Desistência' : 'Derrota', `<p>${single ? 'Simples · ' : ''}Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p class="xp">+${xp} XP · +${coins} moedas</p>` + lvLine(ups, lv0) + (newPartner ? `<p class="up">${NAME[newPartner]} agora pode ser sua dupla!</p>` : '') + (learned ? `<p class="up">Novo especial: ${SPECS[learned].n}!</p>` : '') + (insig ? `<p class="up">Insígnia ${id === 'fogareu' ? 'Brasa' : 'Névoa'} conquistada!</p>` : ''), () => {
       const after = [];
       if (learned) after.push(...say(id, `Gostei de você. Vou te ensinar meu golpe: ${SPECS[learned].n}. Escolha ele no menu, em Status.`));
       if (sOnly && res.win && first) after.push(...say(id, 'No simples não tem onde se esconder. Você mereceu!'));
@@ -566,9 +971,10 @@
       if (r.won && res.win && first && !sOnly) after.push(...say(id, ...r.won));
       else if (r.lost && !res.win) after.push(...say(id, ...r.lost));
       else if (id === 'treino') after.push(...say('marta', res.win ? 'Muito bem! Continue assim.' : 'Treino é pra errar. De novo quando quiser!'));
-      if (newPartner) after.push(...say(newPartner, 'Joguei contra você e curti. Se quiser, fala com a Marta e eu viro sua dupla!'));
+      if (newPartner) after.push(...say(newPartner, `Joguei contra você e curti. Se quiser, fala com ${st.arch ? 'a Dona Rosa, na Pousada,' : 'a Marta'} e eu viro sua dupla!`));
+      if (insig) { syncWorld(); after.push({ who: '', text: id === 'fogareu' ? 'A ponte para a Ilha Névoa foi aberta!' : 'A ponte para a Ilha Coroa foi aberta!' }); }
       if (!wasOpen && nowOpen) after.push(...say('guarda', 'Atenção! A ponte para a Arena Ciano está aberta!'));
-      if (id === 'otavio' && res.win && first && !sOnly) { st.champ = true; save(); hud(); after.push(...say(st.partner, 'A GENTE CONSEGUIU, TUCA! CAMPEÃS DA COPA CIANO!'), { who: '', text: 'Fim do Circuito Ciano. Obrigado por jogar! Continue explorando, complete a missão da Dona Lurdes e jogue revanches.' }); }
+      if (id === 'otavio' && res.win && first && !sOnly) { st.champ = true; save(); hud(); after.push(...say(st.partner, 'A GENTE CONSEGUIU, TUCA! CAMPEÃS DA COPA CIANO!'), ...say('otavio', 'Campeã... agora você pode entrar no Ranking Mundial. A Locutora Bel, aqui na Arena, cuida das inscrições.', 'E se quiser um desafio de verdade: a leste do mar fica o Arquipélago Solar, onde acontece a Liga Real. O Seu Zé, no cais da praia, conhece o caminho.'), { who: '', text: 'Fim do Ato 1! Começa o Ato 2: o Arquipélago Solar e o Ranking Mundial.' }); }
       if (ups) after.push({ who: st.partner, text: `Você subiu para o nível ${st.lv}! Abra o menu (Esc) para usar os pontos.` });
       if (after.length) talk(after, () => hud());
     });
@@ -597,7 +1003,7 @@
     });
   }
   // 2-player exhibition from the title screen
-  const COURTS2 = [['hard', 'park', 'Quadra dura · Parque'], ['grass', 'park', 'Grama · Parque'], ['clay', 'meadow', 'Saibro · Lago'], ['sand', 'beach', 'Areia · Praia'], ['peak', 'mountain', 'Pico · Montanha'], ['hard', 'arena', 'Arena Ciano']];
+  const COURTS2 = [['hard', 'park', 'Quadra dura · Parque'], ['grass', 'park', 'Grama · Parque'], ['clay', 'meadow', 'Saibro · Lago'], ['sand', 'beach', 'Areia · Praia'], ['peak', 'mountain', 'Pico · Montanha'], ['hard', 'arena', 'Arena Ciano'], ['brasa', 'volcano', 'Brasa · Vulcão'], ['musgo', 'forest', 'Musgo · Névoa'], ['real', 'royal', 'Estádio Coroa']];
   let p2single = false;
   function start2P(ci) {
     const [surface, venue] = COURTS2[ci], base = { f: 6, v: 6, c: 6, s: 6 };
@@ -606,13 +1012,13 @@
     enterMatch({ p2: true, singles: p2single, spec: [SPECS.fogo, rspec('p2')], hour: 14, me: base, me2: base, meLook: LOOK.tuca, partnerLook: LOOK.lia, opp: [LOOK.p2, LOOK.p2b], names: p2single ? ['J1 · Tuca', 'J2 · Rubi'] : ['J1 · Tuca e Lia', 'J2 · Rubi e Mel'], partner: PARTNERS.lia, surface, venue, games: 2, ai: { spd: 1, err: 0.05, pow: 1 }, auto: false }, res => {
       if (res.forfeit) return fade(() => { matchCfg = null; document.body.dataset.p2 = ''; setScene('world'); back2P(); });
       showResult(true, res.win ? 'Vitória do J1!' : 'Vitória do J2!', `<p>Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p>Exibição em ${COURTS2[ci][2]}</p>`, back2P);
-    }, venue === 'arena' ? 'arena' : 'match');
+    }, venue === 'arena' || venue === 'royal' ? 'arena' : 'match');
   }
 
   // ---------- menu (tabs) ----------
   let menuOpen = false, msel = 0, tab = 0;
-  const TABS = ['Status', 'Equipamento', 'Missões', 'Mapa', 'Opções'];
-  function bar(v, b) { return Array.from({ length: 12 }, (_, j) => `<i class="${j < v ? 'on' : j < v + b ? 'bn' : ''}"></i>`).join(''); }
+  const TABS = ['Status', 'Equipamento', 'Missões', 'Mapa', 'Opções', 'Ranking', 'Conquistas'];
+  function bar(v, b) { return Array.from({ length: 18 }, (_, j) => `<i class="${j < v ? 'on' : j < v + b ? 'bn' : ''}"></i>`).join(''); }
   function renderMenu() {
     $('#mStore').appendChild($('#mOpts')); // options row lives in a hidden store between renders
     $('#mTabs').innerHTML = TABS.map((t, i) => `<button class="${i === tab ? 'sel' : ''}" data-t="${i}">${t}</button>`).join('');
@@ -621,7 +1027,7 @@
     const body = $('#mBody');
     if (tab === 0) {
       body.innerHTML = `<div id="mPts">${st.pts ? `Pontos livres: ${st.pts}` : 'Sem pontos livres. Jogue para subir de nível.'}</div>` +
-        STATS.map(([k, n, d], i) => { const b = bonus(k); return `<div class="stat${i === msel ? ' sel' : ''}"><div><b>${n}${b ? ` <em>${b > 0 ? '+' : ''}${b}</em>` : ''}</b><small>${d}</small></div><div class="bar">${bar(st[k], Math.max(0, b))}</div><button data-k="${k}" ${st.pts && st[k] < 10 ? '' : 'disabled'} aria-label="Aumentar ${n}">+</button></div>`; }).join('') +
+        STATS.map(([k, n, d], i) => { const b = bonus(k); return `<div class="stat${i === msel ? ' sel' : ''}"><div><b>${n}${b ? ` <em>${b > 0 ? '+' : ''}${b}</em>` : ''}</b><small>${d}</small></div><div class="bar">${bar(st[k], Math.max(0, b))}</div><button data-k="${k}" ${st.pts && st[k] < CAP ? '' : 'disabled'} aria-label="Aumentar ${n}">+</button></div>`; }).join('') +
         `<h3>Golpe especial</h3><div class="row specs">${specsOwned().map(k => `<button data-sp="${k}" class="${st.spec === k ? 'sel' : ''}" title="${SPECS[k].d}">${SPECS[k].n}</button>`).join('')}</div><p class="note">${SPECS[st.spec].n}: ${SPECS[st.spec].d}. Encha a barra ao lado do placar e segure o golpe até carregar.</p>` +
         `<h3>Dupla: ${NAME[st.partner]}</h3><p class="note">${PARTNERS[st.partner].d}. Troque com a Treinadora Marta.</p>` +
         `<h3>Dificuldade</h3><div class="row specs">${DIFF.map(([n], i) => `<button data-df="${i}" class="${st.diff === i ? 'sel' : ''}">${n}</button>`).join('')}</div>`;
@@ -644,18 +1050,42 @@
         `<h3>Café quentinho</h3><p class="note">${st.qNina === 2 ? 'Concluída! Você ganhou o Boné da Nina.' : st.qNina === 1 ? (st.cafeT > 0 ? `Entregues: ${st.cafe.length} de 3 (Marta, Guarda Rui, Velho Tomé). Corra!` : st.cafe.length >= 3 ? 'Todos entregues! Volte à Nina.' : 'O café esfriou. Fale com a Nina para tentar de novo.') : 'A Nina, do Café, está precisando de ajuda.'}</p>` +
         `<h3>O barco do Seu Zé</h3><p class="note">${st.qZe >= 2 ? (st.capita ? 'Concluída! E você venceu a Capitã Maré.' : 'Barco consertado! À noite, a Capitã Maré joga na quadra de areia.') : st.qZe === 1 ? `Leve ${[!st.ze.corda && 'a corda (Velho Tomé)', !st.ze.tinta && 'a tinta (Dona Cida)'].filter(Boolean).join(' e ') || 'tudo de volta ao Seu Zé'}.` : 'O Seu Zé, no fim do cais da praia, parece preocupado.'}</p>` +
         `<h3>Torneio de Simples</h3><p class="note">${st.cupWon ? 'Campeã!' : st.champ ? `Rodada ${st.cup + 1} de 3. Fale com o Otávio na Arena.` : 'Abre depois que você vencer a Copa Ciano.'}</p>` +
-        `<h3>Treino de alvos</h3><p class="note">Recorde: ${st.train} de 15. ${st.train >= 8 ? 'Prêmio conquistado!' : 'Passe de 8 para ganhar 40 moedas.'}</p>`;
+        `<h3>Treino de alvos</h3><p class="note">Recorde: ${st.train} de 15. ${st.train >= 8 ? 'Prêmio conquistado!' : 'Passe de 8 para ganhar 40 moedas.'}</p>` +
+        (st.champ ? '<h3>Arquipélago Solar</h3><ol id="mRiv">' + ACT2.concat(st.ligaWon ? ['sombra'] : []).map(k => `<li class="${st.beat[k] ? 'ok' : rivalReady(k) ? 'next' : ''}"><span>${NAME[k]}</span><small>${st.beat[k] ? 'vencido' : rivalReady(k) ? (k === 'sombra' ? 'Ilha Névoa, à meia-noite' : 'próximo desafio') : 'bloqueado'} · ${R.Match.SURF[RIVALS[k].surface].name}</small></li>`).join('') +
+          `<li class="${st.ligaWon ? 'ok' : Object.keys(st.ins).length === 2 ? 'next' : ''}"><span>Liga Real</span><small>${st.ligaWon ? 'campeã!' : Object.keys(st.ins).length === 2 ? (myRank() <= 30 ? `partida ${st.liga + 1} de 5 · fale com a Sentinela` : `precisa estar no Top 30 (você é nº ${myRank()})`) : 'precisa das 2 insígnias'}</small></li></ol>` +
+          `<p class="note">${st.arch ? '' : 'O Seu Zé, no cais da Praia Coral, leva você até lá. '}</p>` +
+          `<h3>Pães da Dona Rosa</h3><p class="note">${st.qRosa === 2 ? 'Concluída! Você ganhou o Avental da Rosa.' : st.qRosa === 1 ? (st.paoT > 0 ? `Entregues: ${st.pao.length} de 3 (Mestre Fogaréu, Seu Toninho, Gael). Corra!` : st.pao.length >= 3 ? 'Todos entregues! Volte à Dona Rosa.' : 'Os pães esfriaram. Fale com a Dona Rosa.') : 'A Dona Rosa, da Pousada na Ilha Brasa, precisa de ajuda.'}</p>` +
+          `<h3>Chá da Dona Flor</h3><p class="note">${st.qFlor === 2 ? 'Concluída! Você ganhou os Tênis Névoa.' : st.qFlor === 1 ? `Leve ${[!st.flor.folha && 'a folha (Sábia Neblina)', !st.flor.mel && 'o mel (Dona Rosa)'].filter(Boolean).join(' e ') || 'tudo para a Dona Flor'}.` : 'A Dona Flor, da Casa de Chá na Ilha Névoa, quer conversar.'}</p>` +
+          `<h3>Autógrafos do Pepe</h3><p class="note">${st.qPepe === 2 ? 'Concluída! Você ganhou a Raquete Autografada.' : st.qPepe === 1 ? `Autógrafos: ${st.autog.length} de 5 (Pipo, Kenji, Iara, Gael, Oto). Fale com cada um.` : 'O Pepe, um menino de Porto Brasa, é seu fã.'}</p>` +
+          `<h3>Selos dourados</h3><p class="note">${st.selos.length} de 20. A Madame Lu, da Boutique na Ilha Coroa, troca selos por prêmios.</p>` : '');
     } else if (tab === 4) {
       body.innerHTML = '<h3>Opções</h3>';
       body.appendChild($('#mOpts'));
+    } else if (tab === 5) {
+      if (!rankOn()) body.innerHTML = '<h3>Ranking Mundial</h3><p class="note">Abre depois que você vencer a Copa Ciano. A Locutora Bel fica na porta da Arena.</p>';
+      else {
+        const me = myPts(), rk = myRank();
+        const all = Array.from({ length: 99 }, (_, i) => ({ n: pro(i + 1).name, p: aiPts(i + 1) }));
+        all.splice(rk - 1, 0, { n: 'Tuca', p: me, me: true });
+        const rows = all.slice(0, 10).map((e, i) => `<li class="${e.me ? 'ok' : ''}"><span>${i + 1}. ${e.n}</span><small>${e.p} pts</small></li>`);
+        if (rk > 10) rows.push(`<li class="ok"><span>${rk}. Tuca</span><small>${me} pts</small></li>`);
+        body.innerHTML = `<h3>Ranking Mundial</h3><p class="note">Você: nº ${rk} · ${me} pontos (soma dos últimos 12 torneios) · melhor posição: nº ${st.best}</p><ol id="mRiv">${rows.join('')}</ol>` +
+          `<h3>Torneios</h3><ol id="mRiv">${TOURS.map(t => `<li class="${st.titles[t.id] ? 'ok' : tourOpen(t) ? 'next' : ''}"><span>${t.n}</span><small>${TIERS[t.t].n} · ${R.Match.SURF[t.surface].name}${t.dbl ? ' · duplas' : ''} · ${st.titles[t.id] ? `${st.titles[t.id]} título${st.titles[t.id] > 1 ? 's' : ''}` : tourOpen(t) ? 'aberto' : t.arch && !st.arch ? 'visite o Arquipélago' : `até o nº ${TIERS[t.t].need}`}</small></li>`).join('')}</ol>` +
+          `<p class="note">Inscrições com a Locutora Bel: na porta da Arena Ciano ou no Estádio Coroa.</p>`;
+      }
+    } else if (tab === 6) {
+      const n = ACH.filter(a => st.ach[a[0]]).length;
+      body.innerHTML = `<h3>Conquistas: ${n} de ${ACH.length}</h3><ol id="mRiv">${ACH.map(([id, nm, d, c]) => `<li class="${st.ach[id] ? 'ok' : ''}"><span>${st.ach[id] ? '★ ' : ''}${id === 'sombra' && !st.ach[id] ? '???' : nm}</span><small>${d} · ${c} moedas</small></li>`).join('')}</ol>`;
     } else {
-      body.innerHTML = `<div class="map"><img src="${R.World.minimap()}" alt="Mapa da região"><i class="me" style="left:${(R.World.player.x / R.World.W) * 100}%;top:${(R.World.player.y / R.World.H) * 100}%"></i>${ALL.filter(k => rivalReady(k) && !st.beat[k] && st.intro).map(k => { const n = R.World.npc(k); return n ? `<i class="rv" style="left:${(n.x / R.World.W) * 100}%;top:${(n.y / R.World.H) * 100}%"></i>` : ''; }).join('')}</div><p class="note">Amarelo: você · Vermelho: próximo rival · ${R.World.REGION[curRegion]}</p>`;
+      const x0 = R.World.player.x >= 64 ? 64 : 0, mx = x => ((x - x0) / 64) * 100, inMap = x => x >= x0 && x < x0 + 64;
+      const marks = ALL.concat(ACT2).filter(k => rivalReady(k) && !st.beat[k] && st.intro).map(k => R.World.npc(k)).filter(n => n && !n.hidden && inMap(n.x));
+      body.innerHTML = `<div class="map"><img src="${R.World.minimap()}" alt="Mapa da região" style="margin-left:${x0 ? -100 : 0}%"><i class="me" style="left:${mx(R.World.player.x)}%;top:${(R.World.player.y / R.World.H) * 100}%"></i>${marks.map(n => `<i class="rv" style="left:${mx(n.x)}%;top:${(n.y / R.World.H) * 100}%"></i>`).join('')}</div><p class="note">Amarelo: você · Vermelho: próximo rival · ${R.World.REGION[curRegion]}${x0 ? ' · Arquipélago Solar' : ''}</p>`;
     }
     $('#mMute').textContent = 'Som: ' + (R.Audio.muted ? 'desligado' : 'ligado');
     $('#mAuto').textContent = 'Golpe automático: ' + (st.auto ? 'ligado' : 'desligado');
     $('#mBuzz').textContent = 'Vibração: ' + (R.haptics ? 'ligada' : 'desligada'); $('#mBuzz').hidden = !navigator.vibrate;
   }
-  function addStat(k) { if (st.pts > 0 && st[k] < 10) { st[k]++; st.pts--; R.Audio.sfx(990, 0.06); save(); hud(); renderMenu(); } }
+  function addStat(k) { if (st.pts > 0 && st[k] < CAP) { st[k]++; st.pts--; R.Audio.sfx(990, 0.06); save(); hud(); renderMenu(); } }
   function openMenu() { menuOpen = true; msel = 0; renderMenu(); $('#menu').hidden = false; }
   function closeMenu() { menuOpen = false; $('#menu').hidden = true; save(); }
   function menuPress(k) {
@@ -689,7 +1119,7 @@
     return (hasSave() ? [['cont', 'Continuar'], ['new', 'Novo jogo']] : [['new', 'Novo jogo']]).concat([['2p', '2 jogadores']]);
   }
   function renderTitle() {
-    $('#tSub').textContent = tview === '2p' ? 'Exibição · escolha a quadra' : 'Circuito Ciano';
+    $('#tSub').textContent = tview === '2p' ? 'Exibição · escolha a quadra' : 'Circuito Ciano · Arquipélago Solar';
     $('#tOpts').innerHTML = titleOpts().map(([v, t], i) => `<button class="${i === tsel ? 'sel' : ''}" data-v="${v}">${t}</button>`).join('');
     $('#tOpts').querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { tsel = i; titlePress('a'); }));
     $('#tKeys').innerHTML = tview === '2p' ? '<b>J1</b> WASD · F topspin · G slice · H balão<br><b>J2</b> setas · K topspin · L slice · O balão' : '<b>Setas/WASD</b> andar · <b>J</b> ou <b>Espaço</b> A · <b>K</b> B · <b>L</b> balão · <b>Esc</b> menu';
@@ -711,8 +1141,8 @@
     campaign = true;
     fade(() => {
       mode = 'play'; document.body.dataset.mode = 'play'; $('#title').hidden = true; setScene('world');
-      R.World.setPartner(LOOK[st.partner] || LOOK.lia); R.World.setTaken(st.balls);
-      R.World.place(st.x, st.y, st.dir); syncBridge(); hud(); lastRain = null; applySky(true);
+      R.World.setPartner(LOOK[st.partner] || LOOK.lia); R.World.setTaken(st.balls.concat(st.selos));
+      R.World.place(st.x, st.y, st.dir); syncBridge(); syncWorld(); hud(); checkAch(); lastRain = null; applySky(true);
       if (!st.intro) setTimeout(() => TALK.marta(), 400);
     });
   }
@@ -774,6 +1204,7 @@
         R.World.update(DT, frozen);
         if (!frozen) {
           st.hour += DT * 0.05; if (st.hour >= 24) { st.hour -= 24; st.day++; rollWeather(); }
+          if (st.qRosa === 1 && st.paoT > 0) { st.paoT -= DT; if (st.paoT <= 0) { st.paoT = 0; if (st.pao.length < 3) toast('Os pães esfriaram... Volte à Dona Rosa.'); } }
           if (st.qNina === 1 && st.cafeT > 0) { st.cafeT -= DT; if (st.cafeT <= 0) { st.cafeT = 0; if (st.cafe.length < 3) toast('Os cafés esfriaram... Volte à Nina.'); } }
         }
         if ((skyT += DT) > 0.25) { skyT = 0; applySky(); }
@@ -790,7 +1221,7 @@
   // ---------- boot ----------
   function start(data) {
     if (data && data.st && typeof data.st.lv === 'number') { st = { ...fresh(), ...data.st }; try { localStorage.setItem(SAVE, JSON.stringify(st)); } catch (e) {} }
-    R.World.init(LOOK.tuca, LOOK.lia, NPCS, BALLS, { region: onRegion, pickup: onPickup });
+    R.World.init(LOOK.tuca, LOOK.lia, NPCS, BALLS.concat(SELOS), { region: onRegion, pickup: onPickup });
     R.World.show('capita', false);
     $('#hudFace').src = R.charCache(LOOK.tuca).face;
     $('#load').remove();
@@ -801,5 +1232,5 @@
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
   window.claude?.hot?.snapshot?.(() => ({ st }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
-  RP.debug = { talk: id => TALK[id](), get st() { return st; }, startMatch, startTraining, start2P, press, release, get scene() { return scene; }, get mode() { return mode; }, openMenu, closeMenu, set tab(v) { tab = v; renderMenu(); } };
+  RP.debug = { talk: id => TALK[id](), get st() { return st; }, startMatch, startTraining, start2P, press, release, get scene() { return scene; }, get mode() { return mode; }, openMenu, closeMenu, set tab(v) { tab = v; renderMenu(); }, travel, myRank, myPts, pro, TOURS, startTour, startLiga, checkAch, syncWorld };
 }

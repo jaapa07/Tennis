@@ -278,6 +278,29 @@ O loop tem passo fixo de 1/60 s. O three.js r128 (build UMD, licença MIT) vai j
 3. ✅ Interface: transição em círculo, caixas que surgem com animação, XP e moedas contando, vibração no celular (desligável), aba Opções no menu.
 4. ✅ QA em 6 telas (PC 1366×768 e 1024×600, iPhone 13 em pé e deitado, Pixel 5, iPhone SE), todas a 60 FPS. Erros corrigidos: tocar no diálogo não avançava; tocar no texto escolhia a 1ª opção; tela de resultado não aceitava toque; menu com botões fora da tela no celular; HUD sobreposto no iPhone SE; modo 2 jogadores apagava o save; partida sem pausa nem desistência.
 
+### Versão 6 (jogo longo: mais de 12 horas)
+1. ✅ **Ato 2: Arquipélago Solar.** Depois da Copa Ciano, o Seu Zé leva a Tuca de barco (precisa do barco consertado) a três ilhas novas:
+   - **Ilha Brasa:** Porto Brasa, Pousada da Dona Rosa, Loja Brasa e um vulcão. Rivais: Gael e Tita (duplas), Jade (simples) e o Mestre Fogaréu, que dá a Insígnia Brasa.
+   - **Ilha Névoa:** floresta com neblina, Templo e Casa de Chá. Rivais: Lis e Bruma (duplas), Oto (simples) e a Sábia Neblina, que dá a Insígnia Névoa.
+   - **Ilha Coroa:** Estádio Coroa, Boutique da Madame Lu e Hotel Real. A **Liga Real** são 5 partidas seguidas (Duque Ravi, Lady Sora e Kai, Barão Ivo, Rainha Elis e Noa, Rei Leandro). Se perder, recomeça. Para entrar: as 2 insígnias e estar no Top 30 do ranking.
+   - Pontes entre as ilhas abrem com as insígnias. Chefe secreto: a Sombra, à meia-noite na Ilha Névoa, depois da Liga.
+2. ✅ **Três quadras e cenários novos:** Brasa (rápida, quique alto), Musgo (lenta, quique baixo) e Tapete Real (muito rápida), com cenários de vulcão, floresta e estádio dourado.
+3. ✅ **Ranking Mundial:** 100 tenistas (sempre com o mesmo nome e visual) e 12 torneios em 5 níveis: Challenger, Série 250, Série 500, Masters e 4 Grand Slams. Cada torneio tem 3 a 5 rodadas seguidas. O ranking soma os últimos 12 torneios. Inscrições com a Locutora Bel (Arena Ciano e Estádio Coroa).
+4. ✅ **Mais conteúdo:** 3 missões novas (pães da Dona Rosa, chá da Dona Flor, autógrafos do Pepe), 20 selos dourados escondidos, 24 conquistas com prêmio em moedas, 5 parceiros novos, 4 especiais novos e 15 equipamentos novos.
+5. ✅ **Progressão mais longa:** atributo máximo 14 (até 18 com equipamento) e níveis mais caros depois do 15.
+
+**Tempo estimado de jogo** (estimativa a partir do conteúdo; partidas de 3 a 5 minutos):
+
+| Parte | Partidas (aprox.) | Tempo |
+|---|---|---|
+| Ato 1: Circuito Ciano, missões e Capitã Maré | 30 | 2 a 3 h |
+| Ato 2: 6 rivais, 2 insígnias, 3 missões | 20 | 2 a 3 h |
+| Ranking até o Top 30 (para entrar na Liga) | 30 | 2 h |
+| Liga Real (com derrotas e recomeços) | 10 | 1 h |
+| Ranking até o nº 1 e os 4 Grand Slams | 60 | 4 a 5 h |
+| Selos, conquistas e a Sombra | 10 | 1 h |
+| **Total** | **~160** | **12 a 15 h** |
+
 ## Fontes
 - [Mario Tennis (Game Boy Color), Super Mario Wiki](https://www.mariowiki.com/Mario_Tennis_(Game_Boy_Color))
 - [Mario Tennis (Nintendo 64), Super Mario Wiki](https://www.mariowiki.com/Mario_Tennis_(Nintendo_64))

@@ -51,6 +51,7 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .tr.on{background:var(--sun)}
 .tr.crown{clip-path:polygon(0 30%,25% 55%,50% 0,75% 55%,100% 30%,90% 100%,10% 100%)}
 .tr.crown.on{background:#ff9de2}
+.tr.ins{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.tr.ins.on{background:#ff7a2a}.tr.ins.on+.tr.ins.on{background:#7ad8c8}.tr.crown.gold.on{background:#ffd23f}
 #menuBtn{min-width:44px;height:44px;padding:0 12px;font:10px "Press Start 2P",monospace;color:var(--ink)}
 #hint{position:absolute;right:12px;bottom:12px;font:9px/1.6 "Press Start 2P",monospace;color:var(--ink);background:rgba(6,32,42,.75);padding:7px 10px;border-radius:6px}
 
@@ -92,7 +93,7 @@ body[data-mode=title] #hud,body[data-mode=title] #right,body[data-mode=title] #h
 .stat b{font:11px "Press Start 2P",monospace;display:block}
 .stat small{color:var(--muted);font-size:13px}
 .bar{display:flex;gap:3px}
-.bar i{width:10px;height:14px;background:#06202a;border-radius:2px}
+.bar i{width:8px;height:14px;background:#06202a;border-radius:2px}
 .bar i.on{background:var(--sun)}
 .stat button{width:44px;height:44px;border-radius:6px;border:2px solid var(--sun);background:transparent;color:var(--sun);font:14px "Press Start 2P",monospace}
 .stat button:disabled{opacity:.25;cursor:default}
@@ -175,8 +176,8 @@ body[data-scene=match] #banner,body[data-scene=match] #toast,body[data-mode=titl
 .item b{font:10px/1.6 "Press Start 2P",monospace;display:block}.item small{color:var(--muted);font-size:13px}
 .item.on{box-shadow:inset 0 0 0 2px var(--sun)}
 .item button{background:#14485a;border:2px solid #2a6b7e;border-radius:6px;padding:8px 10px;min-height:40px;font-size:13px}
-.map{position:relative;width:min(100%,420px);margin:6px auto 0;aspect-ratio:64/56}
-.map img{width:100%;height:100%;image-rendering:pixelated;border-radius:4px;display:block}
+.map{position:relative;width:min(100%,420px);margin:6px auto 0;aspect-ratio:64/56;overflow:hidden}
+.map img{width:200%;height:100%;image-rendering:pixelated;border-radius:4px;display:block}
 .map i{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid #06202a}
 .map .me{background:var(--sun);animation:blink 1s steps(2) infinite}.map .rv{background:var(--coral)}
 #dchoices button.off{opacity:.5}
@@ -194,7 +195,8 @@ body[data-mode=title] .pad{display:none!important}
 .btns button{height:62px;border-radius:50%;background:var(--coral);box-shadow:0 4px 0 #a8322a}
 .btns .b{background:#3a9cf0;box-shadow:0 4px 0 #1f5fa8}
 .btns .l{grid-column:span 2;height:42px;border-radius:21px;background:#f2f6f7;color:#0a2630;box-shadow:0 4px 0 #8fb0b8}
-@media (max-width:600px){#right{flex-direction:column-reverse;align-items:flex-end}#trophies{gap:4px;padding:7px 8px}.tr{width:13px;height:15px}#banner{top:24%}#hud .nm{font-size:9px}#xpbar{width:90px}#score{font-size:9px}#dtext{font-size:15px}#dface{width:56px;height:56px}.bar i{width:7px}}
+@media (max-width:480px){.stat{grid-template-columns:minmax(0,1fr) 44px}.stat .bar{grid-column:1;grid-row:2}.stat button{grid-row:1/3;grid-column:2}}
+@media (max-width:600px){#right{flex-direction:column-reverse;align-items:flex-end}#trophies{gap:4px;padding:7px 8px}.tr{width:13px;height:15px}#banner{top:24%}#hud .nm{font-size:9px}#xpbar{width:90px}#score{font-size:9px}#dtext{font-size:15px}#dface{width:56px;height:56px}.bar i{width:5px}}
 @media (pointer:coarse) and (max-height:520px){
   .dpad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
   .btns{grid-template-columns:repeat(2,56px);gap:10px}.btns button{height:56px}.btns .l{height:36px}
