@@ -301,6 +301,23 @@ O loop tem passo fixo de 1/60 s. O three.js r128 (build UMD, licença MIT) vai j
 | Selos, conquistas e a Sombra | 10 | 1 h |
 | **Total** | **~160** | **12 a 15 h** |
 
+### Versão 7 (teste de ponta a ponta)
+- Um bot jogou o jogo inteiro só pelos controles, do início ao nº 1 do ranking: 14h09 de jogo no ritmo dele, 150 partidas e nenhum erro de JavaScript.
+- Bugs corrigidos:
+  - todo saque para a direita era falta;
+  - uma bola da missão estava dentro do lago;
+  - o Kenji estava preso numa cerca viva;
+  - o Seu Toninho, parado na quina de um tile, travava a missão dos pães.
+- GitHub Pages publica sozinho a cada envio para a `main`.
+
+### Versão 8 (casas e personagens de pé)
+- Personagens e placas são planos verticais em vez de sprites virados para a câmera. Antes, perto de uma parede, o topo do sprite entrava na casa e a cabeça sumia. O balão de fala subiu para não cobrir a cabeça.
+- 16 casas com interior. Para entrar, ande para cima encostado na porta; para sair, ande para baixo pela porta. Os cômodos ficam a leste do mapa (x ≥ 300), com colisão própria.
+- Cada casa tem um baú. A Vovó Dina dá o Lenço da Vovó pelos 9 baús da Vila e 400 moedas pelos 16.
+- Moradores com função: treino de força (Breno), quiz (Gil), redistribuir pontos (Monge Sereno), XP diário (Coco e Ume), dica de selos (Beto) e camas para descansar.
+- Quem ficava na frente de uma porta saiu para o lado.
+- 3 conquistas novas.
+
 ## Fontes
 - [Mario Tennis (Game Boy Color), Super Mario Wiki](https://www.mariowiki.com/Mario_Tennis_(Game_Boy_Color))
 - [Mario Tennis (Nintendo 64), Super Mario Wiki](https://www.mariowiki.com/Mario_Tennis_(Nintendo_64))

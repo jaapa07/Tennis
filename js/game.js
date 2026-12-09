@@ -55,6 +55,17 @@
     lu: { skin: '#b9784f', hair: '#1b1b2a', style: 'bob', shirt: '#7a5ad0', trim: '#ffd23f', shorts: '#2a2a3e', skirt: true },
     vigia: { skin: '#c98a5d', hair: '#2b1a12', style: 'cap', cap: '#c8443a', shirt: '#c8443a', trim: '#ffd23f', shorts: '#2a2a3a' },
     sentinela: { skin: '#e8c09a', hair: '#3a2a1a', style: 'cap', cap: '#2a2f6a', shirt: '#2a2f6a', trim: '#ffd23f', shorts: '#2a2a3a' },
+    // people inside the houses
+    breno: { skin: '#8d5a3b', hair: '#1b1b2a', style: 'short', shirt: '#ff5d4f', trim: '#ffffff', shorts: '#2a2a3a' },
+    dina: { skin: '#f2c7a0', hair: '#e8e8e8', style: 'buns', shirt: '#a05ad8', trim: '#ffd23f', shorts: '#5a3a7a', skirt: true },
+    gil: { skin: '#c98a5d', hair: '#3a2a1a', style: 'cap', cap: '#3a7bd5', shirt: '#ffffff', trim: '#3a7bd5', shorts: '#2a2a3a' },
+    beto: { skin: '#e8b48a', hair: '#7a4a2a', style: 'short', shirt: '#5aa84a', trim: '#ffffff', shorts: '#3a3a5a' },
+    mila: { skin: '#b9784f', hair: '#ff8a1e', style: 'pony', shirt: '#ff9de2', trim: '#ffffff', shorts: '#5a6ad0', skirt: true },
+    vito: { skin: '#f7d6b5', hair: '#c0c0c0', style: 'short', shirt: '#5a6ad0', trim: '#ffd23f', shorts: '#2a2a3a' },
+    coco: { skin: '#8d5a3b', hair: '#1b1b2a', style: 'afro', shirt: '#ff8a3d', trim: '#ffffff', shorts: '#1f8a4c' },
+    nara: { skin: '#c98a5d', hair: '#2b1a12', style: 'long', shirt: '#a0522d', trim: '#ffd23f', shorts: '#3a2a1a', skirt: true },
+    monge: { skin: '#e8c09a', hair: '#3a6a5a', style: 'short', shirt: '#3a6a5a', trim: '#ffd23f', shorts: '#2a3a3a' },
+    ume: { skin: '#f2c7a0', hair: '#1b1b2a', style: 'bob', shirt: '#6a9a5a', trim: '#ffffff', shorts: '#2a3a2a', skirt: true },
     // 2P exhibition outfit for player 2
     p2: { skin: '#f2c7a0', hair: '#ff5d4f', style: 'spiky', shirt: '#36c46e', trim: '#ffffff', shorts: '#1f5a3a', band: '#ffffff', racket: '#36c46e' },
     p2b: { skin: '#8d5a3b', hair: '#1b1b2a', style: 'buns', shirt: '#36c46e', trim: '#ffd23f', shorts: '#1f5a3a', skirt: true, racket: '#36c46e' }
@@ -63,7 +74,8 @@
   const NAME = { tuca: 'Tuca', lia: 'Lia', marta: 'Treinadora Marta', bento: 'Bento', pipo: 'Pipo', nino: 'Nino', duda: 'Duda', zara: 'Zara', kenji: 'Kenji', rafa: 'Rafa', iara: 'Iara', davi: 'Davi', bia: 'Bia Faísca', teo: 'Téo', otavio: 'Otávio Trovão', vera: 'Vera', guarda: 'Guarda Rui', lurdes: 'Dona Lurdes', caio: 'Caio', nina: 'Nina', lojista: 'Dona Cida', ze: 'Seu Zé', tome: 'Velho Tomé', capita: 'Capitã Maré', sign: 'Placa',
     gael: 'Gael', tita: 'Tita', jade: 'Jade', fogareu: 'Mestre Fogaréu', cinza: 'Cinza', lis: 'Lis', bruma: 'Bruma', oto: 'Oto', neblina: 'Sábia Neblina',
     ravi: 'Duque Ravi', sora: 'Lady Sora', kai: 'Kai', ivo: 'Barão Ivo', elis: 'Rainha Elis', noa: 'Noa', leandro: 'Rei Leandro', sombra: 'Sombra',
-    bel: 'Locutora Bel', rosa: 'Dona Rosa', toni: 'Seu Toninho', pepe: 'Pepe', flor: 'Dona Flor', lu: 'Madame Lu', vigia: 'Vigia Duda Brasa', sentinela: 'Sentinela Real', ze2: 'Seu Zé', bel2: 'Locutora Bel', vigia2: 'Vigia Névoa', hotel: 'Recepcionista', p2: 'J2', p2b: 'J2' };
+    bel: 'Locutora Bel', rosa: 'Dona Rosa', toni: 'Seu Toninho', pepe: 'Pepe', flor: 'Dona Flor', lu: 'Madame Lu', vigia: 'Vigia Duda Brasa', sentinela: 'Sentinela Real', ze2: 'Seu Zé', bel2: 'Locutora Bel', vigia2: 'Vigia Névoa', hotel: 'Recepcionista', p2: 'J2', p2b: 'J2',
+    breno: 'Prof. Breno', dina: 'Vovó Dina', gil: 'Gil do Café', beto: 'Beto', mila: 'Mila', vito: 'Seu Vito', coco: 'Coco', nara: 'Nara', monge: 'Monge Sereno', ume: 'Ume', bau: 'Baú', cama: 'Cama' };
 
   const RIVALS = {
     treino: { id: 'marta', partner: 'bento', surface: 'hard', venue: 'park', games: 1, xp: 20, coins: 10, ai: { spd: 0.75, err: 0.2, pow: 0.85 } },
@@ -175,7 +187,12 @@
     eclipse: { n: 'Raquete Eclipse', slot: 'racket', price: 0, b: { f: 3, c: 3, s: 1 }, d: '+3 Força, +3 Controle, +1 Saque', gift: true },
     rouro: { n: 'Raquete de Ouro', slot: 'racket', price: 0, b: { f: 3, c: 2, s: 2 }, d: '+3 Força, +2 Controle, +2 Saque', gift: true },
     solar: { n: 'Tênis Solares', slot: 'shoes', price: 0, b: { v: 3, c: 2 }, d: '+3 Velocidade, +2 Controle', gift: true },
-    pao: { n: 'Avental da Rosa', slot: 'acc', price: 0, b: { v: 1, s: 1 }, d: '+1 Velocidade, +1 Saque', gift: true }
+    pao: { n: 'Avental da Rosa', slot: 'acc', price: 0, b: { v: 1, s: 1 }, d: '+1 Velocidade, +1 Saque', gift: true },
+    listra: { n: 'Faixa Listrada', slot: 'acc', price: 0, b: { v: 1 }, d: '+1 Velocidade', gift: true },
+    botas: { n: 'Botas do Refúgio', slot: 'shoes', price: 0, b: { v: 1, s: 1 }, d: '+1 Velocidade, +1 Saque', gift: true },
+    lenco: { n: 'Lenço da Vovó', slot: 'acc', price: 0, b: { c: 1, v: 1, s: 1 }, d: '+1 Controle, +1 Velocidade, +1 Saque', gift: true },
+    zen: { n: 'Colar Zen', slot: 'acc', price: 0, b: { c: 2, s: 1 }, d: '+2 Controle, +1 Saque', gift: true },
+    rcoroa: { n: 'Raquete da Coroa', slot: 'racket', price: 0, b: { f: 2, c: 2 }, d: '+2 Força, +2 Controle', gift: true }
   };
   const SHOP2 = ['rbrasa', 'vento', 'ouro', 'faixa'], SHOP3 = ['rreal', 'cometa', 'freal', 'tita2'];
   // golden seals hidden on both maps (Madame Lu collects them)
@@ -237,7 +254,7 @@
   const fresh = () => ({ lv: 1, xp: 0, pts: 0, f: 3, v: 3, c: 3, s: 3, beat: {}, x: 22, y: 22.2, dir: 'down', champ: false, intro: false, wins: 0, matches: 0, auto: false,
     coins: 20, inv: [], eq: { racket: null, shoes: null, acc: null }, partner: 'lia', balls: [], quest: 0, train: 0, seen: {},
     spec: 'fogo', single: {}, cup: 0, cupWon: false, hour: 8, day: 1, wx: null, diff: 1, loss: {}, qNina: 0, cafe: [], cafeT: 0, qZe: 0, ze: {}, capita: false,
-    arch: false, ins: {}, liga: 0, ligaWon: false, rk: [], tour: null, titles: {}, best: 100, selos: [], lu: 0, ach: {}, qRosa: 0, pao: [], paoT: 0, qFlor: 0, flor: {}, qPepe: 0, autog: [] });
+    arch: false, ins: {}, liga: 0, ligaWon: false, rk: [], tour: null, titles: {}, best: 100, selos: [], lu: 0, ach: {}, qRosa: 0, pao: [], paoT: 0, qFlor: 0, flor: {}, qPepe: 0, autog: [], baus: [], dina: 0, gym: 0, gymDay: 0, quizDay: 0, cocoDay: 0, chaDay: 0, talkN: {} });
   let st = fresh();
   const hasSave = () => { try { return !!localStorage.getItem(SAVE); } catch (e) { return false; } };
   const load = () => { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d && typeof d.lv === 'number') return { ...fresh(), ...d, eq: { ...fresh().eq, ...d.eq } }; } catch (e) {} return null; };
@@ -616,7 +633,10 @@
     ['n20', 'Nível 20', 'Chegue ao nível 20', 100, () => st.lv >= 20],
     ['n35', 'Nível 35', 'Chegue ao nível 35', 300, () => st.lv >= 35],
     ['simall', 'Mestre do simples', 'Vença os 5 rivais da Vila no simples', 200, () => ORDER.every(k => st.single[k])],
-    ['estilo', 'Estilista', 'Tenha 12 itens de equipamento', 100, () => st.inv.length >= 12]
+    ['estilo', 'Estilista', 'Tenha 12 itens de equipamento', 100, () => st.inv.length >= 12],
+    ['bau9', 'Vizinha curiosa', 'Abra os 9 baús das casas da Vila', 80, () => VILA.every(k => st.baus.includes(k))],
+    ['bau16', 'Conhece cada casa', 'Abra os 16 baús das casas', 250, () => st.baus.length >= 16],
+    ['forte', 'Rata de academia', 'Treine 5 vezes com o Prof. Breno', 120, () => st.gym >= 5]
   ];
   function checkAch() {
     const got = ACH.filter(([id, , , , ok]) => !st.ach[id] && ok());
@@ -779,6 +799,125 @@
     });
   };
 
+  // ---------- inside the houses ----------
+  // Every house has a chest (Vovó Dina rewards opening them) and several have someone with something to offer.
+  const VILA = ['acad', 'lurdes', 'cafe', 'loja', 'c2', 'c3', 'c4', 'kiosk', 'cabin'];
+  const BAU = { acad: { c: 60 }, lurdes: { c: 40 }, cafe: { c: 50 }, loja: { c: 70 }, c2: { c: 45 }, c3: { item: 'listra' }, c4: { c: 80, xp: 40 }, kiosk: { c: 55 }, cabin: { item: 'botas' },
+    pousada: { c: 150 }, loja2: { c: 200 }, casa5: { c: 160, xp: 80 }, templo: { item: 'zen' }, cha: { c: 180 }, boutique: { c: 300 }, hotel: { item: 'rcoroa' } };
+  const HOUSE_NAME = { acad: 'Academia Maré', lurdes: 'Casa da Dona Lurdes', cafe: 'Café da Nina', loja: 'Loja da Dona Cida', c2: 'Casa do Beto', c3: 'Casa da Mila', c4: 'Casa do Seu Vito', kiosk: 'Quiosque do Coco', cabin: 'Refúgio do Pico',
+    pousada: 'Pousada da Rosa', loja2: 'Loja Brasa', casa5: 'Casa da Nara', templo: 'Templo da Névoa', cha: 'Casa de Chá', boutique: 'Boutique da Lu', hotel: 'Hotel Real' };
+  const RESIDENTS = [['breno', 'acad', 9.5, 3.5], ['dina', 'lurdes', 6.5, 2.5], ['gil', 'cafe', 3, 2.5], ['beto', 'c2', 7.5, 3.5], ['mila', 'c3', 2.5, 4.5], ['vito', 'c4', 7.5, 3.5],
+    ['coco', 'kiosk', 3.5, 2.5], ['nara', 'casa5', 7.5, 3.5], ['monge', 'templo', 7.5, 3.5], ['ume', 'cha', 3, 2.5]];
+  const houseDefs = () => [
+    ...RESIDENTS.map(([id, room, x, y]) => ({ id, ...R.World.roomXY(room, x, y), dir: 'down' })),
+    ...Object.keys(BAU).map(room => ({ id: 'bau_' + room, ...R.World.chestXY(room), ghost: true, sign: true })),
+    ...['cabin', 'pousada', 'hotel'].map(room => ({ id: 'cama_' + room, ...R.World.roomXY(room, 1.5, 2.6), ghost: true, sign: true }))
+  ];
+  function openChest(room) {
+    if (st.baus.includes(room)) return talk(say('bau', 'O baú está vazio. Você já pegou o que tinha aqui.'));
+    const b = BAU[room]; st.baus.push(room); R.World.setChest(room, true);
+    let got;
+    if (b.item) { giveItem(b.item); got = `${ITEMS[b.item].n}! (${ITEMS[b.item].d})`; } else { st.coins += b.c; got = `${b.c} moedas${b.xp ? ` e ${b.xp} XP` : ''}!`; }
+    const ups = b.xp ? gainXP(b.xp) : 0;
+    [784, 1047, 1319].forEach((f, i) => setTimeout(() => R.Audio.sfx(f, 0.1, 0.05), i * 70));
+    hud(); save(); checkAch();
+    const lines = [`Você abriu o baú: ${got}`, `Baús abertos: ${st.baus.length} de ${Object.keys(BAU).length}.`];
+    if (!st.dina) lines.push('Dizem que a Vovó Dina, na casa da Dona Lurdes, guarda as histórias desses baús.');
+    if (ups) lines.push(`Você subiu para o nível ${st.lv}!`);
+    talk(say('bau', ...lines));
+  }
+  const vilaBaus = () => VILA.filter(k => st.baus.includes(k)).length;
+  const rotate = (id, lines) => { const n = st.talkN[id] || 0; st.talkN[id] = n + 1; return lines[n % lines.length]; };
+  const QUIZ = [
+    ['Depois de 15, 30 e 40, o próximo ponto vale...', ['o game', '50', '60']],
+    ['A bola quicou duas vezes do seu lado. O ponto é de quem?', ['do adversário', 'seu', 'ninguém, repete']],
+    ['No saque, a bola precisa cair em que lugar?', ['na área de saque cruzada', 'em qualquer lugar', 'perto da linha de fundo']],
+    ['Que golpe passa por cima de quem está na rede?', ['o balão', 'o slice', 'o voleio']],
+    ['O que o topspin faz com a bola?', ['cai rápido e quica alto', 'para no ar', 'vai reta sem quicar']],
+    ['Em que piso a bola fica mais lenta e alta?', ['saibro', 'grama', 'quadra rápida']],
+    ['O tie-break comum vai até quantos pontos?', ['7', '10', '5']],
+    ['Na dupla, quantos jogadores ficam de cada lado?', ['2', '1', '4']],
+    ['O saque tocou a rede e caiu na área certa. E agora?', ['repete o saque', 'ponto do sacador', 'é falta']],
+    ['O slice faz a bola...', ['quicar baixo e escorregar', 'subir muito', 'voltar para você']]
+  ];
+  function quiz() {
+    const qs = QUIZ.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    let right = 0;
+    const ask = i => {
+      if (i === qs.length) {
+        st.quizDay = st.day; const c = right * 20, ups = gainXP(right * 15); st.coins += c; hud(); save(); checkAch();
+        if (right) R.Audio.sfx(1320, 0.12, 0.06);
+        return talk(say('gil', right === 3 ? 'Três de três! Você manja de tênis.' : `Você acertou ${right} de 3.`, right ? `Tome ${c} moedas e ${right * 15} XP. Volte amanhã!` : 'Amanhã tem mais. Estude, hein!', ...(ups ? [`Você subiu para o nível ${st.lv}!`] : [])));
+      }
+      const [q, a] = qs[i], order = a.map((t, k) => ({ t, v: k + 1 })).sort(() => Math.random() - 0.5);
+      talk([{ who: 'gil', text: `Pergunta ${i + 1}: ${q}`, choices: order }], v => { if (v === 1) { right++; R.Audio.sfx(1175, 0.06, 0.05); toast('Certo!'); } else { R.Audio.sfx(330, 0.08, 0.05); toast(`Era: ${a[0]}`); } setTimeout(() => ask(i + 1), 250); });
+    };
+    ask(0);
+  }
+  function seloHint() {
+    const p = R.World.player, left = SELOS.filter(o => !st.selos.includes(o.id) && (st.arch || o.x < 64));
+    if (!left.length) return st.selos.length >= 20 ? 'Você achou todos os selos dourados! Impressionante.' : 'Os selos que faltam estão no Arquipélago Solar. Peça ao Seu Zé para levar você.';
+    const o = left.sort((a, b) => Math.hypot(a.x - 22, a.y - 22) - Math.hypot(b.x - 22, b.y - 22))[0];
+    return `Ouvi falar de um selo dourado em ${R.World.REGION[R.World.regionAt(o.x, o.y)]}, ${o.y < 20 ? 'bem ao norte' : o.y > 40 ? 'lá no sul' : 'no meio do caminho'}${o.x % 64 < 20 ? ', do lado oeste' : o.x % 64 > 44 ? ', do lado leste' : ''}.`;
+  }
+  Object.assign(TALK, {
+    breno() {
+      if (st.gym >= 15) return talk(say('breno', 'Você já é a aluna mais forte da Academia. Não tenho mais o que ensinar!'));
+      if (st.gymDay === st.day) return talk(say('breno', 'Músculo também precisa descansar. Volte amanhã!'));
+      const price = 60 + 40 * st.gym;
+      talk([{ who: 'breno', text: `Treino de força: um ponto de atributo a mais, por ${price} moedas. Um treino por dia. Vamos?`, choices: [{ t: `Treinar · ${price} moedas`, v: 1, off: st.coins < price }, { t: 'Agora não', v: 0 }] }], v => {
+        if (!v) return;
+        if (st.coins < price) return talk(say('breno', `Faltam ${price - st.coins} moedas.`));
+        fade(() => { st.coins -= price; st.pts++; st.gym++; st.gymDay = st.day; hud(); save(); R.Audio.sfx(990, 0.1, 0.06); toast('+1 ponto de atributo! Use pelo menu.'); });
+      });
+    },
+    dina() {
+      if (!st.dina) { st.dina = 1; save(); return talk(say('dina', 'Ora, uma visita! Sou a Vovó Dina, mãe da Lurdes.', 'Sabia que toda casa da região guarda um baú de lembranças? Cada um tem um presentinho dentro.', `Abra os ${VILA.length} baús da Vila Raquete e venha me contar. E os do Arquipélago também contam!`)); }
+      if (st.dina === 1 && vilaBaus() >= VILA.length) { st.dina = 2; giveItem('lenco'); gainXP(100); hud(); save(); checkAch(); R.Audio.play('win'); return talk(say('dina', 'Todos os baús da Vila! Você é curiosa como eu era.', 'Tome o meu Lenço da Vovó. Deu sorte em muita final!'), () => R.Audio.play(MUSIC[curRegion])); }
+      if (st.dina === 2 && st.baus.length >= Object.keys(BAU).length) { st.dina = 3; st.coins += 400; const ups = gainXP(200); hud(); save(); checkAch(); R.Audio.play('win'); return talk(say('dina', 'Todos os baús, até os do Arquipélago!', 'Tome 400 moedas. E pode contar: você conhece cada casa desse mundo.', ...(ups ? [`Você subiu para o nível ${st.lv}!`] : [])), () => R.Audio.play(MUSIC[curRegion])); }
+      if (st.dina === 3) return talk(say('dina', 'Senta um pouco, querida. Quer um bolinho?'));
+      talk(say('dina', st.dina === 1 ? `Baús da Vila: ${vilaBaus()} de ${VILA.length}. Tem um em cada casa: Academia, Café, Loja, Quiosque, Refúgio...` : `Baús do Arquipélago: ${st.baus.length - vilaBaus()} de ${Object.keys(BAU).length - VILA.length}. Pousada, lojas, templo, casa de chá, boutique e hotel.`));
+    },
+    gil() {
+      if (st.quizDay === st.day) return talk(say('gil', 'Já fizemos o quiz de hoje. Volte amanhã!'));
+      talk([{ who: 'gil', text: 'Quiz do Café! Três perguntas de tênis, 20 moedas por acerto. Topa?', choices: [{ t: 'Topo!', v: 1 }, { t: 'Agora não', v: 0 }] }], v => { if (v) quiz(); });
+    },
+    beto() { talk(say('beto', rotate('beto', ['Eu adoro procurar selos dourados.', 'Sempre que tiver dúvida, me pergunte sobre os selos.']), seloHint())); },
+    mila() { talk(say('mila', rotate('mila', ['Na quadra, segure o botão antes da bola chegar: o golpe sai mais forte!', 'O balão é ótimo quando o rival sobe para a rede.', 'Na chuva a bola escorrega mais. Cuidado!', 'Cada piso é diferente: no saibro a bola fica lenta, na grama ela corre.', 'Quando a barra de especial enche, aperte o botão do especial!']))); },
+    vito() { talk(say('vito', rotate('vito', ['Joguei a Copa Ciano de 79 com a Lurdes. Que final!', 'Dizem que na Ilha Névoa aparece alguém à meia-noite... depois que a Liga Real tem campeã.', 'O Otávio é duro no simples. Treine com a Marta antes de encarar ele.', 'No ranking, os torneios grandes valem muito mais pontos. Mas precisa estar bem colocada para entrar.']))); },
+    coco() {
+      if (st.cocoDay === st.day) return talk(say('coco', 'Acabou o coco de hoje! Amanhã tem mais.'));
+      talk([{ who: 'coco', text: 'Água de coco geladinha! 10 moedas. Dá um gás pro treino.', choices: [{ t: 'Quero · 10 moedas', v: 1, off: st.coins < 10 }, { t: 'Não, valeu', v: 0 }] }], v => {
+        if (!v || st.coins < 10) return;
+        st.coins -= 10; st.cocoDay = st.day; const ups = gainXP(30); hud(); save(); R.Audio.sfx(1175, 0.08, 0.05); toast(ups ? `Refrescante! +30 XP · nível ${st.lv}!` : 'Refrescante! +30 XP');
+      });
+    },
+    nara() { talk(say('nara', rotate('nara', st.qPepe === 2 ? ['O Pepe não larga a raquete autografada. Obrigada!', 'Ele quer ser igual a você quando crescer.'] : ['Sou a mãe do Pepe. Ele fala de você o dia todo!', 'Se encontrar o Pepe, fale com ele. Ele tem um pedido.']))); },
+    monge() {
+      const spent = ['f', 'v', 'c', 's'].reduce((a, k) => a + st[k] - 3, 0);
+      if (!spent) return talk(say('monge', 'Sua mente está leve. Não há pontos para redistribuir.'));
+      talk([{ who: 'monge', text: `A meditação devolve os ${spent} pontos que você pôs nos atributos, para distribuir de novo. Custa 100 moedas.`, choices: [{ t: 'Meditar · 100 moedas', v: 1, off: st.coins < 100 }, { t: 'Agora não', v: 0 }] }], v => {
+        if (!v || st.coins < 100) return;
+        fade(() => { st.coins -= 100; st.pts += spent; ['f', 'v', 'c', 's'].forEach(k => { st[k] = 3; }); hud(); save(); toast(`+${spent} pontos livres. Distribua pelo menu.`); });
+      });
+    },
+    ume() {
+      if (st.chaDay === st.day) return talk(say('ume', 'Um chá por dia é o segredo. Volte amanhã.'));
+      st.chaDay = st.day; const ups = gainXP(40); hud(); save(); R.Audio.sfx(880, 0.1, 0.05);
+      talk(say('ume', 'Chá de névoa, para clarear a mente. Por conta da casa.', ups ? `+40 XP. Você subiu para o nível ${st.lv}!` : '+40 XP.'));
+    }
+  });
+  Object.keys(BAU).forEach(room => { TALK['bau_' + room] = () => openChest(room); });
+  ['cabin', 'pousada', 'hotel'].forEach(room => { TALK['cama_' + room] = () => restAt('cama'); });
+  function onDoor(id, goIn) {
+    if (D.open || menuOpen) return;
+    fade(() => {
+      if (goIn) { R.World.enterRoom(id); banner(HOUSE_NAME[id] || 'Casa'); } else { leftHouse = true; R.World.exitRoom(id); }
+      R.Audio.sfx(goIn ? 660 : 520, 0.08, 0.04);
+    });
+  }
+  let leftHouse = false;
+
   const rv = id => () => st.intro && rivalReady(id) && !st.beat[id];
   const NPCS = [
     { id: 'marta', x: 23.6, y: 21.2, dir: 'down' },
@@ -789,12 +928,12 @@
     { id: 'bia', x: 9.5, y: 23.4, dir: 'down', rival: rv('bia') },
     { id: 'otavio', x: 32, y: 8.6, dir: 'down', rival: rv('otavio') },
     { id: 'guarda', x: 32, y: 13.6, dir: 'down' },
-    { id: 'lurdes', x: 29, y: 20.6, dir: 'down' },
+    { id: 'lurdes', x: 30.6, y: 20.7, dir: 'down' },
     { id: 'caio', x: 29.5, y: 22, dir: 'right', wander: true },
-    { id: 'nina', x: 40, y: 20.8, dir: 'down', wander: true },
-    { id: 'lojista', x: 41, y: 26.6, dir: 'down', kind: 'shop' },
+    { id: 'nina', x: 42.2, y: 21, dir: 'down', wander: true },
+    { id: 'lojista', x: 42.6, y: 26.6, dir: 'down', kind: 'shop' },
     { id: 'ze', x: 61.5, y: 42.6, dir: 'left' },
-    { id: 'tome', x: 7, y: 35.6, dir: 'down' },
+    { id: 'tome', x: 8.6, y: 35.6, dir: 'down' },
     { id: 'capita', x: 53.5, y: 30.2, dir: 'down', rival: () => st.qZe >= 2 && !st.capita },
     { id: 's_pico', x: 17.5, y: 25.2, sign: true },
     { id: 's_praia', x: 45.5, y: 25.2, sign: true },
@@ -805,7 +944,7 @@
     // Solar Archipelago
     { id: 'ze2', x: 69.2, y: 44.4, dir: 'right' },
     { id: 's_porto', x: 74.5, y: 43.2, sign: true },
-    { id: 'rosa', x: 78.5, y: 42, dir: 'down' },
+    { id: 'rosa', x: 80.2, y: 41.9, dir: 'down' },
     { id: 'toni', x: 89.5, y: 42.6, dir: 'down', kind: 'shop' },
     { id: 'pepe', x: 81, y: 35.5, dir: 'down', wander: true },
     { id: 'gael', x: 78.5, y: 46.2, dir: 'down', rival: rv('gael') },
@@ -815,20 +954,21 @@
     { id: 's_nevoa', x: 83, y: 24.6, sign: true },
     { id: 'lis', x: 78.5, y: 15.2, dir: 'down', rival: rv('lis') },
     { id: 'oto', x: 91.5, y: 15.2, dir: 'down', rival: rv('oto') },
-    { id: 'neblina', x: 80.5, y: 8.8, dir: 'down', rival: rv('neblina') },
-    { id: 'flor', x: 92, y: 9.8, dir: 'down' },
+    { id: 'neblina', x: 82.3, y: 8.8, dir: 'down', rival: rv('neblina') },
+    { id: 'flor', x: 93.8, y: 9.8, dir: 'down' },
     { id: 'vigia2', x: 97.6, y: 14.8, dir: 'left' },
     { id: 'sombra', x: 94.5, y: 22.5, dir: 'down', rival: () => st.ligaWon && !st.beat.sombra },
     { id: 's_coroa', x: 106, y: 14.6, sign: true },
     { id: 'sentinela', x: 115, y: 10.8, dir: 'down' },
     { id: 'bel2', x: 111.5, y: 11, dir: 'down' },
-    { id: 'lu', x: 109, y: 21.8, dir: 'down', kind: 'shop' },
-    { id: 'hotel', x: 120.5, y: 21.8, dir: 'down', look: 'rosa' },
+    { id: 'lu', x: 110.8, y: 21.8, dir: 'down', kind: 'shop' },
+    { id: 'hotel', x: 122.3, y: 21.8, dir: 'down', look: 'rosa' },
     { id: 'ravi', x: 108.5, y: 26.6, dir: 'down' },
     { id: 'sora', x: 121.5, y: 26.6, dir: 'down' },
     { id: 'ivo', x: 108.5, y: 37.4, dir: 'down' },
     { id: 'elis', x: 121.5, y: 37.4, dir: 'down' },
-    { id: 'leandro', x: 119.5, y: 11, dir: 'down' }
+    { id: 'leandro', x: 119.5, y: 11, dir: 'down' },
+    ...houseDefs()
   ].map(d => ({ ...d, look: d.sign ? null : LOOK[d.look || { ze2: 'ze', bel2: 'bel', vigia2: 'vigia' }[d.id] || d.id] }));
 
   function giveItem(id) { if (!st.inv.includes(id)) st.inv.push(id); if (!st.eq[ITEMS[id].slot]) st.eq[ITEMS[id].slot] = id; }
@@ -853,6 +993,7 @@
   }
   function syncWorld() {
     R.World.setGate('q', !!st.ins.fogareu); R.World.setGate('u', !!st.ins.neblina);
+    Object.keys(BAU).forEach(room => R.World.setChest(room, st.baus.includes(room)));
     R.World.show('sombra', isNight() && (st.hour >= 23 || st.hour < 3) && st.ligaWon);
   }
   function interact() {
@@ -867,6 +1008,8 @@
     if (open) R.World.moveNPC('guarda', 34, 13.6, 'left'); else R.World.moveNPC('guarda', 32, 13.6, 'down');
   }
   function onRegion(rg) {
+    if (rg === 'casa') return; // inside a house: keep the music and the region of the street outside
+    if (leftHouse) { leftHouse = false; if (rg === curRegion) return; }
     curRegion = rg;
     if (mode !== 'play' || scene !== 'world') return;
     banner(R.World.REGION[rg]);
@@ -1050,6 +1193,7 @@
         `<h3>Café quentinho</h3><p class="note">${st.qNina === 2 ? 'Concluída! Você ganhou o Boné da Nina.' : st.qNina === 1 ? (st.cafeT > 0 ? `Entregues: ${st.cafe.length} de 3 (Marta, Guarda Rui, Velho Tomé). Corra!` : st.cafe.length >= 3 ? 'Todos entregues! Volte à Nina.' : 'O café esfriou. Fale com a Nina para tentar de novo.') : 'A Nina, do Café, está precisando de ajuda.'}</p>` +
         `<h3>O barco do Seu Zé</h3><p class="note">${st.qZe >= 2 ? (st.capita ? 'Concluída! E você venceu a Capitã Maré.' : 'Barco consertado! À noite, a Capitã Maré joga na quadra de areia.') : st.qZe === 1 ? `Leve ${[!st.ze.corda && 'a corda (Velho Tomé)', !st.ze.tinta && 'a tinta (Dona Cida)'].filter(Boolean).join(' e ') || 'tudo de volta ao Seu Zé'}.` : 'O Seu Zé, no fim do cais da praia, parece preocupado.'}</p>` +
         `<h3>Torneio de Simples</h3><p class="note">${st.cupWon ? 'Campeã!' : st.champ ? `Rodada ${st.cup + 1} de 3. Fale com o Otávio na Arena.` : 'Abre depois que você vencer a Copa Ciano.'}</p>` +
+        `<h3>Baús das casas</h3><p class="note">${st.baus.length} de ${Object.keys(BAU).length} abertos (Vila: ${vilaBaus()} de ${VILA.length}). ${st.dina >= 3 ? 'A Vovó Dina já te deu todos os presentes.' : st.dina ? 'Conte para a Vovó Dina, na casa da Dona Lurdes.' : 'Encoste na porta de uma casa para entrar.'}</p>` +
         `<h3>Treino de alvos</h3><p class="note">Recorde: ${st.train} de 15. ${st.train >= 8 ? 'Prêmio conquistado!' : 'Passe de 8 para ganhar 40 moedas.'}</p>` +
         (st.champ ? '<h3>Arquipélago Solar</h3><ol id="mRiv">' + ACT2.concat(st.ligaWon ? ['sombra'] : []).map(k => `<li class="${st.beat[k] ? 'ok' : rivalReady(k) ? 'next' : ''}"><span>${NAME[k]}</span><small>${st.beat[k] ? 'vencido' : rivalReady(k) ? (k === 'sombra' ? 'Ilha Névoa, à meia-noite' : 'próximo desafio') : 'bloqueado'} · ${R.Match.SURF[RIVALS[k].surface].name}</small></li>`).join('') +
           `<li class="${st.ligaWon ? 'ok' : Object.keys(st.ins).length === 2 ? 'next' : ''}"><span>Liga Real</span><small>${st.ligaWon ? 'campeã!' : Object.keys(st.ins).length === 2 ? (myRank() <= 30 ? `partida ${st.liga + 1} de 5 · fale com a Sentinela` : `precisa estar no Top 30 (você é nº ${myRank()})`) : 'precisa das 2 insígnias'}</small></li></ol>` +
@@ -1077,9 +1221,11 @@
       const n = ACH.filter(a => st.ach[a[0]]).length;
       body.innerHTML = `<h3>Conquistas: ${n} de ${ACH.length}</h3><ol id="mRiv">${ACH.map(([id, nm, d, c]) => `<li class="${st.ach[id] ? 'ok' : ''}"><span>${st.ach[id] ? '★ ' : ''}${id === 'sombra' && !st.ach[id] ? '???' : nm}</span><small>${d} · ${c} moedas</small></li>`).join('')}</ol>`;
     } else {
-      const x0 = R.World.player.x >= 64 ? 64 : 0, mx = x => ((x - x0) / 64) * 100, inMap = x => x >= x0 && x < x0 + 64;
+      // inside a house the map shows its door
+      const pl = R.World.inside() ? (B => ({ x: B.x + B.w / 2, y: B.y + B.h }))(Object.values(R.World.ROOM).find(r => Math.abs(R.World.player.x - r.ox - r.rw / 2) < 12).B) : R.World.player;
+      const x0 = pl.x >= 64 ? 64 : 0, mx = x => ((x - x0) / 64) * 100, inMap = x => x >= x0 && x < x0 + 64;
       const marks = ALL.concat(ACT2).filter(k => rivalReady(k) && !st.beat[k] && st.intro).map(k => R.World.npc(k)).filter(n => n && !n.hidden && inMap(n.x));
-      body.innerHTML = `<div class="map"><img src="${R.World.minimap()}" alt="Mapa da região" style="margin-left:${x0 ? -100 : 0}%"><i class="me" style="left:${mx(R.World.player.x)}%;top:${(R.World.player.y / R.World.H) * 100}%"></i>${marks.map(n => `<i class="rv" style="left:${mx(n.x)}%;top:${(n.y / R.World.H) * 100}%"></i>`).join('')}</div><p class="note">Amarelo: você · Vermelho: próximo rival · ${R.World.REGION[curRegion]}${x0 ? ' · Arquipélago Solar' : ''}</p>`;
+      body.innerHTML = `<div class="map"><img src="${R.World.minimap()}" alt="Mapa da região" style="margin-left:${x0 ? -100 : 0}%"><i class="me" style="left:${mx(pl.x)}%;top:${(pl.y / R.World.H) * 100}%"></i>${marks.map(n => `<i class="rv" style="left:${mx(n.x)}%;top:${(n.y / R.World.H) * 100}%"></i>`).join('')}</div><p class="note">Amarelo: você · Vermelho: próximo rival · ${R.World.REGION[curRegion]}${x0 ? ' · Arquipélago Solar' : ''}</p>`;
     }
     $('#mMute').textContent = 'Som: ' + (R.Audio.muted ? 'desligado' : 'ligado');
     $('#mAuto').textContent = 'Golpe automático: ' + (st.auto ? 'ligado' : 'desligado');
@@ -1221,7 +1367,7 @@
   // ---------- boot ----------
   function start(data) {
     if (data && data.st && typeof data.st.lv === 'number') { st = { ...fresh(), ...data.st }; try { localStorage.setItem(SAVE, JSON.stringify(st)); } catch (e) {} }
-    R.World.init(LOOK.tuca, LOOK.lia, NPCS, BALLS.concat(SELOS), { region: onRegion, pickup: onPickup });
+    R.World.init(LOOK.tuca, LOOK.lia, NPCS, BALLS.concat(SELOS), { region: onRegion, pickup: onPickup, door: onDoor });
     R.World.show('capita', false);
     $('#hudFace').src = R.charCache(LOOK.tuca).face;
     $('#load').remove();

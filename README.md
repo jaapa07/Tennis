@@ -7,7 +7,14 @@ RPG de tênis em pixel art 2.5D feito com **three.js**. Explore a Vila Raquete, 
 - **Ato 1, Circuito Ciano:** 5 rivais pela Vila Raquete, Copa Ciano na Arena, Torneio de Simples e a Capitã Maré.
 - **Ato 2, Arquipélago Solar:** três ilhas (Brasa, Névoa e Coroa), 6 rivais, 2 insígnias, a Liga Real de 5 partidas e um chefe secreto.
 - **Ranking Mundial:** 100 tenistas, 12 torneios e 4 Grand Slams. O objetivo é chegar ao nº 1.
-- **Extras:** 6 missões, 20 selos dourados, 24 conquistas, 11 parceiros de dupla, 9 especiais e mais de 25 equipamentos.
+- **Casas:** encoste na porta de qualquer casa para entrar. São 16 interiores, cada um com um baú. A Vovó Dina, na casa da Dona Lurdes, dá prêmios por abrir os baús. Alguns moradores ajudam:
+  - Prof. Breno, na Academia: treino de força, que dá +1 ponto de atributo por dia.
+  - Gil, no Café: quiz de tênis diário.
+  - Monge Sereno, no Templo: redistribui os pontos de atributo.
+  - Coco, no Quiosque, e Ume, na Casa de Chá: dão XP uma vez por dia.
+  - Beto: dicas de onde estão os selos.
+  - Refúgio, Pousada e Hotel: camas para descansar.
+- **Extras:** 6 missões, 20 selos dourados, 27 conquistas, 11 parceiros de dupla, 9 especiais e mais de 30 equipamentos.
 - **Duração estimada:** de 12 a 15 horas para fazer tudo.
 
 ## Como jogar
@@ -16,7 +23,7 @@ O jogo roda no PC (teclado) e no celular (controles de toque na tela), em pé ou
 
 ### Instalar como app (PC e celular)
 
-1. Publique a pasta no GitHub Pages. No repositório, abra **Settings → Pages**. Em *Build and deployment*, escolha **Deploy from a branch**, depois a branch `main` e a pasta `/ (root)`, e salve. Em um ou dois minutos o jogo fica em `https://jaapa07.github.io/tennis/`.
+1. O GitHub Pages já publica o jogo sozinho a cada envio para a branch `main` (workflow em `.github/workflows/pages.yml`). O endereço é `https://jaapa07.github.io/Tennis/`.
 2. Abra esse endereço:
    - **Android (Chrome):** menu ⋮ → **Instalar app** ou **Adicionar à tela inicial**.
    - **iPhone (Safari):** botão Compartilhar → **Adicionar à Tela de Início**.

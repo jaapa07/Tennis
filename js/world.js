@@ -88,7 +88,38 @@ RP.World = (() => {
   }
 
   const gates = { b: false, q: false, u: false };
-  const solid = (x, y) => { const c = at(Math.floor(x), Math.floor(y)); return 'TNPrwoBFfh'.includes(c) || gates[c] === false; };
+  // ---------- house interiors ----------
+  // Every house (not the arenas) has a room. Rooms live far east of the map (x >= RX), one beside the other,
+  // each with walls, a door at the bottom middle, furniture and a chest. Their floor cells are the only walkable cells there.
+  const RX = 300, ROOMS = [], ROOM = {}, floorSet = new Set();
+  const ck = (x, y) => x + ',' + y;
+  const FURN = {
+    home: [['bed', 1, 1, 1, 2], ['table', 4, 3, 2, 1], ['shelf', 3, 1, 2, 1], ['rug', 3, 2, 3, 3]],
+    acad: [['bench', 1, 1, 2, 1], ['bench', 4, 1, 2, 1], ['rack', 7, 1, 2, 1], ['mat', 2, 3, 5, 2]],
+    cafe: [['counter', 1, 1, 4, 1], ['table', 2, 3, 1, 1], ['table', 6, 3, 1, 1], ['plant', 6, 1, 1, 1]],
+    shop: [['shelf', 1, 1, 3, 1], ['shelf', 5, 1, 2, 1], ['counter', 1, 3, 2, 1], ['plant', 8, 4, 1, 1]],
+    inn: [['bed', 1, 1, 1, 2], ['bed', 3, 1, 1, 2], ['table', 6, 3, 1, 1], ['rug', 5, 2, 3, 2]],
+    temple: [['statue', 4, 1, 2, 1], ['candle', 2, 1, 1, 1], ['candle', 7, 1, 1, 1], ['rug', 3, 3, 4, 2]]
+  };
+  const KIND = { acad: 'acad', cafe: 'cafe', kiosk: 'cafe', cha: 'cafe', loja: 'shop', loja2: 'shop', boutique: 'shop', pousada: 'inn', hotel: 'inn', cabin: 'inn', templo: 'temple' };
+  BLD.filter(B => !B.arena).forEach((B, i) => {
+    const rw = Math.max(10, Math.min(12, B.w + 4)), rh = 7, ox = RX + i * 24, oz = 8;
+    const r = { id: B.id, B, i, ox, oz, rw, rh, door: ox + (rw >> 1), kind: KIND[B.id] || 'home', furn: [] };
+    for (let y = oz + 1; y < oz + rh - 1; y++) for (let x = ox + 1; x < ox + rw - 1; x++) floorSet.add(ck(x, y));
+    floorSet.add(ck(r.door, oz + rh - 1));
+    FURN[r.kind].forEach(([k, x, y, w, h]) => {
+      const f = { k, x: ox + x, y: oz + y, w, h }; r.furn.push(f);
+      if (k !== 'rug' && k !== 'mat') for (let j = 0; j < h; j++) for (let q = 0; q < w; q++) floorSet.delete(ck(f.x + q, f.y + j));
+    });
+    // the chest sits in the back right corner
+    r.chest = { x: ox + rw - 2, y: oz + 1 }; floorSet.delete(ck(r.chest.x, r.chest.y));
+    ROOMS.push(r); ROOM[B.id] = r;
+  });
+  const roomOf = x => ROOMS.find(r => x >= r.ox - 2 && x < r.ox + r.rw + 2);
+  const solid = (x, y) => {
+    if (x >= RX - 4) return !floorSet.has(ck(Math.floor(x), Math.floor(y)));
+    const c = at(Math.floor(x), Math.floor(y)); return 'TNPrwoBFfh'.includes(c) || gates[c] === false;
+  };
 
   // ---------- ground texture ----------
   let groundBuf = null;
@@ -259,6 +290,8 @@ RP.World = (() => {
       blob(B.x + B.w / 2 + 0.6, B.y + B.h + 0.2, B.w * 0.9);
     });
 
+    buildRooms();
+
     // hedges and rocks (instanced)
     const hedgeT = (() => { const b = new R.Buf(16, 16), r = R.seed(9); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) b.px(x, y, ['#3f9a3a', '#4aab42', '#368a33', '#5cbf4c'][Math.floor(r() * 4)]); return b.tex(); })();
     const cells = ch => { const out = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (map[y][x] === ch) out.push([x, y]); return out; };
@@ -356,6 +389,64 @@ RP.World = (() => {
   }
 
   // ---------- characters ----------
+  // interiors: floor, three walls, a low front wall with the door gap, furniture and a chest with a lid
+  const chests = {};
+  function buildRooms() {
+    const dark = new T3.Mesh(new T3.PlaneGeometry(ROOMS.length * 24 + 60, 60), new T3.MeshBasicMaterial({ color: '#17120e' }));
+    dark.rotation.x = -Math.PI / 2; dark.position.set(RX + ROOMS.length * 12, -0.03, 18); dark.userData.noTint = true; scene.add(dark);
+    // a dark curtain behind the rooms so nothing of the outside shows above the back walls
+    const back = new T3.Mesh(new T3.PlaneGeometry(ROOMS.length * 24 + 60, 40), new T3.MeshBasicMaterial({ color: '#17120e', fog: false }));
+    back.position.set(RX + ROOMS.length * 12, 20, 7.9); back.userData.noTint = true; scene.add(back);
+    dark.material.fog = false;
+    const nt = m => { m.userData.noTint = true; return m; };
+    const box = (w, h, d, mat, x, y, z) => { const m = add(new T3.BoxGeometry(w, h, d), mat, x, y, z); m.userData.noTint = true; return m; };
+    ROOMS.forEach(r => {
+      const B = r.B, hgt = 2.3;
+      // floor: wooden planks (houses, inns, shops) or tiles (café, gym, temple)
+      const fb = new R.Buf(16, 16), tiles = ['cafe', 'acad', 'temple'].includes(r.kind), base = R.rgb(tiles ? (r.kind === 'temple' ? '#a8b8ae' : r.kind === 'acad' ? '#b8bcc8' : '#d0c4ae') : '#c08a52');
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) fb.px(x, y, tiles ? (x % 8 === 7 || y % 8 === 7 ? R.shade(base, -0.3) : ((x >> 3) + (y >> 3)) % 2 ? base : R.shade(base, -0.14)) : y % 4 === 3 ? R.shade(base, -0.25) : (x + (y >> 2) * 5) % 16 === 0 ? R.shade(base, -0.18) : R.shade(base, ((x * 7 + y * 3) % 5) * 0.01));
+      const ft = fb.tex(true); ft.repeat.set(r.rw - 2, r.rh - 1);
+      const floor = new T3.Mesh(new T3.PlaneGeometry(r.rw - 2, r.rh - 1), nt(new T3.MeshLambertMaterial({ map: ft })));
+      floor.rotation.x = -Math.PI / 2; floor.position.set(r.ox + r.rw / 2, 0.01, r.oz + (r.rh - 1) / 2 + 0.5); floor.userData.noTint = true; scene.add(floor);
+      const wb = new R.Buf(r.rw * 16, 37), Wc = R.rgb(B.wall);
+      for (let y = 0; y < 37; y++) for (let x = 0; x < r.rw * 16; x++) wb.px(x, y, y > 30 ? R.shade(Wc, -0.35) : y % 8 === 7 ? R.shade(Wc, -0.08) : Wc);
+      wb.rect(0, 0, r.rw * 16, 2, B.trim);
+      for (let x = 30; x < r.rw * 16 - 40; x += 56) { wb.rect(x, 8, 16, 13, B.trim); wb.rect(x + 2, 10, 12, 9, '#9ad8ff'); wb.rect(x + 2, 10, 4, 2, '#e8f8ff'); wb.rect(x + 7, 10, 2, 9, B.trim); }
+      const wallM = nt(new T3.MeshLambertMaterial({ map: wb.tex() })), sideM = nt(new T3.MeshLambertMaterial({ color: new T3.Color(B.wall).multiplyScalar(0.62) }));
+      box(r.rw, hgt, 1, wallM, r.ox + r.rw / 2, hgt / 2, r.oz + 0.5);
+      box(1, hgt, r.rh, sideM, r.ox + 0.5, hgt / 2, r.oz + r.rh / 2);
+      box(1, hgt, r.rh, sideM, r.ox + r.rw - 0.5, hgt / 2, r.oz + r.rh / 2);
+      const lowM = nt(lam(B.trim)), fy = r.oz + r.rh - 0.5;
+      box(r.door - r.ox - 1, 0.35, 1, lowM, (r.ox + 1 + r.door) / 2, 0.175, fy);
+      box(r.ox + r.rw - 1 - r.door - 1, 0.35, 1, lowM, (r.door + 1 + r.ox + r.rw - 1) / 2, 0.175, fy);
+      const mat = add(new T3.PlaneGeometry(0.9, 0.7), nt(lam('#b5523b')), r.door + 0.5, 0.02, fy); mat.rotation.x = -Math.PI / 2; mat.userData.noTint = true;
+      r.furn.forEach(f => furnish(f, box, B));
+      // chest: base and a lid hinged at the back
+      const cx = r.chest.x + 0.5, cz = r.chest.y + 0.55, wood = nt(lam('#8a5a32')), gold = nt(lam('#ffd23f'));
+      box(0.8, 0.42, 0.55, wood, cx, 0.21, cz); box(0.82, 0.06, 0.57, gold, cx, 0.3, cz);
+      const lid = new T3.Group(); lid.position.set(cx, 0.42, cz - 0.275); scene.add(lid);
+      const l1 = new T3.Mesh(new T3.BoxGeometry(0.82, 0.16, 0.57), wood); l1.position.set(0, 0.08, 0.285); lid.add(l1);
+      const l2 = new T3.Mesh(new T3.BoxGeometry(0.14, 0.1, 0.08), gold); l2.position.set(0, 0.06, 0.58); lid.add(l2);
+      l1.userData.noTint = l2.userData.noTint = true;
+      chests[r.id] = lid;
+    });
+  }
+  function furnish(f, box, B) {
+    const cx = f.x + f.w / 2, cz = f.y + f.h / 2, L = c => { const m = lam(c); m.userData.noTint = true; return m; };
+    if (f.k === 'bed') { box(f.w * 0.9, 0.35, f.h * 0.95, L('#f4f0e8'), cx, 0.18, cz); box(f.w * 0.92, 0.12, f.h * 0.6, L(B.roof), cx, 0.4, cz + f.h * 0.18); box(f.w * 0.7, 0.14, 0.35, L('#ffffff'), cx, 0.42, f.y + 0.3); box(f.w * 0.95, 0.7, 0.1, L('#8a5a32'), cx, 0.35, f.y + 0.05); }
+    else if (f.k === 'table') { box(f.w * 0.85, 0.08, f.h * 0.75, L('#a8703e'), cx, 0.62, cz); box(0.12, 0.58, 0.12, L('#7a4a2a'), cx, 0.29, cz); box(0.35, 0.12, 0.25, L('#ffffff'), cx + 0.1, 0.72, cz - 0.05); }
+    else if (f.k === 'shelf' || f.k === 'rack') {
+      box(f.w * 0.95, 1.7, 0.5, L('#8a5a32'), cx, 0.85, f.y + 0.3);
+      const cols = f.k === 'rack' ? ['#3a3a4a', '#5a5a6a', '#3a3a4a'] : ['#ff5d4f', '#3aa0ff', '#ffd23f', '#36c46e', '#a05ad8'];
+      for (let row = 0; row < 3; row++) for (let i = 0; i < f.w * 3; i++) box(0.22, 0.3, 0.2, L(cols[(i + row) % cols.length]), f.x + 0.2 + i * 0.32, 0.45 + row * 0.5, f.y + 0.5);
+    }
+    else if (f.k === 'counter') { box(f.w * 0.98, 0.9, f.h * 0.8, L(B.trim), cx, 0.45, cz); box(f.w, 0.08, f.h * 0.9, L('#f4f0e8'), cx, 0.92, cz); }
+    else if (f.k === 'bench') { box(f.w * 0.9, 0.3, 0.5, L('#3a3a4a'), cx, 0.35, cz); box(0.1, 1.2, 0.1, L('#9aa0aa'), f.x + 0.2, 0.6, cz); box(0.1, 1.2, 0.1, L('#9aa0aa'), f.x + f.w - 0.2, 0.6, cz); box(f.w * 0.95, 0.06, 0.06, L('#9aa0aa'), cx, 1.15, cz); box(0.12, 0.32, 0.32, L('#2a2a2a'), f.x + 0.15, 1.15, cz); box(0.12, 0.32, 0.32, L('#2a2a2a'), f.x + f.w - 0.15, 1.15, cz); }
+    else if (f.k === 'plant') { box(0.4, 0.4, 0.4, L('#c8643c'), cx, 0.2, cz); const c = add(new T3.ConeGeometry(0.4, 1, 6), L('#36a04a'), cx, 0.9, cz); c.userData.noTint = true; }
+    else if (f.k === 'statue') { box(1.2, 0.5, 0.8, L('#9aa8a0'), cx, 0.25, cz); box(0.6, 1.3, 0.5, L('#c8d4cc'), cx, 1.15, cz); const h = add(new T3.SphereGeometry(0.28, 8, 6), L('#c8d4cc'), cx, 2, cz); h.userData.noTint = true; }
+    else if (f.k === 'candle') { box(0.3, 0.8, 0.3, L('#6a5a4a'), cx, 0.4, cz); box(0.12, 0.25, 0.12, L('#fff6e0'), cx, 0.92, cz); const g = add(new T3.SphereGeometry(0.08, 6, 4), L('#ffd23f'), cx, 1.1, cz); g.userData.noTint = true; }
+    else if (f.k === 'rug' || f.k === 'mat') { const m = add(new T3.PlaneGeometry(f.w - 0.2, f.h - 0.2), L(f.k === 'mat' ? '#3a7bd5' : B.trim), cx, 0.015, cz); m.rotation.x = -Math.PI / 2; m.material.transparent = true; m.material.opacity = 0.75; m.userData.noTint = true; }
+  }
   function buildAmbience() {
     const sq = R.squareTex();
     for (let i = 0; i < 60; i++) { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: sq, transparent: true, depthWrite: false })); sp.visible = false; scene.add(sp); fx.push({ s: sp, life: 0 }); }
@@ -423,17 +514,25 @@ RP.World = (() => {
     for (const m of clouds) { m.position.x += dt * (0.5 + wet * 0.6); m.position.z += dt * 0.12; if (m.position.x > W + 8) { m.position.x = -8; m.position.z = 8 + Math.random() * (H - 12); } if (m.position.z > H) m.position.z = 6; m.material.opacity = 0.16 * day + wet * 0.08; }
   }
   const signTx = () => (signTx.t = signTx.t || R.signTex());
-  function ent(look, x, y, dir) {
+  // People and signs stand upright (a vertical plane facing the camera's side) rather than as camera-facing sprites:
+  // a sprite leans back with the camera and its head went into the wall when someone stood by a house.
+  // The camera looks down at about 45°, so the plane is stretched by UP to keep the same look on screen.
+  const UP = 1.42, PERSON = new T3.PlaneGeometry(1, 1).translate(0, 0.45, 0), SIGNP = new T3.PlaneGeometry(1, 1).translate(0, 0.48, 0);
+  function ent(look, x, y, dir, ghost) {
     const e = { look, x, y, dir: dir || 'down', walk: 0, mv: false };
-    if (look) {
+    if (ghost) {
+      // an invisible thing you can talk to (a chest, a bed)
+      e.sign = true; e.ghost = true;
+      e.spr = new T3.Object3D();
+    } else if (look) {
       e.tex = R.charCache(look);
-      e.spr = new T3.Sprite(new T3.SpriteMaterial({ map: e.tex.walk[e.dir][0], alphaTest: 0.5 }));
-      e.spr.center.set(0.5, 0.05); e.spr.scale.set(1.55, 1.55, 1);
+      e.spr = new T3.Mesh(PERSON, new T3.MeshBasicMaterial({ map: e.tex.walk[e.dir][0], alphaTest: 0.5 }));
+      e.spr.scale.set(1.55, 1.55 * UP, 1);
       e.sh = blob(x, y, 0.8);
     } else {
       e.sign = true;
-      e.spr = new T3.Sprite(new T3.SpriteMaterial({ map: signTx(), alphaTest: 0.5 }));
-      e.spr.center.set(0.5, 0.02); e.spr.scale.set(1.1, 1.1, 1);
+      e.spr = new T3.Mesh(SIGNP, new T3.MeshBasicMaterial({ map: signTx(), alphaTest: 0.5 }));
+      e.spr.scale.set(1.1, 1.1 * UP, 1);
     }
     scene.add(e.spr); ents.push(e);
     return e;
@@ -453,19 +552,27 @@ RP.World = (() => {
       const ph = Math.floor(e.walk * 5.2) % 4, f = e.mv ? STEP[ph] : 0;
       e.spr.material.map = e.tex.walk[e.dir][f];
       e.sh.position.set(e.x, 0.02, e.y);
-      if (e.mv) { lift = f === 0 ? 0.05 : 0; e.spr.scale.set(1.55, 1.55, 1); }
-      else { const br = Math.sin(t * 2.6 + e.x * 1.3) * 0.022; e.spr.scale.set(1.55 * (1 - br * 0.5), 1.55 * (1 + br), 1); }
+      if (e.mv) { lift = f === 0 ? 0.05 : 0; e.spr.scale.set(1.55, 1.55 * UP, 1); }
+      else { const br = Math.sin(t * 2.6 + e.x * 1.3) * 0.022; e.spr.scale.set(1.55 * (1 - br * 0.5), 1.55 * UP * (1 + br), 1); }
       e.sh.scale.setScalar(1 - lift * 2);
     }
     e.spr.position.set(e.x, lift, e.y);
-    e.spr.visible = !e.hidden; if (e.sh) e.sh.visible = !e.hidden;
+    e.spr.visible = !e.hidden && !e.ghost; if (e.sh) e.sh.visible = !e.hidden;
   }
-  const REGION = { north: 'Arena Ciano', mountain: 'Pico Ventania', beach: 'Praia Coral', meadow: 'Campo do Lago', village: 'Vila Raquete', brasa: 'Ilha Brasa', nevoa: 'Ilha Névoa', coroa: 'Ilha Coroa' };
-  const regionAt = (x, y) => (x >= 64 ? (x >= 100 ? 'coroa' : y < 28.5 ? 'nevoa' : 'brasa') : y < 11 ? 'north' : x < 17 ? 'mountain' : x >= 46 ? 'beach' : y >= 45 ? 'meadow' : 'village');
-  let fogK = 0, camX = 22, camY = 22, aspectK = 1, t = 0, target = null, region = null, onRegion = null, onPickup = null;
+  const REGION = { north: 'Arena Ciano', mountain: 'Pico Ventania', beach: 'Praia Coral', meadow: 'Campo do Lago', village: 'Vila Raquete', brasa: 'Ilha Brasa', nevoa: 'Ilha Névoa', coroa: 'Ilha Coroa', casa: '' };
+  const regionAt = (x, y) => (x >= RX - 4 ? 'casa' : x >= 64 ? (x >= 100 ? 'coroa' : y < 28.5 ? 'nevoa' : 'brasa') : y < 11 ? 'north' : x < 17 ? 'mountain' : x >= 46 ? 'beach' : y >= 45 ? 'meadow' : 'village');
+  let fogK = 0, camX = 22, camY = 22, aspectK = 1, t = 0, target = null, region = null, onRegion = null, onPickup = null, onDoor = null;
+  const camGoal = () => { const r = player.x >= RX - 4 && roomOf(player.x); return r ? [r.ox + r.rw / 2, r.oz + r.rh / 2 + 0.2] : [R.clamp(player.x, 9, W - 7), R.clamp(player.y, 4, H - 4)]; };
 
   return {
-    scene, cam, W, H, map, BLD, REGION, regionAt,
+    scene, cam, W, H, map, BLD, REGION, regionAt, ROOM, RX,
+    inside: () => !!player && player.x >= RX - 4,
+    // put someone or something in a room, in room cells (1,1 is the back left corner of the floor)
+    roomXY: (id, x, y) => ({ x: ROOM[id].ox + x, y: ROOM[id].oz + y }),
+    chestXY: id => ({ x: ROOM[id].chest.x + 0.5, y: ROOM[id].chest.y + 0.5 }),
+    setChest(id, open) { const l = chests[id]; if (l) l.rotation.x = open ? -1.9 : 0; },
+    enterRoom(id) { const r = ROOM[id]; this.place(r.door + 0.5, r.oz + r.rh - 1.5, 'up'); },
+    exitRoom(id) { const B = ROOM[id].B; this.place(B.x + B.w / 2, B.y + B.h + 0.55, 'down'); },
     // reserve story spots before vegetation is scattered, then build the scene
     init(look, partnerLook, defs, items, cbs) {
       defs.forEach(d => keep(Math.floor(d.x), Math.floor(d.y)));
@@ -480,13 +587,13 @@ RP.World = (() => {
       player = ent(look, 22, 21.5, 'down');
       follower = ent(partnerLook, 22, 21, 'down');
       defs.forEach(d => {
-        const e = ent(d.look, d.x, d.y, d.dir);
+        const e = ent(d.look, d.x, d.y, d.dir, d.ghost);
         Object.assign(e, { id: d.id, def: d, home: [d.x, d.y], wander: d.wander, wt: 1 + Math.random() * 2 });
         npcs.push(e);
       });
       const pt = R.pickupTex(), stT = R.sealTex();
       items.forEach(p => { const s = new T3.Sprite(new T3.SpriteMaterial({ map: p.kind === 'selo' ? stT : pt, alphaTest: 0.5 })); s.scale.set(0.55, 0.55, 1); scene.add(s); pickups.push({ ...p, s, sh: blob(p.x, p.y, 0.5) }); });
-      onRegion = cbs.region; onPickup = cbs.pickup;
+      onRegion = cbs.region; onPickup = cbs.pickup; onDoor = cbs.door;
     },
     get player() { return player; },
     get npcs() { return npcs; }, solid, // read-only, for automated play tests
@@ -495,8 +602,8 @@ RP.World = (() => {
     setTaken(ids) { pickups.forEach(p => { p.taken = ids.includes(p.id); p.s.visible = p.sh.visible = !p.taken; }); },
     place(x, y, dir) {
       player.x = x; player.y = y; player.dir = dir || 'down';
-      follower.x = x; follower.y = y - 0.6; trail.length = 0;
-      camX = x; camY = y; region = null;
+      follower.x = x; follower.y = y + (dir === 'down' ? -0.3 : dir === 'up' ? 0.6 : -0.6); trail.length = 0;
+      [camX, camY] = camGoal(); region = null;
     },
     setBridge(open) { gates.b = open; },
     setGate(ch, open) { gates[ch] = open; },
@@ -530,6 +637,11 @@ RP.World = (() => {
         if (d > 0) trail.push([player.x, player.y]);
         if (d > 0 && (dustT -= dt) <= 0) { const run = R.input.run; dustT = run ? 0.09 : 0.22; const g = GROUND[(map[Math.floor(player.y)] || [])[Math.floor(player.x)]]; if (g && (run || 'sak='.includes(map[Math.floor(player.y)][Math.floor(player.x)]))) puff(player.x - v.x * 0.2, player.y - v.y * 0.1, g, run ? 2 : 1); }
         if (trail.length > 80) trail.shift();
+      }
+      // doors: push up against a house door to go in, walk out through the door at the bottom of a room to leave
+      if (!frozen && onDoor) {
+        if (player.x >= RX - 4) { const r = roomOf(player.x); if (r && v.y > 0 && player.y > r.oz + r.rh - 1.75 && Math.abs(player.x - r.door - 0.5) < 0.9) onDoor(r.id, false); }
+        else if (v.y < 0) for (const r of ROOMS) { const B = r.B; if (Math.abs(player.x - (B.x + B.w / 2)) < 0.6 && player.y > B.y + B.h && player.y < B.y + B.h + 0.34) { onDoor(r.id, true); break; } }
       }
       const tgt = trail.length > 16 ? trail[trail.length - 16] : null;
       if (tgt) {
@@ -571,7 +683,7 @@ RP.World = (() => {
         if (bubbleK !== target.id + k) { bubbleK = target.id + k; bubbleT = 0; }
         bubbleT += dt; const pop = bubbleT < 0.22 ? Math.sin(bubbleT / 0.22 * Math.PI * 0.75) * 1.25 : 1;
         bubble.material.map = bubbleTx[k]; bubble.scale.set(0.8 * pop, 0.74 * pop, 1);
-        bubble.position.set(target.x, (target.sign ? 1.5 : 1.85) + Math.sin(t * 5) * 0.06, target.y);
+        bubble.position.set(target.x, (target.ghost ? 1.3 : target.sign ? 2 : 2.45) + Math.sin(t * 5) * 0.06, target.y);
       } else bubbleK = '';
       // a ready rival notices you: "!" pops over their head once per visit
       if (!frozen && !bangOn) for (const n of npcs) {
@@ -582,7 +694,7 @@ RP.World = (() => {
       }
       if (bangOn) {
         bangT += dt; const k = bangT < 0.15 ? bangT / 0.15 * 1.3 : bangT < 0.25 ? 1.3 - (bangT - 0.15) * 3 : 1;
-        bang.visible = bangT < 1.3; bang.scale.set(0.42 * k, 0.66 * k, 1); bang.position.set(bangOn.x, 1.75 + Math.min(bangT, 0.15) * 1.2, bangOn.y);
+        bang.visible = bangT < 1.3; bang.scale.set(0.42 * k, 0.66 * k, 1); bang.position.set(bangOn.x, 2.35 + Math.min(bangT, 0.15) * 1.2, bangOn.y);
         if (bangT >= 1.3) bangOn = null;
       }
       ambience(dt);
@@ -594,12 +706,16 @@ RP.World = (() => {
       waters.forEach((w, i) => { w.m.material.map.offset.set(t * 0.03 * (w.dir || 0.5), Math.sin(t * 0.6 + i) * 0.04 + (w.dir < 0 ? t * 0.02 : 0)); });
       spray.forEach(p => { const k = (t * 0.9 + p.t) % 1; p.s.position.set(32 + Math.cos(p.a) * k * 0.7, 1.25 + k * 0.9 - k * k * 1.3, 24 + Math.sin(p.a) * k * 0.7); });
       const mist = region === 'nevoa' ? 1 : 0; fogK = R.lerp(fogK, mist, 0.03);
-      scene.fog.near = 18 - fogK * 8; scene.fog.far = 38 - fogK * 12;
+      const indoor = player.x >= RX - 4;
+      scene.fog.near = indoor ? 60 : 18 - fogK * 8; scene.fog.far = indoor ? 90 : 38 - fogK * 12;
       rainAmt = R.clamp(rainAmt + Math.sign(rainTo - rainAmt) * dt * 0.4, 0, 1);
-      rain.update(dt, camX, camY - 2, rainAmt);
-      camX = R.lerp(camX, R.clamp(player.x, 9, W - 7), 0.1);
-      camY = R.lerp(camY, R.clamp(player.y, 4, H - 4), 0.1);
-      cam.position.set(camX, 10.5 * aspectK, camY + 9.4 * aspectK);
+      rain.update(dt, camX, camY - 2, player.x >= RX - 4 ? 0 : rainAmt);
+      const cg = camGoal();
+      camX = R.lerp(camX, cg[0], 0.1);
+      camY = R.lerp(camY, cg[1], 0.1);
+      // rooms wider than the view (on a narrow phone) get a little more distance
+      const rr = player.x >= RX - 4 && roomOf(player.x), k = rr ? Math.max(aspectK, (rr.rw + 0.6) / (11 * cam.aspect)) : aspectK;
+      cam.position.set(camX, 10.5 * k, camY + 9.4 * k);
       cam.lookAt(camX, 0.4, camY - 0.5);
     },
     titleCam(tt) {
