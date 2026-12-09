@@ -28,7 +28,7 @@ RP.Match = (() => {
   const $ = s => document.querySelector(s);
   const pos = (m, x, y, z = 0) => m.position.set(x, z, y); // game (x, depth y, height z) -> three
   let scene, cam, built = false, P, ball, S, cfg, done, aspectK = 1;
-  let rain, tint = new T3.Color(1, 1, 1), groundM, outM, courtM, lineM, venues = {}, crowd = [], parts = [], trail = [], hist = [], ballM, ballSh, landMk, smashMk, arrows = [], targets = [], machine, seaT;
+  let rain, netG, aimMk, paused = false, tint = new T3.Color(1, 1, 1), groundM, outM, courtM, lineM, venues = {}, crowd = [], parts = [], trail = [], hist = [], ballM, ballSh, landMk, smashMk, arrows = [], targets = [], machine, seaT;
   const surfCache = {};
 
   function surfTex(kind) {
@@ -67,8 +67,9 @@ RP.Match = (() => {
     flat(6.2, 2, logoM, 0.015, 0, 9.1); flat(6.2, 2, logoM, 0.015, 0, -9.1).rotateZ(Math.PI);
     const nb = new R.Buf(2, 2); nb.px(0, 0, '#12202a'); nb.px(1, 1, '#12202a');
     const netT = nb.tex(true); netT.repeat.set(110, 9);
-    const net = new T3.Mesh(new T3.PlaneGeometry(12, NETH), new T3.MeshBasicMaterial({ map: netT, alphaTest: 0.5, side: T3.DoubleSide })); pos(net, 0, 0, NETH / 2); scene.add(net);
-    const tape = new T3.Mesh(new T3.BoxGeometry(12, 0.08, 0.05), new T3.MeshBasicMaterial({ color: '#ffffff' })); pos(tape, 0, 0, NETH); scene.add(tape);
+    netG = new T3.Group(); scene.add(netG);
+    const net = new T3.Mesh(new T3.PlaneGeometry(12, NETH), new T3.MeshBasicMaterial({ map: netT, alphaTest: 0.5, side: T3.DoubleSide })); pos(net, 0, 0, NETH / 2); netG.add(net);
+    const tape = new T3.Mesh(new T3.BoxGeometry(12, 0.08, 0.05), new T3.MeshBasicMaterial({ color: '#ffffff' })); pos(tape, 0, 0, NETH); netG.add(tape);
     [-6.05, 6.05].forEach(x => { const p = new T3.Mesh(new T3.CylinderGeometry(0.06, 0.06, 1.07, 8), lam('#13202a')); pos(p, x, 0, 0.535); scene.add(p); });
     const chairM = lam('#f2f6f7');
     const chair = new T3.Mesh(new T3.BoxGeometry(0.8, 0.3, 0.8), chairM); pos(chair, 7.4, 0, 2); scene.add(chair);
@@ -148,10 +149,10 @@ RP.Match = (() => {
     const mkArrow = c => { const ab = new R.Buf(7, 5); [[0, 0, 7], [1, 1, 5], [2, 2, 3], [3, 3, 1]].forEach(([x, y, w]) => ab.rect(x, y, w, 1, c)); ab.outline('#1b1f3a'); const a = new T3.Sprite(new T3.SpriteMaterial({ map: ab.tex(), alphaTest: 0.5 })); a.scale.set(0.6, 0.43, 1); scene.add(a); return a; };
     arrows = [mkArrow('#ffd23f'), mkArrow('#5ab8ff')];
     ballM = new T3.Mesh(new T3.SphereGeometry(0.2, 12, 8), new T3.MeshLambertMaterial({ color: '#e9ff4a', emissive: '#3a4a00' })); scene.add(ballM);
-    ballSh = blob(0.5);
+    ballSh = blob(0.5); ballSh.material = R.shadowMat();
     trail = Array.from({ length: 7 }, (_, i) => { const m = new T3.Mesh(new T3.SphereGeometry(0.17 - i * 0.018, 6, 5), new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 - i * 0.07, depthWrite: false })); m.visible = false; scene.add(m); return m; });
     const mkRing = (r0, r1, color) => { const m = new T3.Mesh(new T3.RingGeometry(r0, r1, 20), new T3.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m; };
-    landMk = mkRing(0.22, 0.32, '#ffffff'); smashMk = mkRing(0.55, 0.75, '#ffd23f');
+    landMk = mkRing(0.22, 0.32, '#ffffff'); smashMk = mkRing(0.55, 0.75, '#ffd23f'); aimMk = mkRing(0.3, 0.42, '#ffffff');
     const sq = R.squareTex();
     for (let i = 0; i < 70; i++) { const s = new T3.Sprite(new T3.SpriteMaterial({ map: sq, transparent: true, depthWrite: false })); s.visible = false; scene.add(s); parts.push({ s, life: 0 }); }
     ballM.material.userData.noTint = true;
@@ -177,7 +178,7 @@ RP.Match = (() => {
     }
   }
   const sfx = (f, d, v) => R.Audio.sfx(f, d, v);
-  function say(big, small = '', dur = 1.4) { $('#msg .big').textContent = big; $('#msg .small').textContent = small; $('#msg').classList.add('on'); S.msgT = dur; }
+  function say(big, small = '', dur = 1.4) { const m = $('#msg'); $('#msg .big').textContent = big; $('#msg .small').textContent = small; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('on', 'pop'); S.msgT = dur; }
   const tip = t => { $('#tip').textContent = t; };
   function lab(t) { const a = S.pts[t], b = S.pts[1 - t]; if (a >= 3 && b >= 3) return a === b ? 'Iguais' : a > b ? 'Vant.' : ''; return ['0', '15', '30', '40'][Math.min(a, 3)]; }
   function renderScore() {
@@ -201,7 +202,7 @@ RP.Match = (() => {
   function stepBall(b, dt, real) {
     const py = b.y; b.vz -= G * dt; if (b.ax && b.bn === 0) b.vx += b.ax * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
     let ev = 0;
-    if (real && (py > 0) !== (b.y > 0) && b.z < NETH && Math.abs(b.x) < 6) { b.y = py > 0 ? 0.05 : -0.05; b.vy *= -0.12; b.vx *= 0.3; b.netted = true; ev = 2; sfx(110, 0.12); }
+    if (real && (py > 0) !== (b.y > 0) && b.z < NETH && Math.abs(b.x) < 6) { b.y = py > 0 ? 0.05 : -0.05; b.vy *= -0.12; b.vx *= 0.3; b.netted = true; ev = 2; sfx(110, 0.12); if (S) S.net = 0.5; }
     if (b.z < 0 && b.vz < 0) {
       const k = KIND[b.kind], s = SURF[cfg.surface], we = cfg.rain ? 0.9 : 1, wf = cfg.rain ? 1.06 : 1;
       b.z = 0; b.vz = -b.vz * Math.min(0.95, k.e * s.e * we); if (b.vz < 0.6) b.vz = 0;
@@ -240,7 +241,9 @@ RP.Match = (() => {
     sfx(kind === 'sm' ? 880 : kind === 'sl' ? 520 : 660, 0.05 + power * 0.06);
     spawn(b.x, b.y, b.z, KIND[kind].c, 5 + Math.round(power * 10), 2.4);
     if (kind === 'sm' || power > 0.7) S.shake = 0.3;
-    if (isSp(kind)) { S.shake = 0.55; spawn(b.x, b.y, b.z, KIND[kind].c, 26, 4.5, 0.22); sfx(1760, 0.18, 0.07); sfx(220, 0.3, 0.08); }
+    if (kind === 'sm' || power > 0.7 || isSp(kind)) S.hold = isSp(kind) ? 0.13 : 0.06;
+    if (P.some(q => q.ctl && q.team === team)) R.buzz(isSp(kind) ? 45 : power > 0.7 || kind === 'sm' ? 22 : 10);
+    if (isSp(kind)) { S.zoom = 1; S.shake = 0.55; spawn(b.x, b.y, b.z, KIND[kind].c, 26, 4.5, 0.22); sfx(1760, 0.18, 0.07); sfx(220, 0.3, 0.08); }
     plan();
   }
   function special(p) {
@@ -326,13 +329,13 @@ RP.Match = (() => {
   }
   function endPoint(w, why) {
     S.st = 'dead'; S.t = 1.6; S.faults = 0; S.cheer = 1.3;
-    const l = 1 - w; S.pts[w]++; gauge(w, 0.08); gauge(l, 0.04);
+    const l = 1 - w; S.pts[w]++; gauge(w, 0.08); gauge(l, 0.04); S.cel = { t: w, k: 1.1 };
     let small = 'Ponto de ' + cfg.names[w];
     if (S.pts[w] >= 4 && S.pts[w] - S.pts[l] >= 2) {
       S.games[w]++; S.pts = [0, 0]; S.srv = 1 - S.srv;
       small = 'Game de ' + cfg.names[w] + '!';
       if (S.games[w] >= cfg.games) {
-        S.st = 'over'; S.win = w; S.t = 1; renderScore();
+        S.st = 'over'; S.win = w; S.t = 1; S.cel = { t: w, k: 1e9 }; renderScore();
         say(cfg.p2 ? (w === 0 ? 'Vitória do J1!' : 'Vitória do J2!') : w === 0 ? 'Vitória!' : 'Derrota', `${S.games[0]} a ${S.games[1]} · maior rally: ${Math.max(S.best, S.rally)} golpes`, 1e9);
         tip('A para continuar');
         if (w === 0 || cfg.p2) R.Audio.play('win');
@@ -392,14 +395,17 @@ RP.Match = (() => {
       else if (p.chase && S.st === 'play') { tx = p.gx; ty = p.gy; }
       else { const s = side(p.team); sp *= 0.7; if (p.back) { tx = cfg.singles ? clamp(b.x * 0.6, -2.4, 2.4) : clamp(b.x * 0.5, -3, 3); ty = s * (cfg.singles ? 10.8 : 10.4); } else { tx = clamp(b.x * 0.55 + (p.team ? -0.6 : 0.6), -3.4, 3.4); ty = s * 3.6; } }
       const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
-      if (d > 0.04) { const k = Math.min(1, sp / d); p.x += dx * k; p.y += dy * k; p.walk += Math.min(d, sp); p.mv = true; } else p.mv = false;
+      if (d > 0.04) { const k = Math.min(1, sp / d); p.x += dx * k; p.y += dy * k; p.walk += Math.min(d, sp); p.mv = true; if ((p.dust = (p.dust || 0) - dt) <= 0 && d > 0.3) { p.dust = 0.16; const s = SURF[cfg.surface]; spawn(p.x, p.y + side(p.team) * 0.1, 0.05, cfg.rain ? '#cfe3ff' : s.dust || s.out, 1, 0.8, 0.13); } } else p.mv = false;
       p.x = clamp(p.x, -7, 7); p.y = p.team === 0 ? clamp(p.y, 0.7, 13.4) : clamp(p.y, -13.4, -0.7);
     }
   }
 
   function update(dt) {
-    if (!S) return;
+    if (!S || paused) return;
     const b = ball;
+    S.intro = Math.max(0, (S.intro || 0) - dt); S.net = Math.max(0, (S.net || 0) - dt); S.zoom = Math.max(0, (S.zoom || 0) - dt * 1.6);
+    if (S.cel) { S.cel.k -= dt; if (S.cel.k <= 0) S.cel = null; }
+    if (S.hold > 0) { S.hold -= dt; return; }
     S.clock += dt;
     P.forEach(p => {
       p.sw = Math.max(0, p.sw - dt);
@@ -457,17 +463,39 @@ RP.Match = (() => {
       p.spr.visible = p.sh.visible = !p.off;
       if (p.off) continue;
       const set = p.team === 1 ? p.tex.match.front : p.tex.match.back;
-      const f = p.sw > 0 ? 3 : p.mv ? 1 + (Math.floor(p.walk * 2.4) % 2) : 0;
+      const step = [1, 0, 2, 0][Math.floor(p.walk * 4.2) % 4];
+      const f = p.sw > 0 ? 3 : p.mv ? step : 0;
       p.spr.material.map = set[f];
+      // hop when the team wins a point, swing punch, running bob, idle breathing
+      let lift = p.mv && f === 0 ? 0.07 : 0, sx = 2.5, sy = 2.5;
+      if (S.cel && S.cel.t === p.team) lift = Math.abs(Math.sin((now / 1000) * 9 + (p.back ? 0 : 1.2))) * 0.45;
+      if (p.sw > 0.12) { const k = 1 + (p.sw - 0.12) * 0.9; sx *= k; sy *= k; }
+      else if (!p.mv) { const br = Math.sin(now / 380 + p.x) * 0.025; sx *= 1 - br * 0.5; sy *= 1 + br; }
+      p.spr.scale.set(sx, sy, 1);
       const charging = p.ctl && p.prep && p.pt > 0.35 && p.rel < 0;
       if (charging && Math.floor(now / 70) % 2) p.spr.material.color.set(S.sp[p.team] >= 1 ? '#ff9a5a' : '#fff27a'); else p.spr.material.color.copy(tint);
       if (charging && Math.random() < 0.3) spawn(p.x + rnd(-0.4, 0.4), p.y, rnd(0.4, 1.8), '#fff27a', 1, 0.6, 0.1);
-      pos(p.spr, p.x, p.y, 0); pos(p.sh, p.x, p.y, 0.02);
+      pos(p.spr, p.x, p.y, lift); pos(p.sh, p.x, p.y, 0.02); p.sh.scale.setScalar(1 - Math.min(0.5, lift));
     }
+    // aim preview while charging: where the shot would land with the current direction
+    const me = P.find(p => p.ctl === 1);
+    const aim = me && !me.off && me.prep && me.rel < 0 && me.pt > 0.15 && S.st === 'play' && b.last !== me.team;
+    aimMk.visible = !!aim;
+    if (aim) {
+      const o = -side(me.team), v = inputOf(me).vec(), fwd = v.y * o, wx = cfg.singles ? 3.3 : 3.9;
+      const tx = v.x < -0.3 ? -wx : v.x > 0.3 ? wx : clamp(-b.x * 0.5, -3, 3);
+      const ty = me.prep === 'lob' ? o * 10.3 : fwd > 0.3 ? o * 10 : fwd < -0.3 ? o * (me.prep === 'b' ? 3.1 : 5.2) : o * 8.6;
+      const ch = clamp((me.pt - 0.35) / 0.6, 0, 1);
+      pos(aimMk, tx, ty, 0.04); aimMk.scale.setScalar(1.25 - ch * 0.35);
+      aimMk.material.color.set(ch >= 1 && S.sp[me.team] >= 1 ? '#ff4a1a' : ch >= 1 ? '#ffd23f' : '#ffffff');
+    }
+    netG.position.z = S.net > 0 ? Math.sin(now / 25) * S.net * 0.12 : 0;
+    // confetti for the winners
+    if (S.st === 'over' && (S.win === 0 || cfg.p2) && Math.random() < 0.7) spawn(rnd(-8, 8), rnd(-6, 14), 7, ['#ff5d4f', '#ffd23f', '#36c46e', '#3aa0ff', '#ff9de2'][Math.floor(Math.random() * 5)], 1, 1.2, 0.2);
     const up = new T3.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
     arrows.forEach((a, i) => { const p = P.find(q => q.ctl === i + 1); a.visible = !!p; if (p) { const k = 2.75 + 0.08 * Math.sin(now / 200); a.position.set(p.x + up.x * k, up.y * k, p.y + up.z * k); } });
     const sq = b.squash > 0 ? 1 + b.squash * 3 : 1, big = isSp(b.kind) && b.bn === 0 && S.st === 'play' ? 1.45 : 1;
-    pos(ballM, b.x, b.y, b.z + 0.2); ballM.scale.set(sq * big, big / sq, sq * big);
+    pos(ballM, b.x, b.y, b.z + 0.2); ballM.scale.set(sq * big, big / sq, sq * big); { const hs = Math.max(0.35, 1 - b.z * 0.16); ballSh.scale.set(hs, hs, hs); ballSh.material.opacity = 0.42 * hs; }
     ballM.material.emissive.setHex(big > 1 ? KIND[b.kind].c : 0x3a4a00);
     if (big > 1 && Math.random() < 0.6) spawn(b.x, b.y, b.z + 0.2, KIND[b.kind].c, 1, 0.5, 0.16); pos(ballSh, b.x, b.y, 0.025);
     const live = S.st === 'play' || S.st === 'dead';
@@ -484,9 +512,10 @@ RP.Match = (() => {
     crowd.forEach(c => { c.m.position.y = c.base + (S.cheer > 0 ? Math.abs(Math.sin(now / 90 + c.k)) * 0.18 : 0); });
     if (seaT) seaT.offset.x = now / 40000;
     const shake = S.shake > 0 ? S.shake * 0.5 : 0;
-    const cx = R.lerp(cam.position.x, b.x * 0.18, 0.06);
-    cam.position.set(cx + rnd(-shake, shake), 24 * aspectK + rnd(-shake, shake), 23.5 * aspectK);
-    cam.lookAt(cx * 0.6, 0, 2 - (aspectK - 1) * 4.5);
+    const cx = R.lerp(S.camX || 0, b.x * 0.18, 0.06); S.camX = cx;
+    const it = S.intro > 0 ? S.intro / 1.6 : 0, e = it * it * (3 - 2 * it), zm = 1 - 0.07 * Math.sin(Math.min(1, S.zoom) * Math.PI);
+    cam.position.set(cx + rnd(-shake, shake) + e * 14, (24 * aspectK + rnd(-shake, shake)) * zm + e * 16, 23.5 * aspectK * zm - e * 6);
+    cam.lookAt(cx * 0.6, 0, 2 - (aspectK - 1) * 4.5 - e * 3);
     renderer.render(scene, cam);
   }
 
@@ -513,7 +542,8 @@ RP.Match = (() => {
       R.tintScene(scene, tint, new T3.Color(v.sky));
       machine.visible = training;
       $('#n0').textContent = c.names[0]; $('#n1').textContent = c.names[1];
-      S = { sp: [0, 0], flash: 0, pts: [0, 0], games: [0, 0], srv: 0, faults: 0, st: 'wait', t: 1, srvP: null, idle: 0, win: -1, msgT: 0, rally: 0, best: 0, clock: 0, cheer: 0, shake: 0, toss: false };
+      paused = false; $('#pause').hidden = true;
+      S = { intro: 1.6, hold: 0, camX: 0, sp: [0, 0], flash: 0, pts: [0, 0], games: [0, 0], srv: 0, faults: 0, st: 'wait', t: 1, srvP: null, idle: 0, win: -1, msgT: 0, rally: 0, best: 0, clock: 0, cheer: 0, shake: 0, toss: false };
       $('#msg').classList.remove('on');
       cam.position.set(0, 24 * aspectK, 23.5 * aspectK);
       if (training) {
@@ -527,9 +557,17 @@ RP.Match = (() => {
     },
     update,
     draw,
+    get paused() { return paused; },
+    setPause(on) { if (!S || S.st === 'over') return; paused = on; $('#pause').hidden = !on; R.Audio.sfx(on ? 440 : 660, 0.06); },
+    forfeit() {
+      if (!S) return;
+      paused = false; $('#pause').hidden = true; $('#msg').classList.remove('on');
+      const r = S.training ? { training: true, hits: S.hits } : { win: false, games: S.games.slice(), forfeit: true };
+      S = null; done(r);
+    },
     fit(aspect) { if (!built) build(); aspectK = Math.max(1, 0.8 / aspect); cam.aspect = aspect; cam.updateProjectionMatrix(); },
     press(k, who = 1) {
-      if (!S) return;
+      if (!S || paused) return;
       if (S.st === 'over') {
         if (S.t <= 0 && k === 'a') { const r = S.training ? { training: true, hits: S.hits } : { win: S.win === 0, games: S.games.slice() }; S = null; done(r); }
         return;

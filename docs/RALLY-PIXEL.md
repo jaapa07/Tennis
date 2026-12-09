@@ -201,7 +201,7 @@ No título, **2 jogadores** abre uma partida local no mesmo teclado, em qualquer
 | Falar / topspin / confirmar | J, Espaço, Z ou Enter | A |
 | Correr (vila) / slice | Shift (vila); K ou X | B |
 | Balão | L ou C | Balão |
-| Menu | Esc, M ou Tab | botão Menu |
+| Menu / pausar a partida | Esc, M ou Tab | botão Menu · botão II na partida |
 | 2 jogadores: J1 | WASD, F (topspin), G (slice), H (balão) | — |
 | 2 jogadores: J2 | Setas, K (topspin), L (slice), O (balão) | — |
 | Golpe especial | barra cheia + segurar o golpe até carregar | igual |
@@ -210,6 +210,9 @@ No título, **2 jogadores** abre uma partida local no mesmo teclado, em qualquer
 - **Carregar:** segure o botão antes da bola chegar. O personagem pisca, solta faíscas e anda mais devagar.
 - **Saque:** A ou B lança a bola. Aperte de novo no ponto mais alto para um saque forte e preciso.
 - **Golpe automático:** opção no menu, para quem quer só explorar a história.
+- **Mira na quadra:** enquanto carrega, um anel mostra onde a bola vai cair. Fica amarelo com carga cheia e laranja quando o especial está pronto.
+- **Direcional deslizante (toque):** arraste o dedo sem soltar para mudar de direção, inclusive nas diagonais.
+- **Pausa:** Continuar ou Desistir (conta como derrota). Ao trocar de aba ou bloquear o celular, o jogo salva e pausa sozinho.
 
 ### Regras
 - Pontos: 0, 15, 30, 40, Iguais, Vantagem.
@@ -268,6 +271,12 @@ O loop tem passo fixo de 1/60 s. O three.js r128 (build UMD, licença MIT) vai j
 3. ✅ Ciclo de dia e noite, postes acesos, chuva com efeito na física e descanso no Refúgio.
 4. ✅ Missões do café da Nina e do barco do Seu Zé, e a rival secreta Capitã Maré.
 5. ✅ Ajuste de dificuldade: três níveis e ajuda discreta depois de derrotas.
+
+### Versão 5 (animações e QA)
+1. ✅ Animações: passo de caminhada em 4 tempos, respiração parada, impacto no golpe, pausa de impacto, câmera de abertura, comemoração e confete, rede que balança, poeira ao correr.
+2. ✅ Vida no cenário: borboletas, gaivotas, folhas na montanha, vaga-lumes à noite, sombras de nuvens, "!" quando um rival te vê.
+3. ✅ Interface: transição em círculo, caixas que surgem com animação, XP e moedas contando, vibração no celular (desligável), aba Opções no menu.
+4. ✅ QA em 6 telas (PC 1366×768 e 1024×600, iPhone 13 em pé e deitado, Pixel 5, iPhone SE), todas a 60 FPS. Erros corrigidos: tocar no diálogo não avançava; tocar no texto escolhia a 1ª opção; tela de resultado não aceitava toque; menu com botões fora da tela no celular; HUD sobreposto no iPhone SE; modo 2 jogadores apagava o save; partida sem pausa nem desistência.
 
 ## Fontes
 - [Mario Tennis (Game Boy Color), Super Mario Wiki](https://www.mariowiki.com/Mario_Tennis_(Game_Boy_Color))

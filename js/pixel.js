@@ -270,4 +270,19 @@
     return b.tex(true);
   };
   R.squareTex = () => { const b = new R.Buf(2, 2); b.rect(0, 0, 2, 2, '#ffffff'); return b.tex(); };
+  // ambient critters (two-frame flaps) and a falling leaf
+  R.butterflyTex = (c, open) => {
+    const b = new R.Buf(7, 5), d = R.shade(R.rgb(c), -0.3);
+    if (open) { b.rect(0, 0, 3, 2, c); b.rect(4, 0, 3, 2, c); b.rect(1, 2, 2, 2, d); b.rect(4, 2, 2, 2, d); }
+    else { b.rect(1, 0, 2, 3, c); b.rect(4, 0, 2, 3, c); }
+    b.rect(3, 0, 1, 5, '#2b2233'); return b.tex();
+  };
+  R.gullTex = up => {
+    const b = new R.Buf(11, 5);
+    if (up) { b.px(0, 0, '#5a6470'); b.rect(1, 1, 3, 1, '#f4f8fb'); b.rect(4, 2, 3, 2, '#ffffff'); b.rect(7, 1, 3, 1, '#f4f8fb'); b.px(10, 0, '#5a6470'); }
+    else { b.rect(0, 3, 4, 1, '#f4f8fb'); b.rect(4, 2, 3, 2, '#ffffff'); b.rect(7, 3, 4, 1, '#f4f8fb'); b.px(0, 4, '#5a6470'); b.px(10, 4, '#5a6470'); }
+    b.px(7, 2, '#ffb03a'); return b.tex();
+  };
+  R.leafTex = c => { const b = new R.Buf(4, 3); b.rect(1, 0, 2, 1, c); b.rect(0, 1, 4, 1, c); b.px(1, 2, R.shade(R.rgb(c), -0.25)); return b.tex(); };
+  R.bangTex = () => { const b = new R.Buf(7, 11); b.rect(2, 0, 3, 7, '#ff5d4f'); b.rect(2, 8, 3, 3, '#ff5d4f'); b.rect(3, 1, 1, 5, '#ffd0c8'); b.outline(OUT); return b.tex(); };
 }

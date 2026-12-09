@@ -106,6 +106,9 @@ window.RP = {};
   };
   R.shadowMat = () => new THREE.MeshBasicMaterial({ map: R.shadowTex(), transparent: true, opacity: 0.42, depthWrite: false });
 
+  // short vibration on phones (can be turned off in the menu)
+  R.haptics = (() => { try { return localStorage.getItem('rally-haptics') !== '0'; } catch (e) { return true; } })();
+  R.buzz = ms => { if (R.haptics && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
   // ---------- sky: time of day, rain, scene tinting ----------
   // hour 0..24 -> tint colour + night factor (0 day .. 1 night)
   const SKY = [[0, '#5a68ac', 1], [4.5, '#5a68ac', 1], [5.6, '#a89cc8', 0.6], [6.4, '#ffd0b0', 0.15], [8, '#ffffff', 0], [16.5, '#ffffff', 0], [18, '#ffc08a', 0.1], [19.2, '#a88cc0', 0.55], [20.3, '#5a68ac', 1], [24, '#5a68ac', 1]];

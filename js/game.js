@@ -112,7 +112,9 @@
   let st = fresh();
   const hasSave = () => { try { return !!localStorage.getItem(SAVE); } catch (e) { return false; } };
   const load = () => { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d && typeof d.lv === 'number') return { ...fresh(), ...d, eq: { ...fresh().eq, ...d.eq } }; } catch (e) {} return null; };
+  let campaign = false; // only a started/continued story may write the save (2P from the title never does)
   const save = () => {
+    if (!campaign) return;
     if (scene === 'world' && mode === 'play') { const p = R.World.player; st.x = +p.x.toFixed(2); st.y = +p.y.toFixed(2); st.dir = p.dir; }
     try { localStorage.setItem(SAVE, JSON.stringify(st)); } catch (e) {}
   };
@@ -166,10 +168,28 @@
     if (a) { if (a === 'b') bHeld = 0; release(a); }
   });
   addEventListener('blur', () => { for (const k in held) held[k] = held2[k] = 0; shift = bHeld = 0; });
-  document.querySelectorAll('.pad button').forEach(bt => {
-    const k = bt.dataset.k, mv = 'udlr'.includes(k) && k.length === 1;
-    const dn = e => { e.preventDefault(); bt.setPointerCapture?.(e.pointerId); bt.classList.add('dn'); if (mv) held[k] = 1; if (k === 'b') bHeld = 1; press(k); };
-    const up = () => { if (!bt.classList.contains('dn')) return; bt.classList.remove('dn'); if (mv) held[k] = 0; if (k === 'b') bHeld = 0; release(k); };
+  // touch d-pad works like a joystick: slide the thumb, diagonals included
+  const dp = $('.dpad');
+  let dpId = null;
+  function dpSet(x, y) {
+    const r = dp.getBoundingClientRect(), dx = (x - r.left - r.width / 2) / (r.width / 2), dy = (y - r.top - r.height / 2) / (r.height / 2);
+    const nv = { u: 0, d: 0, l: 0, r: 0 };
+    if (Math.hypot(dx, dy) > 0.22) {
+      const o = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+      if ([-1, 0, 1].includes(o)) nv.r = 1; if ([3, 4, -4, -3].includes(o)) nv.l = 1;
+      if ([1, 2, 3].includes(o)) nv.d = 1; if ([-1, -2, -3].includes(o)) nv.u = 1;
+    }
+    for (const k of 'udlr') { if (nv[k] && !held[k]) press(k); held[k] = nv[k]; dp.querySelector(`[data-k="${k}"]`).classList.toggle('dn', !!nv[k]); }
+  }
+  dp.addEventListener('pointerdown', e => { e.preventDefault(); dpId = e.pointerId; try { dp.setPointerCapture(e.pointerId); } catch (er) {} dpSet(e.clientX, e.clientY); });
+  dp.addEventListener('pointermove', e => { if (e.pointerId === dpId) dpSet(e.clientX, e.clientY); });
+  const dpEnd = e => { if (e.pointerId !== dpId) return; dpId = null; for (const k of 'udlr') { held[k] = 0; dp.querySelector(`[data-k="${k}"]`).classList.remove('dn'); } };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => dp.addEventListener(t, dpEnd));
+  dp.addEventListener('contextmenu', e => e.preventDefault());
+  document.querySelectorAll('.pad .btns button').forEach(bt => {
+    const k = bt.dataset.k;
+    const dn = e => { e.preventDefault(); try { bt.setPointerCapture(e.pointerId); } catch (er) {} bt.classList.add('dn'); if (k === 'b') bHeld = 1; R.buzz(6); press(k); };
+    const up = () => { if (!bt.classList.contains('dn')) return; bt.classList.remove('dn'); if (k === 'b') bHeld = 0; release(k); };
     bt.addEventListener('pointerdown', dn);
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => bt.addEventListener(t, up));
     bt.addEventListener('contextmenu', e => e.preventDefault());
@@ -187,6 +207,7 @@
     $('#lv').textContent = 'Nv ' + st.lv;
     $('#xpbar i').style.width = Math.min(100, (st.xp / need(st.lv)) * 100) + '%';
     $('#xpt').textContent = `${st.xp}/${need(st.lv)} XP`;
+    if ($('#coins').textContent !== String(st.coins)) { const c = $('#coinRow'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
     $('#coins').textContent = st.coins;
     $('#trophies').innerHTML = ORDER.map(k => `<span class="tr${st.beat[k] ? ' on' : ''}" title="${NAME[k]}"></span>`).join('') + `<span class="tr crown${st.champ ? ' on' : ''}" title="Copa Ciano"></span>`;
     $('#ptsBadge').hidden = !st.pts;
@@ -250,6 +271,8 @@
     if (cb) cb(res);
   }
   const say = (who, ...lines) => lines.map(text => ({ who, text }));
+  // tapping/clicking the dialogue box advances it (choices keep their own buttons)
+  $('#dialog').addEventListener('click', e => { if (!D.open || e.target.closest('#dchoices button')) return; const pg = D.pages[D.i]; if (pg.choices && D.shown >= pg.text.length) return; R.Audio.init(); dialogPress('a'); });
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
   // ---------- NPC talk ----------
@@ -498,7 +521,11 @@
   let resultCb = null;
   function showResult(win, title, html, after) {
     $('#rTitle').textContent = title; $('#rTitle').className = win ? 'win' : 'lose';
-    $('#rBody').innerHTML = html; $('#result').hidden = false;
+    $('#rBody').innerHTML = html.replace(/\+(\d+) (XP|moedas)/g, '+<span class="cnt" data-to="$1">0</span> $2'); $('#result').hidden = false;
+    const t0 = performance.now(), cs = $('#rBody').querySelectorAll('.cnt');
+    const tick = () => { const k = Math.min(1, (performance.now() - t0 - 250) / 700); cs.forEach(c => { c.textContent = Math.round(+c.dataset.to * Math.max(0, k)); }); if (k < 1 && !$('#result').hidden) requestAnimationFrame(tick); else if (k >= 1 && cs.length) R.Audio.sfx(1320, 0.08, 0.05); };
+    requestAnimationFrame(tick);
+    if ($('#rBody .up')) setTimeout(() => { [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => R.Audio.sfx(f, 0.1, 0.05), i * 90)); }, 950);
     resultCb = () => { $('#result').hidden = true; fade(() => { $('#flash').style.opacity = 0; matchCfg = null; document.body.dataset.p2 = ''; setScene('world'); R.Audio.play(MUSIC[curRegion]); syncBridge(); hud(); save(); after && after(); }); };
   }
   const lvLine = (ups, lv0) => (ups ? `<p class="up">Subiu para o nível ${st.lv}! +${3 * ups} pontos de atributo.</p>` : `<p>Faltam ${need(st.lv) - st.xp} XP para o nível ${lv0 + 1}.</p>`);
@@ -531,7 +558,7 @@
     st.coins += coins;
     const lv0 = st.lv, ups = gainXP(xp), nowOpen = beatCount() === 5;
     const newPartner = res.win && first && !sOnly && PARTNERS[r.partner] ? r.partner : null;
-    showResult(res.win, res.win ? 'Vitória!' : 'Derrota', `<p>${single ? 'Simples · ' : ''}Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p class="xp">+${xp} XP · +${coins} moedas</p>` + lvLine(ups, lv0) + (newPartner ? `<p class="up">${NAME[newPartner]} agora pode ser sua dupla!</p>` : '') + (learned ? `<p class="up">Novo especial: ${SPECS[learned].n}!</p>` : ''), () => {
+    showResult(res.win, res.win ? 'Vitória!' : res.forfeit ? 'Desistência' : 'Derrota', `<p>${single ? 'Simples · ' : ''}Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p class="xp">+${xp} XP · +${coins} moedas</p>` + lvLine(ups, lv0) + (newPartner ? `<p class="up">${NAME[newPartner]} agora pode ser sua dupla!</p>` : '') + (learned ? `<p class="up">Novo especial: ${SPECS[learned].n}!</p>` : ''), () => {
       const after = [];
       if (learned) after.push(...say(id, `Gostei de você. Vou te ensinar meu golpe: ${SPECS[learned].n}. Escolha ele no menu, em Status.`));
       if (sOnly && res.win && first) after.push(...say(id, 'No simples não tem onde se esconder. Você mereceu!'));
@@ -575,16 +602,19 @@
   function start2P(ci) {
     const [surface, venue] = COURTS2[ci], base = { f: 6, v: 6, c: 6, s: 6 };
     mode = 'play'; document.body.dataset.mode = 'play'; $('#title').hidden = true;
+    const back2P = () => { mode = 'title'; titleSky = 0; document.body.dataset.mode = 'title'; $('#title').hidden = false; tview = 'main'; tsel = 0; renderTitle(); R.Audio.play('town'); };
     enterMatch({ p2: true, singles: p2single, spec: [SPECS.fogo, rspec('p2')], hour: 14, me: base, me2: base, meLook: LOOK.tuca, partnerLook: LOOK.lia, opp: [LOOK.p2, LOOK.p2b], names: p2single ? ['J1 · Tuca', 'J2 · Rubi'] : ['J1 · Tuca e Lia', 'J2 · Rubi e Mel'], partner: PARTNERS.lia, surface, venue, games: 2, ai: { spd: 1, err: 0.05, pow: 1 }, auto: false }, res => {
-      showResult(true, res.win ? 'Vitória do J1!' : 'Vitória do J2!', `<p>Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p>Exibição em ${COURTS2[ci][2]}</p>`, () => { mode = 'title'; titleSky = 0; document.body.dataset.mode = 'title'; $('#title').hidden = false; tview = 'main'; tsel = 0; renderTitle(); R.Audio.play('town'); });
+      if (res.forfeit) return fade(() => { matchCfg = null; document.body.dataset.p2 = ''; setScene('world'); back2P(); });
+      showResult(true, res.win ? 'Vitória do J1!' : 'Vitória do J2!', `<p>Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p>Exibição em ${COURTS2[ci][2]}</p>`, back2P);
     }, venue === 'arena' ? 'arena' : 'match');
   }
 
   // ---------- menu (tabs) ----------
   let menuOpen = false, msel = 0, tab = 0;
-  const TABS = ['Status', 'Equipamento', 'Missões', 'Mapa'];
+  const TABS = ['Status', 'Equipamento', 'Missões', 'Mapa', 'Opções'];
   function bar(v, b) { return Array.from({ length: 12 }, (_, j) => `<i class="${j < v ? 'on' : j < v + b ? 'bn' : ''}"></i>`).join(''); }
   function renderMenu() {
+    $('#mStore').appendChild($('#mOpts')); // options row lives in a hidden store between renders
     $('#mTabs').innerHTML = TABS.map((t, i) => `<button class="${i === tab ? 'sel' : ''}" data-t="${i}">${t}</button>`).join('');
     $('#mTabs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { tab = +b.dataset.t; msel = 0; renderMenu(); }));
     $('#mLv').textContent = `Nível ${st.lv} · ${st.xp}/${need(st.lv)} XP · ${st.coins} moedas · ${st.wins} vitórias em ${st.matches} partidas`;
@@ -615,18 +645,22 @@
         `<h3>O barco do Seu Zé</h3><p class="note">${st.qZe >= 2 ? (st.capita ? 'Concluída! E você venceu a Capitã Maré.' : 'Barco consertado! À noite, a Capitã Maré joga na quadra de areia.') : st.qZe === 1 ? `Leve ${[!st.ze.corda && 'a corda (Velho Tomé)', !st.ze.tinta && 'a tinta (Dona Cida)'].filter(Boolean).join(' e ') || 'tudo de volta ao Seu Zé'}.` : 'O Seu Zé, no fim do cais da praia, parece preocupado.'}</p>` +
         `<h3>Torneio de Simples</h3><p class="note">${st.cupWon ? 'Campeã!' : st.champ ? `Rodada ${st.cup + 1} de 3. Fale com o Otávio na Arena.` : 'Abre depois que você vencer a Copa Ciano.'}</p>` +
         `<h3>Treino de alvos</h3><p class="note">Recorde: ${st.train} de 15. ${st.train >= 8 ? 'Prêmio conquistado!' : 'Passe de 8 para ganhar 40 moedas.'}</p>`;
+    } else if (tab === 4) {
+      body.innerHTML = '<h3>Opções</h3>';
+      body.appendChild($('#mOpts'));
     } else {
       body.innerHTML = `<div class="map"><img src="${R.World.minimap()}" alt="Mapa da região"><i class="me" style="left:${(R.World.player.x / R.World.W) * 100}%;top:${(R.World.player.y / R.World.H) * 100}%"></i>${ALL.filter(k => rivalReady(k) && !st.beat[k] && st.intro).map(k => { const n = R.World.npc(k); return n ? `<i class="rv" style="left:${(n.x / R.World.W) * 100}%;top:${(n.y / R.World.H) * 100}%"></i>` : ''; }).join('')}</div><p class="note">Amarelo: você · Vermelho: próximo rival · ${R.World.REGION[curRegion]}</p>`;
     }
     $('#mMute').textContent = 'Som: ' + (R.Audio.muted ? 'desligado' : 'ligado');
     $('#mAuto').textContent = 'Golpe automático: ' + (st.auto ? 'ligado' : 'desligado');
+    $('#mBuzz').textContent = 'Vibração: ' + (R.haptics ? 'ligada' : 'desligada'); $('#mBuzz').hidden = !navigator.vibrate;
   }
   function addStat(k) { if (st.pts > 0 && st[k] < 10) { st[k]++; st.pts--; R.Audio.sfx(990, 0.06); save(); hud(); renderMenu(); } }
   function openMenu() { menuOpen = true; msel = 0; renderMenu(); $('#menu').hidden = false; }
   function closeMenu() { menuOpen = false; $('#menu').hidden = true; save(); }
   function menuPress(k) {
     if (k === 'menu' || k === 'b') return closeMenu();
-    if (k === 'l') tab = (tab + 3) % 4; else if (k === 'r') tab = (tab + 1) % 4;
+    if (k === 'l') tab = (tab + TABS.length - 1) % TABS.length; else if (k === 'r') tab = (tab + 1) % TABS.length;
     else if (tab === 0 && k === 'u') msel = (msel + 3) % 4; else if (tab === 0 && k === 'd') msel = (msel + 1) % 4;
     else if (tab === 0 && k === 'a') addStat(STATS[msel][0]);
     else return;
@@ -643,6 +677,7 @@
     } catch (e) {}
   });
   $('#mMute').addEventListener('click', () => { R.Audio.toggle(); renderMenu(); });
+  $('#mBuzz').addEventListener('click', () => { R.haptics = !R.haptics; try { localStorage.setItem('rally-haptics', R.haptics ? '1' : '0'); } catch (e) {} R.buzz(30); renderMenu(); });
   $('#mAuto').addEventListener('click', () => { st.auto = !st.auto; save(); renderMenu(); });
   $('#mReset').addEventListener('click', () => { if ($('#mReset').dataset.sure) { try { localStorage.removeItem(SAVE); } catch (e) {} location.reload(); } else { $('#mReset').dataset.sure = 1; $('#mReset').textContent = 'Confirmar: apagar progresso'; } });
   $('#menuBtn').addEventListener('click', () => { R.Audio.init(); if (mode === 'play' && scene === 'world' && !D.open) menuOpen ? closeMenu() : openMenu(); });
@@ -673,6 +708,7 @@
     if (typeof v === 'number') return start2P(v);
     if (v === 'new') { try { localStorage.removeItem(SAVE); } catch (e) {} st = fresh(); }
     else st = load() || fresh();
+    campaign = true;
     fade(() => {
       mode = 'play'; document.body.dataset.mode = 'play'; $('#title').hidden = true; setScene('world');
       R.World.setPartner(LOOK[st.partner] || LOOK.lia); R.World.setTaken(st.balls);
@@ -690,8 +726,26 @@
     if (D.open) return dialogPress(k);
     if (menuOpen) return menuPress(k);
     if (scene === 'world') { if (k === 'a') interact(); else if (k === 'menu') openMenu(); return; }
-    if (scene === 'match') R.Match.press(k, who);
+    if (scene === 'match') {
+      if (k === 'menu') return R.Match.setPause(!R.Match.paused);
+      if (R.Match.paused) return pausePress(k);
+      R.Match.press(k, who);
+    }
   }
+  // pause overlay in matches: A continues, B (or the button) gives up
+  let psel = 0;
+  function pausePress(k) {
+    if (k === 'u' || k === 'd') { psel = 1 - psel; renderPause(); return; }
+    if (k === 'a') return psel ? R.Match.forfeit() : R.Match.setPause(false);
+    if (k === 'b') R.Match.setPause(false);
+  }
+  function renderPause() { $('#pause').querySelectorAll('button').forEach((b, i) => b.classList.toggle('sel', i === psel)); }
+  $('#result').addEventListener('click', () => { if (busy || !resultCb) return; const c = resultCb; resultCb = null; c(); });
+  $('#pResume').addEventListener('click', () => R.Match.setPause(false));
+  $('#pQuit').addEventListener('click', () => R.Match.forfeit());
+  $('#pauseBtn').addEventListener('click', () => { R.Audio.init(); if (scene === 'match' && !busy) { psel = 0; renderPause(); R.Match.setPause(!R.Match.paused); } });
+  // phone switched apps / tab hidden: pause the match and save
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play') save(); if (scene === 'match' && !R.Match.paused) R.Match.setPause(true); } });
   function release(k, who = 1) { if (mode === 'play' && scene === 'match') R.Match.release(k, who); }
 
   // ---------- render loop ----------

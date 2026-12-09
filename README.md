@@ -30,12 +30,14 @@ python3 -m http.server 8000
 | Falar / topspin / confirmar | J, Espaço ou Enter | A |
 | Correr / slice | Shift (vila) · K | B |
 | Balão | L | Balão |
-| Menu (status, equipamento, missões, mapa) | Esc | Menu |
+| Menu (status, equipamento, missões, mapa, opções) | Esc | Menu |
+| Pausar a partida | Esc | II |
 
 Na partida:
 - **Mirar:** a direção na hora do golpe escolhe o lado e a profundidade (↓ com slice faz uma curtinha).
 - **Carregar:** segure o botão antes da bola chegar para um golpe carregado.
 - **Sacar:** aperte uma vez para lançar a bola e de novo no ponto mais alto.
+- **Mira:** enquanto carrega, um anel na quadra mostra onde a bola vai cair.
 - **Especial:** quando a barra ao lado do placar piscar, segure o golpe até carregar tudo.
 
 2 jogadores (título → 2 jogadores): **J1** WASD + F/G/H · **J2** setas + K/L/O.

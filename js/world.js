@@ -152,6 +152,10 @@ RP.World = (() => {
   const flags = [], waters = [], spray = [], pickups = [], ents = [], npcs = [], trail = [], glows = [];
   const BASE_BG = new T3.Color('#2d7a3e');
   let rain = null, rainAmt = 0, rainTo = 0;
+  // ambience: dust puffs, critters, cloud shadows, rival "!" emote
+  const fx = [], critters = [], clouds = [];
+  let nightF = 0, bubbleK = '', bubbleT = 0, bang = null, bangT = 0, bangOn = null, dustT = 0;
+  const seenRival = {};
   let player = null, follower = null, bubble, bubbleTx = {};
 
   function wallTex(B, front) {
@@ -253,6 +257,7 @@ RP.World = (() => {
     for (let x = 56; x <= 63; x += 1.5) [41.9, 44.1].forEach(z => add(new T3.BoxGeometry(0.18, 0.9, 0.18), woodM, x, 0.2, z));
     [[25.6, 21.6], [38.4, 21.6], [25.6, 26.4], [21.4, 9.6], [42.6, 9.6], [17.6, 34.6], [45.4, 34.6], [30.4, 44.6], [11.4, 27.6], [52.6, 28.4]].forEach(([x, z]) => { add(new T3.CylinderGeometry(0.06, 0.08, 1.8, 6), lampM, x, 0.9, z); add(new T3.BoxGeometry(0.28, 0.32, 0.28), glowM, x, 1.9, z); blob(x, z, 0.6); const g = new T3.Sprite(glowS); g.scale.set(1.5, 1.5, 1); g.position.set(x, 1.9, z); scene.add(g); glows.push(g); });
     rain = R.makeRain(scene);
+    buildAmbience();
     const ur = R.seed(41);
     [[47.5, 40], [50.5, 42.5], [53.5, 40.5], [47, 46], [52, 47.5], [55.5, 45], [48.5, 23.5], [55.5, 24]].forEach(([x, z], i) => {
       const cc = ['#ff5d4f', '#ffd23f', '#3aa0ff', '#36c46e'][i % 4];
@@ -297,6 +302,71 @@ RP.World = (() => {
   }
 
   // ---------- characters ----------
+  function buildAmbience() {
+    const sq = R.squareTex();
+    for (let i = 0; i < 60; i++) { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: sq, transparent: true, depthWrite: false })); sp.visible = false; scene.add(sp); fx.push({ s: sp, life: 0 }); }
+    const rn = R.seed(77);
+    const BF = ['#ffd23f', '#ff9de2', '#ffffff', '#7ad8ff', '#ff8a3d'];
+    [[28, 23], [36, 24], [22, 31], [41, 31], [25, 44], [41, 46], [6, 41], [33, 29]].forEach(([x, y], i) => {
+      const c = BF[i % BF.length], tex = [R.butterflyTex(c, true), R.butterflyTex(c, false)];
+      const m = new T3.SpriteMaterial({ map: tex[0], alphaTest: 0.5 }), sp = new T3.Sprite(m); sp.scale.set(0.32, 0.23, 1); scene.add(sp);
+      critters.push({ k: 'bf', s: sp, tex, hx: x, hy: y, ph: rn() * 9, sp: 0.6 + rn() * 0.5 });
+    });
+    const gt = [R.gullTex(true), R.gullTex(false)];
+    [[53, 36, 5], [57, 22, 4], [52, 47, 6], [60, 30, 3.5], [44, 8, 5]].forEach(([x, y, r], i) => {
+      const sp = new T3.Sprite(new T3.SpriteMaterial({ map: gt[0], alphaTest: 0.5 })); sp.scale.set(0.6, 0.27, 1); scene.add(sp);
+      critters.push({ k: 'gull', s: sp, tex: gt, hx: x, hy: y, r, ph: i * 1.7, sp: 0.35 + rn() * 0.2 });
+    });
+    const lt = [R.leafTex('#e8a040'), R.leafTex('#c8d860'), R.leafTex('#d86a3a')];
+    for (let i = 0; i < 10; i++) { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: lt[i % 3], alphaTest: 0.5 })); sp.scale.set(0.16, 0.12, 1); scene.add(sp); critters.push({ k: 'leaf', s: sp, x: 1 + rn() * 15, y: 14 + rn() * 40, z: rn() * 3, ph: rn() * 9 }); }
+    const gm = new T3.SpriteMaterial({ map: R.glowTex(), blending: T3.AdditiveBlending, transparent: true, depthWrite: false, color: '#d8ff7a' }); gm.userData.noTint = true;
+    [[24, 46], [27, 50], [38, 48], [10, 46], [13, 49], [6, 38], [20, 33], [44, 33], [34, 23], [29, 30], [8, 44], [42, 41], [23, 52], [12, 31]].forEach(([x, y]) => {
+      const sp = new T3.Sprite(gm); sp.scale.set(0.42, 0.42, 1); scene.add(sp); critters.push({ k: 'fly', s: sp, hx: x, hy: y, ph: rn() * 9 });
+    });
+    const cm = new T3.MeshBasicMaterial({ map: R.shadowTex(), transparent: true, opacity: 0.16, depthWrite: false });
+    for (let i = 0; i < 5; i++) { const m = new T3.Mesh(new T3.PlaneGeometry(11, 6.5), cm); m.rotation.x = -Math.PI / 2; m.position.set(rn() * W, 0.05, 8 + rn() * (H - 12)); scene.add(m); clouds.push(m); }
+    bang = new T3.Sprite(new T3.SpriteMaterial({ map: R.bangTex(), alphaTest: 0.5 })); bang.visible = false; scene.add(bang);
+  }
+  function puff(x, y, c, n = 3) {
+    for (let i = 0; i < n; i++) {
+      const p = fx.find(q => q.life <= 0); if (!p) return;
+      Object.assign(p, { x: x + R.rnd(-0.15, 0.15), y: y + R.rnd(-0.05, 0.1), z: 0.05, vx: R.rnd(-0.4, 0.4), vz: R.rnd(0.3, 0.8), life: 0.45 + Math.random() * 0.25 });
+      p.s.material.color.set(c); p.s.visible = true;
+    }
+  }
+  const GROUND = { s: '#f6e8c0', a: '#f6e8c0', '=': '#ecdcb0', p: '#e4dccb', c: '#bfe8f2', g: '#cfe8a0', m: '#c8c0f0', '.': '#cfe8a0', ',': '#cfe8a0', d: '#a8d088', e: '#a8d088', k: '#efb08a', j: '#c89a6a', b: '#c89a6a' };
+  function ambience(dt) {
+    for (const p of fx) {
+      if (p.life <= 0) continue;
+      p.life -= dt; p.x += p.vx * dt; p.z += p.vz * dt; p.vz -= 1.2 * dt;
+      if (p.life <= 0) { p.s.visible = false; continue; }
+      p.s.position.set(p.x, Math.max(0.03, p.z), p.y); const k = Math.min(1, p.life * 2.5); p.s.scale.setScalar(0.16 + (1 - k) * 0.2); p.s.material.opacity = k * 0.8;
+    }
+    const day = 1 - nightF, wet = rainAmt;
+    for (const c of critters) {
+      if (c.k === 'bf') {
+        c.s.visible = day > 0.4 && wet < 0.5;
+        if (!c.s.visible) continue;
+        const a = t * c.sp + c.ph;
+        c.s.position.set(c.hx + Math.sin(a) * 1.6 + Math.sin(a * 2.3) * 0.4, 0.55 + Math.abs(Math.sin(a * 3.1)) * 0.5, c.hy + Math.cos(a * 0.8) * 1.1);
+        c.s.material.map = c.tex[Math.floor(t * 9 + c.ph) % 2];
+      } else if (c.k === 'gull') {
+        c.s.visible = day > 0.3;
+        if (!c.s.visible) continue;
+        const a = t * c.sp + c.ph;
+        c.s.position.set(c.hx + Math.cos(a) * c.r, 4.2 + Math.sin(a * 2) * 0.3, c.hy + Math.sin(a) * c.r * 0.6);
+        c.s.material.map = c.tex[Math.sin(t * 5 + c.ph) > 0.2 ? 0 : 1];
+      } else if (c.k === 'leaf') {
+        c.z -= dt * 0.5; if (c.z < 0) { c.z = 2.5 + Math.random(); c.x = 1 + Math.random() * 15; c.y = 14 + Math.random() * 40; }
+        c.s.position.set(c.x + Math.sin(t * 1.7 + c.ph) * 0.5, c.z, c.y); c.s.material.rotation = Math.sin(t * 3 + c.ph);
+      } else if (c.k === 'fly') {
+        const a = t * 0.7 + c.ph, k = Math.max(0, nightF - 0.3) / 0.7 * (0.5 + 0.5 * Math.sin(t * 4 + c.ph * 3));
+        c.s.visible = k > 0.02; c.s.material.opacity = k;
+        c.s.position.set(c.hx + Math.sin(a) * 1.4, 0.5 + Math.sin(a * 1.9) * 0.35, c.hy + Math.cos(a * 1.3) * 1);
+      }
+    }
+    for (const m of clouds) { m.position.x += dt * (0.5 + wet * 0.6); m.position.z += dt * 0.12; if (m.position.x > W + 8) { m.position.x = -8; m.position.z = 8 + Math.random() * (H - 12); } if (m.position.z > H) m.position.z = 6; m.material.opacity = 0.16 * day + wet * 0.08; }
+  }
   const signTx = () => (signTx.t = signTx.t || R.signTex());
   function ent(look, x, y, dir) {
     const e = { look, x, y, dir: dir || 'down', walk: 0, mv: false };
@@ -321,13 +391,18 @@ RP.World = (() => {
     for (const n of npcs) if (n !== self && !n.hidden && Math.hypot(n.x - x, n.y - y) < (n.sign ? 0.5 : 0.62)) return true;
     return false;
   }
+  const STEP = [1, 0, 2, 0];
   function setFrame(e) {
+    let lift = 0;
     if (!e.sign) {
-      const f = e.mv ? 1 + (Math.floor(e.walk * 3.2) % 2) : 0;
+      const ph = Math.floor(e.walk * 5.2) % 4, f = e.mv ? STEP[ph] : 0;
       e.spr.material.map = e.tex.walk[e.dir][f];
       e.sh.position.set(e.x, 0.02, e.y);
+      if (e.mv) { lift = f === 0 ? 0.05 : 0; e.spr.scale.set(1.55, 1.55, 1); }
+      else { const br = Math.sin(t * 2.6 + e.x * 1.3) * 0.022; e.spr.scale.set(1.55 * (1 - br * 0.5), 1.55 * (1 + br), 1); }
+      e.sh.scale.setScalar(1 - lift * 2);
     }
-    e.spr.position.set(e.x, 0, e.y);
+    e.spr.position.set(e.x, lift, e.y);
     e.spr.visible = !e.hidden; if (e.sh) e.sh.visible = !e.hidden;
   }
   const REGION = { north: 'Arena Ciano', mountain: 'Pico Ventania', beach: 'Praia Coral', meadow: 'Campo do Lago', village: 'Vila Raquete' };
@@ -371,6 +446,7 @@ RP.World = (() => {
       rainTo = rainOn ? 1 : 0;
       const sk = R.sky(hour, rainAmt);
       R.tintScene(scene, sk.tint, BASE_BG);
+      nightF = sk.night;
       glows.forEach(g => { g.material.opacity = Math.min(1, sk.night * 1.2) * 0.55; });
       return sk;
     },
@@ -391,6 +467,7 @@ RP.World = (() => {
         const d = Math.hypot(player.x - ox, player.y - oy);
         player.walk += d;
         if (d > 0) trail.push([player.x, player.y]);
+        if (d > 0 && (dustT -= dt) <= 0) { const run = R.input.run; dustT = run ? 0.09 : 0.22; const g = GROUND[(map[Math.floor(player.y)] || [])[Math.floor(player.x)]]; if (g && (run || 'sak='.includes(map[Math.floor(player.y)][Math.floor(player.x)]))) puff(player.x - v.x * 0.2, player.y - v.y * 0.1, g, run ? 2 : 1); }
         if (trail.length > 80) trail.shift();
       }
       const tgt = trail.length > 16 ? trail[trail.length - 16] : null;
@@ -428,7 +505,26 @@ RP.World = (() => {
         if (d < best && (dx * f[0] + dy * f[1]) / (d || 1) > 0.35) { best = d; target = n; }
       }
       bubble.visible = !!target && !frozen;
-      if (target) { const k = target.def.kind === 'shop' ? 'shop' : target.def.rival && target.def.rival() ? 'rival' : 'talk'; bubble.material.map = bubbleTx[k]; bubble.position.set(target.x, (target.sign ? 1.5 : 1.85) + Math.sin(t * 5) * 0.06, target.y); }
+      if (target) {
+        const k = target.def.kind === 'shop' ? 'shop' : target.def.rival && target.def.rival() ? 'rival' : 'talk';
+        if (bubbleK !== target.id + k) { bubbleK = target.id + k; bubbleT = 0; }
+        bubbleT += dt; const pop = bubbleT < 0.22 ? Math.sin(bubbleT / 0.22 * Math.PI * 0.75) * 1.25 : 1;
+        bubble.material.map = bubbleTx[k]; bubble.scale.set(0.8 * pop, 0.74 * pop, 1);
+        bubble.position.set(target.x, (target.sign ? 1.5 : 1.85) + Math.sin(t * 5) * 0.06, target.y);
+      } else bubbleK = '';
+      // a ready rival notices you: "!" pops over their head once per visit
+      if (!frozen && !bangOn) for (const n of npcs) {
+        if (n.hidden || !n.def.rival || !n.def.rival()) continue;
+        const d = Math.hypot(n.x - player.x, n.y - player.y);
+        if (d < 4.5 && !seenRival[n.id]) { seenRival[n.id] = 1; bangOn = n; bangT = 0; n.dir = dirOf(player.x - n.x, player.y - n.y); R.Audio.sfx(1320, 0.06, 0.05); setTimeout(() => R.Audio.sfx(1760, 0.08, 0.05), 70); }
+        else if (d > 9) seenRival[n.id] = 0;
+      }
+      if (bangOn) {
+        bangT += dt; const k = bangT < 0.15 ? bangT / 0.15 * 1.3 : bangT < 0.25 ? 1.3 - (bangT - 0.15) * 3 : 1;
+        bang.visible = bangT < 1.3; bang.scale.set(0.42 * k, 0.66 * k, 1); bang.position.set(bangOn.x, 1.75 + Math.min(bangT, 0.15) * 1.2, bangOn.y);
+        if (bangT >= 1.3) bangOn = null;
+      }
+      ambience(dt);
       // region
       const rg = regionAt(player.x, player.y);
       if (rg !== region) { region = rg; onRegion && onRegion(rg); }
@@ -454,6 +550,7 @@ RP.World = (() => {
       waters.forEach((w, i) => { w.m.material.map.offset.set(t * 0.03 * (w.dir || 0.5), Math.sin(t * 0.6 + i) * 0.04); });
       spray.forEach(p => { const k = (t * 0.9 + p.t) % 1; p.s.position.set(32 + Math.cos(p.a) * k * 0.7, 1.25 + k * 0.9 - k * k * 1.3, 24 + Math.sin(p.a) * k * 0.7); });
       ents.forEach(setFrame);
+      ambience(1 / 60);
     }
   };
 })();
