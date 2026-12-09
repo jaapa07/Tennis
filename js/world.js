@@ -270,8 +270,10 @@ RP.World = (() => {
 
     // buildings
     BLD.forEach(B => {
-      const side = new T3.MeshLambertMaterial({ map: wallTex(B, false) }), top = lam(B.roof);
-      const box = new T3.Mesh(new T3.BoxGeometry(B.w, B.hgt, B.h), [side, side, top, top, new T3.MeshLambertMaterial({ map: wallTex(B, true) }), side]);
+      const side = new T3.MeshLambertMaterial({ map: wallTex(B, false) }), top = lam(B.roof), front = new T3.MeshLambertMaterial({ map: wallTex(B, true) });
+      const box = new T3.Mesh(new T3.BoxGeometry(B.w, B.hgt, B.h), [side, side, top, top, front, side]);
+      // a house between the camera and the player fades out (see update)
+      B.mats = [side, top, front]; B.fadeK = 1;
       box.position.set(B.x + B.w / 2, B.hgt / 2, B.y + B.h / 2); scene.add(box);
       if (B.arena) {
         const rim = lam(B.trim);
@@ -282,10 +284,12 @@ RP.World = (() => {
         });
       } else {
         const g = new T3.ConeGeometry(0.7071, 1, 4); g.rotateY(Math.PI / 4);
-        const roof = new T3.Mesh(g, new T3.MeshLambertMaterial({ color: B.roof, flatShading: true }));
+        const roofM = new T3.MeshLambertMaterial({ color: B.roof, flatShading: true }); B.mats.push(roofM);
+        const roof = new T3.Mesh(g, roofM);
         const rh = B.straw ? 1.2 : Math.min(1.8, 0.9 + B.w * 0.11);
-        roof.scale.set(B.w + 0.7, rh, B.h + 0.7); roof.position.set(B.x + B.w / 2, B.hgt + rh / 2, B.y + B.h / 2); scene.add(roof);
-        if (!B.straw) add(new T3.BoxGeometry(0.5, 0.9, 0.5), lam('#9a5a44'), B.x + B.w - 1.2, B.hgt + 0.9, B.y + 1.2);
+        // small eaves at the sides and front, so a head next to a house isn't hidden under the roof
+        roof.scale.set(B.w + 0.16, rh, B.h + 0.5); roof.position.set(B.x + B.w / 2, B.hgt + rh / 2, B.y + B.h / 2 - 0.12); scene.add(roof);
+        if (!B.straw) { const cm = lam('#9a5a44'); B.mats.push(cm); add(new T3.BoxGeometry(0.5, 0.9, 0.5), cm, B.x + B.w - 1.2, B.hgt + 0.9, B.y + 1.2); }
       }
       blob(B.x + B.w / 2 + 0.6, B.y + B.h + 0.2, B.w * 0.9);
     });
@@ -542,6 +546,8 @@ RP.World = (() => {
   function blocked(x, y, self) {
     const r = 0.3;
     for (const [dx, dy] of [[-r, -0.15], [r, -0.15], [-r, 0.18], [r, 0.18]]) if (solid(x + dx, y + dy)) return true;
+    // keep a little more room beside house walls: the drawn body is wider than the feet
+    if (x < RX - 4) for (const [dx, dy] of [[-0.42, -0.1], [0.42, -0.1], [-0.42, 0.18], [0.42, 0.18]]) if (at(Math.floor(x + dx), Math.floor(y + dy)) === 'B') return true;
     for (const n of npcs) if (n !== self && !n.hidden && Math.hypot(n.x - x, n.y - y) < (n.sign ? 0.5 : 0.62)) return true;
     return false;
   }
@@ -698,6 +704,15 @@ RP.World = (() => {
         if (bangT >= 1.3) bangOn = null;
       }
       ambience(dt);
+      // a house between the camera and the player turns see-through
+      for (const B of BLD) {
+        if (!B.mats) continue;
+        const behind = player.x > B.x - 0.7 && player.x < B.x + B.w + 0.7 && player.y < B.y + 0.3 && player.y > B.y - B.hgt * 1.6;
+        const goal = behind ? 0.38 : 1;
+        if (B.fadeK === goal) continue;
+        B.fadeK = Math.abs(goal - B.fadeK) < 0.01 ? goal : R.lerp(B.fadeK, goal, 0.15);
+        B.mats.forEach(m => { m.opacity = B.fadeK; m.transparent = B.fadeK < 1; m.depthWrite = B.fadeK === 1; m.needsUpdate = true; });
+      }
       // region
       const rg = regionAt(player.x, player.y);
       if (rg !== region) { region = rg; onRegion && onRegion(rg); }

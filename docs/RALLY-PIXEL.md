@@ -316,6 +316,7 @@ O loop tem passo fixo de 1/60 s. O three.js r128 (build UMD, licença MIT) vai j
 - Cada casa tem um baú. A Vovó Dina dá o Lenço da Vovó pelos 9 baús da Vila e 400 moedas pelos 16.
 - Moradores com função: treino de força (Breno), quiz (Gil), redistribuir pontos (Monge Sereno), XP diário (Coco e Ume), dica de selos (Beto) e camas para descansar.
 - Quem ficava na frente de uma porta saiu para o lado.
+- Telhados com beiral menor, um pouco mais de distância das paredes laterais, e a casa que fica entre a câmera e a jogadora fica semitransparente. Assim nenhuma cabeça some perto das casas.
 - 3 conquistas novas.
 
 ## Fontes
