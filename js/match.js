@@ -244,11 +244,19 @@ RP.Match = (() => {
     b.land = null; for (const s of sm) if (s.bn === 1) { b.land = { x: s.x, y: s.y }; break; }
     const ok = s => Math.sign(s.y) === side(r) && s.bn < 2 && (!b.serving || s.bn >= 1) && s.z < 2.1;
     const est = p => { let last = null; for (const s of sm) { if (!ok(s)) continue; if (Math.hypot(s.x - p.x, s.y - p.y) / p.spd <= s.t) return { s, t: s.t }; last = s; } return last ? { s: last, t: 99 } : null; };
-    P.forEach(p => { p.chase = false; p.diveTry = false; });
+    P.forEach(p => { p.chase = false; p.diveTry = false; p.assist = null; });
     let pick = null, bt = 1e9;
     for (const p of active()) if (p.team === r && !p.ctl) { const e = est(p); if (e && e.t < bt) { bt = e.t; pick = { p, s: e.s }; } }
     const hu = active().find(p => p.team === r && p.ctl);
-    if (hu) { const e = est(hu); if (e && e.t <= bt + 0.15) pick = null; }
+    if (hu) {
+      const e = est(hu); if (e && e.t <= bt + 0.15) pick = null;
+      // assisted positioning: when the ball will pass close to a human player, they drift to it on their own (only while no direction is held)
+      // aim for the trajectory point that leaves the smallest gap to cover (reach included), within ~4 m
+      let best = null, gap = 1e9; const rc = 1.55 + 0.04 * stats(hu).c;
+      for (const s of sm) { if (!ok(s)) continue; const g = Math.hypot(s.x - hu.x, s.y - hu.y) - hu.spd * 0.9 * s.t - rc; if (g < gap) { gap = g; best = s; } if (g <= 0) break; }
+      const goingOut = b.land && (Math.abs(b.land.x) > halfW() || Math.abs(b.land.y) > CL);
+      if (best && !goingOut && Math.hypot(best.x - hu.x, best.y - hu.y) < 4.2) hu.assist = { x: best.x, y: best.y + side(r) * 0.3 };
+    }
     if (pick) { pick.p.chase = true; pick.p.gx = pick.s.x; pick.p.gy = pick.s.y + side(r) * 0.25; pick.p.diveTry = bt >= 99 && Math.random() < 0.65; }
   }
   function shoot(team, tx, ty, kind, power = 0, mult = 1, serve = false) {
@@ -284,16 +292,17 @@ RP.Match = (() => {
     if (p.off || S.st !== 'play' || b.last === p.team || b.bn >= 2 || (b.serving && b.bn < 1)) return false;
     if (Math.sign(b.y) !== side(p.team)) return false;
     if (p.down > 0) return false; // on the ground after a dive
-    const reach = (p.ctl ? 1.3 + 0.035 * stats(p).c : 1.25) + (p.dive ? 0.75 : 0);
-    return Math.hypot(b.x - p.x, b.y - p.y) < reach && b.z < (p.dive ? 1.8 : p.ctl ? 2.7 : 2.4);
+    const reach = (p.ctl ? 1.55 + 0.04 * stats(p).c : 1.25) + (p.dive ? 0.75 : 0);
+    return Math.hypot(b.x - p.x, b.y - p.y) < reach && b.z < (p.dive ? 1.8 : p.ctl ? 2.9 : 2.4);
   }
-  function humanShot(p, key, power) {
+  function humanShot(p, key, power, assist = false) {
     const b = ball, o = -side(p.team), v = inputOf(p).vec(), me = stats(p), fwd = v.y * o;
     let kind = key === 'a' ? 'top' : key === 'b' ? 'sl' : 'lob';
     if (b.z > 1.75 && kind !== 'lob') kind = 'sm';
-    let mult = 0.88 + 0.035 * me.f;
+    let mult = (0.88 + 0.035 * me.f) * (assist ? 0.86 : 1);
+    if (assist) power = 0;
     if (isSp(b.kind)) { mult *= 0.8; power = 0; p.y += side(p.team) * 0.5; S.shake = 0.3; }
-    else if (S.sp[p.team] >= 1 && power >= 0.85 && kind !== 'lob') kind = special(p);
+    else if (!assist && S.sp[p.team] >= 1 && power >= 0.85 && kind !== 'lob') kind = special(p);
     const sc = Math.max(0.12, 0.75 - 0.06 * me.c), wx = cfg.singles ? 3.3 : 3.9;
     const tx = v.x < -0.3 ? -wx : v.x > 0.3 ? wx : clamp(-b.x * 0.5 + rnd(-1.2, 1.2), -3, 3);
     const ty = kind === 'lob' ? o * rnd(9.8, 10.8) : fwd > 0.3 ? o * rnd(9.6, 10.4) : fwd < -0.3 ? o * (kind === 'sl' ? rnd(2.6, 3.6) : rnd(4.6, 5.8)) : o * rnd(7.8, 9.4);
@@ -435,7 +444,7 @@ RP.Match = (() => {
     const h = P[0];
     if (canHit(h)) {
       if (h.prep) { humanShot(h, h.prep, clamp((h.pt - 0.35) / 0.6, 0, 1)); h.prep = null; }
-      else if (cfg.auto) humanShot(h, 'a', 0);
+      else humanShot(h, 'a', 0, !cfg.auto);
     }
   }
 
@@ -454,7 +463,11 @@ RP.Match = (() => {
         p.mv = false; continue;
       }
       let tx, ty, sp = p.spd * dt;
-      if (p.ctl) { const v = inputOf(p).vec(), slow = p.prep && p.pt > 0.35 && p.rel < 0 ? 0.55 : 1; tx = p.x + v.x * sp * slow; ty = p.y + v.y * sp * slow; }
+      if (p.ctl) {
+        const v = inputOf(p).vec(), slow = p.prep && p.pt > 0.35 && p.rel < 0 ? 0.55 : 1;
+        if (Math.abs(v.x) + Math.abs(v.y) < 0.1 && p.assist && S.st === 'play' && b.last !== p.team) { tx = p.assist.x; ty = p.assist.y; sp *= 0.9 * slow; }
+        else { tx = p.x + v.x * sp * slow; ty = p.y + v.y * sp * slow; }
+      }
       else if (p.chase && S.st === 'play') {
         tx = p.gx; ty = p.gy;
         // a rival that can't get there in time sometimes dives for it
@@ -476,7 +489,7 @@ RP.Match = (() => {
     S.clock += dt;
     P.forEach(p => {
       p.sw = Math.max(0, p.sw - dt);
-      if (p.prep) { p.pt += dt; if (p.rel >= 0) { p.rel += dt; if (p.rel > 0.3) p.prep = null; } }
+      if (p.prep) { p.pt += dt; if (p.rel >= 0) { p.rel += dt; if (p.rel > 0.65) p.prep = null; } }
     });
     if (S.msgT > 0 && S.msgT < 1e8) { S.msgT -= dt; if (S.msgT <= 0) $('#msg').classList.remove('on'); }
     S.cheer = Math.max(0, S.cheer - dt); S.shake = Math.max(0, S.shake - dt * 1.5);
@@ -517,8 +530,9 @@ RP.Match = (() => {
       if (p.dive && !p.dive.land) { diveShot(p); break; }
       if (p.ctl) {
         if (p.prep) { humanShot(p, p.prep, clamp((p.pt - 0.35) / 0.6, 0, 1)); p.prep = null; }
-        else if (cfg.auto && p.ctl === 1) humanShot(p, 'a', 0);
-        else continue;
+        // no button pressed in time: still return it (a softer, safer ball); 'Golpe automático' makes it a full shot
+        else if (b.bn === 0 && b.land && (Math.abs(b.land.x) > halfW() || Math.abs(b.land.y) > CL)) continue; // let a ball that's going out fly by
+        else humanShot(p, 'a', 0, !(cfg.auto && p.ctl === 1));
       } else aiShot(p);
       break;
     }
