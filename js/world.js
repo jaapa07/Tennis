@@ -489,6 +489,7 @@ RP.World = (() => {
       onRegion = cbs.region; onPickup = cbs.pickup;
     },
     get player() { return player; },
+    get npcs() { return npcs; }, solid, // read-only, for automated play tests
     npc: id => npcs.find(n => n.id === id),
     setPartner(look) { follower.look = look; follower.tex = R.charCache(look); },
     setTaken(ids) { pickups.forEach(p => { p.taken = ids.includes(p.id); p.s.visible = p.sh.visible = !p.taken; }); },

@@ -187,7 +187,7 @@
   // Dona Lurdes's lost balls
   const BALLS = [
     { id: 'b1', x: 4.5, y: 29.5 }, { id: 'b2', x: 12.5, y: 52.5 }, { id: 'b3', x: 56.5, y: 15.5 },
-    { id: 'b4', x: 47.5, y: 50.5 }, { id: 'b5', x: 24.5, y: 49.3 }, { id: 'b6', x: 44.5, y: 35.5 }
+    { id: 'b4', x: 47.5, y: 50.5 }, { id: 'b5', x: 23.5, y: 52.5 }, { id: 'b6', x: 44.5, y: 35.5 }
   ];
 
   // ---------- world ranking ----------
@@ -784,7 +784,7 @@
     { id: 'marta', x: 23.6, y: 21.2, dir: 'down' },
     { id: 'pipo', x: 22.5, y: 35.4, dir: 'down', rival: rv('pipo') },
     { id: 'duda', x: 37.5, y: 35.4, dir: 'down', rival: rv('duda') },
-    { id: 'kenji', x: 34.5, y: 44.6, dir: 'down', rival: rv('kenji') },
+    { id: 'kenji', x: 31.6, y: 43.8, dir: 'down', rival: rv('kenji') },
     { id: 'iara', x: 50.5, y: 30.2, dir: 'down', rival: rv('iara') },
     { id: 'bia', x: 9.5, y: 23.4, dir: 'down', rival: rv('bia') },
     { id: 'otavio', x: 32, y: 8.6, dir: 'down', rival: rv('otavio') },
@@ -806,7 +806,7 @@
     { id: 'ze2', x: 69.2, y: 44.4, dir: 'right' },
     { id: 's_porto', x: 74.5, y: 43.2, sign: true },
     { id: 'rosa', x: 78.5, y: 42, dir: 'down' },
-    { id: 'toni', x: 89, y: 42, dir: 'down', kind: 'shop' },
+    { id: 'toni', x: 89.5, y: 42.6, dir: 'down', kind: 'shop' },
     { id: 'pepe', x: 81, y: 35.5, dir: 'down', wander: true },
     { id: 'gael', x: 78.5, y: 46.2, dir: 'down', rival: rv('gael') },
     { id: 'jade', x: 91.5, y: 46.2, dir: 'down', rival: rv('jade') },

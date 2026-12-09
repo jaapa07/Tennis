@@ -463,7 +463,7 @@ RP.Match = (() => {
     if (ev === 1) {
       const onOpp = Math.sign(b.y) === -side(b.last);
       if (b.bn === 1) {
-        if (b.serving) { if (!(onOpp && Math.abs(b.y) <= SB && Math.abs(b.x) <= SW && Math.sign(b.x) === b.box)) return fault(); }
+        if (b.serving) { if (!(onOpp && Math.abs(b.y) <= SB && Math.abs(b.x) <= SW && Math.sign(b.x) === S.box)) return fault(); }
         else if (!onOpp) return endPoint(1 - b.last, 'Rede!');
         else if (Math.abs(b.x) > halfW() || Math.abs(b.y) > CL) return endPoint(1 - b.last, 'Fora!');
         sfx(300, 0.03, 0.03);
@@ -545,7 +545,7 @@ RP.Match = (() => {
   }
 
   return {
-    SURF, _dbg: () => ({ arrows, P, S }),
+    SURF, _dbg: () => ({ arrows, P, S, ball, cfg, sim: () => sim(ball) }), // read-only view for automated play tests
     start(c, cb) {
       if (!built) build();
       cfg = { partner: { spd: 1, err: 0.05, pow: 1 }, me2: { f: 5, v: 5, c: 5, s: 5 }, spec: [{ n: 'Raio Solar', k: 'spF' }, { n: 'Trovão', k: 'spT' }], hour: 12, rain: false, ...c };
