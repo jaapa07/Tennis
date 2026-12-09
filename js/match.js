@@ -242,12 +242,12 @@ RP.Match = (() => {
     b.land = null; for (const s of sm) if (s.bn === 1) { b.land = { x: s.x, y: s.y }; break; }
     const ok = s => Math.sign(s.y) === side(r) && s.bn < 2 && (!b.serving || s.bn >= 1) && s.z < 2.1;
     const est = p => { let last = null; for (const s of sm) { if (!ok(s)) continue; if (Math.hypot(s.x - p.x, s.y - p.y) / p.spd <= s.t) return { s, t: s.t }; last = s; } return last ? { s: last, t: 99 } : null; };
-    P.forEach(p => { p.chase = false; });
+    P.forEach(p => { p.chase = false; p.diveTry = false; });
     let pick = null, bt = 1e9;
     for (const p of active()) if (p.team === r && !p.ctl) { const e = est(p); if (e && e.t < bt) { bt = e.t; pick = { p, s: e.s }; } }
     const hu = active().find(p => p.team === r && p.ctl);
     if (hu) { const e = est(hu); if (e && e.t <= bt + 0.15) pick = null; }
-    if (pick) { pick.p.chase = true; pick.p.gx = pick.s.x; pick.p.gy = pick.s.y + side(r) * 0.25; }
+    if (pick) { pick.p.chase = true; pick.p.gx = pick.s.x; pick.p.gy = pick.s.y + side(r) * 0.25; pick.p.diveTry = bt >= 99 && Math.random() < 0.65; }
   }
   function shoot(team, tx, ty, kind, power = 0, mult = 1, serve = false) {
     const b = ball, d = Math.hypot(tx - b.x, ty - b.y), minN = kind === 'sl' || kind === 'spG' ? 1 : 1.15;
@@ -281,8 +281,9 @@ RP.Match = (() => {
     const b = ball;
     if (p.off || S.st !== 'play' || b.last === p.team || b.bn >= 2 || (b.serving && b.bn < 1)) return false;
     if (Math.sign(b.y) !== side(p.team)) return false;
-    const reach = p.ctl ? 1.3 + 0.035 * stats(p).c : 1.25;
-    return Math.hypot(b.x - p.x, b.y - p.y) < reach && b.z < (p.ctl ? 2.7 : 2.4);
+    if (p.down > 0) return false; // on the ground after a dive
+    const reach = (p.ctl ? 1.3 + 0.035 * stats(p).c : 1.25) + (p.dive ? 0.75 : 0);
+    return Math.hypot(b.x - p.x, b.y - p.y) < reach && b.z < (p.dive ? 1.8 : p.ctl ? 2.7 : 2.4);
   }
   function humanShot(p, key, power) {
     const b = ball, o = -side(p.team), v = inputOf(p).vec(), me = stats(p), fwd = v.y * o;
@@ -296,6 +297,30 @@ RP.Match = (() => {
     const ty = kind === 'lob' ? o * rnd(9.8, 10.8) : fwd > 0.3 ? o * rnd(9.6, 10.4) : fwd < -0.3 ? o * (kind === 'sl' ? rnd(2.6, 3.6) : rnd(4.6, 5.8)) : o * rnd(7.8, 9.4);
     shoot(p.team, tx + rnd(-sc, sc), ty + rnd(-sc, sc) * 0.7, kind, isSp(kind) ? 1 : power, mult);
     p.sw = 0.25;
+  }
+  // Dive: a lunge toward the ball that reaches farther than running. The return is a soft, less accurate
+  // slice or lob, and then the player stays on the ground for a moment.
+  function startDive(p) {
+    const v = p.ctl ? inputOf(p).vec() : { x: 0, y: 0 };
+    let dx = v.x, dy = v.y;
+    if (Math.hypot(dx, dy) < 0.2) {
+      // no direction held: dive toward where the ball can be met on this side
+      const pts = ball.last !== p.team ? sim(ball).filter(q => Math.sign(q.y) === side(p.team) && q.z < 1.8) : [];
+      const q = pts.sort((a, c) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(c.x - p.x, c.y - p.y))[0] || ball;
+      dx = q.x - p.x; dy = q.y - p.y;
+    }
+    const d = Math.hypot(dx, dy) || 1;
+    p.dive = { t: 0.3, dx: dx / d, dy: dy / d }; p.prep = null;
+    sfx(520, 0.08, 0.05); setTimeout(() => sfx(380, 0.1, 0.05), 60);
+    if (p.ctl) R.buzz(18);
+  }
+  function diveShot(p) {
+    const o = -side(p.team), v = p.ctl ? inputOf(p).vec() : { x: 0, y: 0 }, kind = ball.z < 0.5 || Math.random() < 0.4 ? 'lob' : 'sl';
+    const tx = clamp((v.x < -0.3 ? -2.6 : v.x > 0.3 ? 2.6 : -ball.x * 0.4) + rnd(-1.4, 1.4), -3.6, 3.6);
+    const ty = o * (kind === 'lob' ? rnd(8.4, 10.4) : rnd(6, 9.4));
+    shoot(p.team, tx, ty, kind, 0, 0.8);
+    p.sw = 0.25; S.cheer = Math.max(S.cheer, 0.6);
+    say('Mergulho!', '', 0.7);
   }
   function aiShot(p) {
     const b = ball, o = -side(p.team), ai = p.team === 0 ? cfg.partner : cfg.ai, opp = active().filter(q => q.team !== p.team), front = Math.abs(p.y) < 5.5;
@@ -325,7 +350,7 @@ RP.Match = (() => {
     S.srvP = sp;
     Object.assign(ball, { vx: 0, vy: 0, vz: 0, bn: 0, last: t, land: null, serving: false, kind: 'srv', pow: 0 });
     S.st = 'wait'; S.t = 1; S.rally = 0; S.toss = false;
-    P.forEach(p => { p.chase = false; p.sw = 0; p.prep = null; });
+    P.forEach(p => { p.chase = false; p.sw = 0; p.prep = null; p.dive = null; p.down = 0; });
     hist.length = 0;
     tip(sp.ctl ? (cfg.p2 ? `${sp.ctl === 1 ? 'J1' : 'J2'}: ` : '') + (S.faults ? '2º saque: aperte para lançar' : 'Aperte A ou B para lançar a bola') : '');
     renderScore();
@@ -415,9 +440,24 @@ RP.Match = (() => {
   function moveAll(dt) {
     const b = ball;
     for (const p of active()) {
+      if (p.down > 0) { if ((p.down -= dt) <= 0) p.dive = null; p.mv = false; continue; }
+      if (p.dive) {
+        const k = p.spd * 2.7 * dt;
+        p.x = clamp(p.x + p.dive.dx * k, -7, 7); p.y = p.team === 0 ? clamp(p.y + p.dive.dy * k, 0.7, 13.4) : clamp(p.y + p.dive.dy * k, -13.4, -0.7);
+        if ((p.dive.t -= dt) <= 0) {
+          p.down = 0.6; p.dive.land = true;
+          const s = SURF[cfg.surface]; spawn(p.x, p.y, 0.05, cfg.rain ? '#cfe3ff' : s.dust || s.out, 9, 2.2, 0.16);
+          sfx(150, 0.12, 0.08); if (p.ctl) R.buzz(28);
+        }
+        p.mv = false; continue;
+      }
       let tx, ty, sp = p.spd * dt;
       if (p.ctl) { const v = inputOf(p).vec(), slow = p.prep && p.pt > 0.35 && p.rel < 0 ? 0.55 : 1; tx = p.x + v.x * sp * slow; ty = p.y + v.y * sp * slow; }
-      else if (p.chase && S.st === 'play') { tx = p.gx; ty = p.gy; }
+      else if (p.chase && S.st === 'play') {
+        tx = p.gx; ty = p.gy;
+        // a rival that can't get there in time sometimes dives for it
+        if (p.diveTry && b.last !== p.team) { const d = Math.hypot(b.x - p.x, b.y - p.y); if (d < 2.4 && b.z < 1.8 && Math.sign(b.y) === side(p.team)) { p.diveTry = false; startDive(p); continue; } }
+      }
       else { const s = side(p.team); sp *= 0.7; if (p.back) { tx = cfg.singles ? clamp(b.x * 0.6, -2.4, 2.4) : clamp(b.x * 0.5, -3, 3); ty = s * (cfg.singles ? 10.8 : 10.4); } else { tx = clamp(b.x * 0.55 + (p.team ? -0.6 : 0.6), -3.4, 3.4); ty = s * 3.6; } }
       const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
       if (d > 0.04) { const k = Math.min(1, sp / d); p.x += dx * k; p.y += dy * k; p.walk += Math.min(d, sp); p.mv = true; if ((p.dust = (p.dust || 0) - dt) <= 0 && d > 0.3) { p.dust = 0.16; const s = SURF[cfg.surface]; spawn(p.x, p.y + side(p.team) * 0.1, 0.05, cfg.rain ? '#cfe3ff' : s.dust || s.out, 1, 0.8, 0.13); } } else p.mv = false;
@@ -472,6 +512,7 @@ RP.Match = (() => {
     if ((S.idle += dt) > 9) return endPoint(1 - b.last, 'Ponto!');
     for (const p of active()) {
       if (!canHit(p)) continue;
+      if (p.dive && !p.dive.land) { diveShot(p); break; }
       if (p.ctl) {
         if (p.prep) { humanShot(p, p.prep, clamp((p.pt - 0.35) / 0.6, 0, 1)); p.prep = null; }
         else if (cfg.auto && p.ctl === 1) humanShot(p, 'a', 0);
@@ -497,6 +538,10 @@ RP.Match = (() => {
       if (p.sw > 0.12) { const k = 1 + (p.sw - 0.12) * 0.9; sx *= k; sy *= k; }
       else if (!p.mv) { const br = Math.sin(now / 380 + p.x) * 0.025; sx *= 1 - br * 0.5; sy *= 1 + br; }
       p.spr.scale.set(sx, sy, 1);
+      // dive: the sprite tilts toward the dive direction (screen x), then lies on the ground
+      const dv = p.dive, lean = dv ? -Math.sign(dv.dx || 1) * Math.min(1, Math.abs(dv.dx) * 1.5 + 0.35) : 0;
+      p.spr.material.rotation = !dv ? 0 : p.down > 0 ? lean * 1.45 : lean * 1.05;
+      if (dv && !(p.down > 0)) lift = 0.35;
       const charging = p.ctl && p.prep && p.pt > 0.35 && p.rel < 0;
       if (charging && Math.floor(now / 70) % 2) p.spr.material.color.set(S.sp[p.team] >= 1 ? '#ff9a5a' : '#fff27a'); else p.spr.material.color.copy(tint);
       if (charging && Math.random() < 0.3) spawn(p.x + rnd(-0.4, 0.4), p.y, rnd(0.4, 1.8), '#fff27a', 1, 0.6, 0.1);
@@ -605,7 +650,9 @@ RP.Match = (() => {
         else serve(S.tossKind, clamp(1 - Math.abs(ball.z - 2.9) / 1.4, 0, 1));
         return;
       }
+      if (k === 'dive') { if (S.st === 'play' && !me.dive && !(me.down > 0) && !S.training) startDive(me); return; }
       if (!['a', 'b', 'lob'].includes(k)) return;
+      if (me.dive || me.down > 0) return;
       me.prep = k; me.pt = 0; me.rel = -1;
     },
     release(k, who = 1) { if (!S) return; const me = P.find(p => p.ctl === who); if (me && me.prep === k && me.rel < 0) me.rel = 0; }

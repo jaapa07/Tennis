@@ -7,6 +7,7 @@ RPG de tênis em pixel art 2.5D feito com **three.js**. Explore a Vila Raquete, 
 - **Ato 1, Circuito Ciano:** 5 rivais pela Vila Raquete, Copa Ciano na Arena, Torneio de Simples e a Capitã Maré.
 - **Ato 2, Arquipélago Solar:** três ilhas (Brasa, Névoa e Coroa), 6 rivais, 2 insígnias, a Liga Real de 5 partidas e um chefe secreto.
 - **Ranking Mundial:** 100 tenistas, 12 torneios e 4 Grand Slams. O objetivo é chegar ao nº 1.
+- **Mergulho:** nas partidas, o botão amarelo Mergulho (V no teclado) joga a personagem na direção da bola para salvar as bolas longe. A devolução sai fraca e ela fica um instante no chão. Os rivais também mergulham.
 - **Casas:** encoste na porta de qualquer casa para entrar. São 16 interiores, cada um com um baú. A Vovó Dina, na casa da Dona Lurdes, dá prêmios por abrir os baús. Alguns moradores ajudam:
   - Prof. Breno, na Academia: treino de força, que dá +1 ponto de atributo por dia.
   - Gil, no Café: quiz de tênis diário.

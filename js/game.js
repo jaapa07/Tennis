@@ -284,10 +284,10 @@
   R.input = { held, get run() { return !!(shift || bHeld); }, vec: vecOf(held) };
   R.input2 = { held: held2, run: false, vec: vecOf(held2) };
   const KEYS = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
-  const ACT = { KeyJ: 'a', Space: 'a', KeyZ: 'a', Enter: 'a', KeyK: 'b', KeyX: 'b', KeyL: 'lob', KeyC: 'lob', Escape: 'menu', KeyM: 'menu', Tab: 'menu' };
+  const ACT = { KeyJ: 'a', Space: 'a', KeyZ: 'a', Enter: 'a', KeyK: 'b', KeyX: 'b', KeyL: 'lob', KeyC: 'lob', KeyV: 'dive', Semicolon: 'dive', Escape: 'menu', KeyM: 'menu', Tab: 'menu' };
   // in 2P: P1 = WASD + F/G/H, P2 = arrows + K/L/O (or numpad 1/2/3)
-  const K2P1 = { KeyW: 'u', KeyS: 'd', KeyA: 'l', KeyD: 'r', KeyF: 'a', KeyG: 'b', KeyH: 'lob', Space: 'a' };
-  const K2P2 = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', KeyK: 'a', KeyL: 'b', KeyO: 'lob', Numpad1: 'a', Numpad2: 'b', Numpad3: 'lob', Enter: 'a' };
+  const K2P1 = { KeyW: 'u', KeyS: 'd', KeyA: 'l', KeyD: 'r', KeyF: 'a', KeyG: 'b', KeyH: 'lob', KeyR: 'dive', Space: 'a' };
+  const K2P2 = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', KeyK: 'a', KeyL: 'b', KeyO: 'lob', KeyP: 'dive', Numpad1: 'a', Numpad2: 'b', Numpad3: 'lob', Numpad4: 'dive', Enter: 'a' };
   const twoP = () => scene === 'match' && matchCfg && matchCfg.p2;
   addEventListener('keydown', e => {
     if (twoP()) {
@@ -654,7 +654,7 @@
         return talk([
           ...say('marta', 'Tuca! Bem-vinda à Academia Maré, na Vila Raquete.', 'Este ano a Copa Ciano vai ser na Arena, do outro lado do rio. Só joga a final quem vencer os 5 rivais da região.', 'Tem rival na vila, no Campo do Lago, na Praia Coral e lá em cima, no Pico Ventania.', 'A Lia vai ser sua dupla. Ela cuida da rede, você cuida do fundo.'),
           ...say('lia', 'Oi, Tuca! Bora ganhar essa copa juntas!'),
-          ...say('marta', 'Na quadra: A é topspin, B é slice e L é balão. Segure o botão antes da bola chegar para carregar o golpe.', 'Cada partida vale XP e moedas. Com moedas você compra raquetes e tênis na Loja.', 'Comece pelo Pipo, na quadra do parque, logo ao sul. Boa sorte!')
+          ...say('marta', 'Na quadra: A é topspin, B é slice e L é balão. Segure o botão antes da bola chegar para carregar o golpe.', 'Bola longe demais? Use o Mergulho (V): você se joga na direção da bola e devolve fraquinho, mas fica um instante no chão.', 'Cada partida vale XP e moedas. Com moedas você compra raquetes e tênis na Loja.', 'Comece pelo Pipo, na quadra do parque, logo ao sul. Boa sorte!')
         ], () => hud());
       }
       talk([{ who: 'marta', text: 'Precisa de alguma coisa?', choices: [{ t: 'Treino de alvos', v: 'alvo' }, { t: 'Amistoso', v: 'treino' }, { t: 'Amistoso simples', v: 'treino1' }, { t: 'Trocar dupla', v: 'dupla' }, { t: 'Dicas', v: 'dica' }, { t: 'Tchau', v: 0 }] }], v => {
@@ -883,7 +883,7 @@
       talk([{ who: 'gil', text: 'Quiz do Café! Três perguntas de tênis, 20 moedas por acerto. Topa?', choices: [{ t: 'Topo!', v: 1 }, { t: 'Agora não', v: 0 }] }], v => { if (v) quiz(); });
     },
     beto() { talk(say('beto', rotate('beto', ['Eu adoro procurar selos dourados.', 'Sempre que tiver dúvida, me pergunte sobre os selos.']), seloHint())); },
-    mila() { talk(say('mila', rotate('mila', ['Na quadra, segure o botão antes da bola chegar: o golpe sai mais forte!', 'O balão é ótimo quando o rival sobe para a rede.', 'Na chuva a bola escorrega mais. Cuidado!', 'Cada piso é diferente: no saibro a bola fica lenta, na grama ela corre.', 'Quando a barra de especial enche, aperte o botão do especial!']))); },
+    mila() { talk(say('mila', rotate('mila', ['Na quadra, segure o botão antes da bola chegar: o golpe sai mais forte!', 'O balão é ótimo quando o rival sobe para a rede.', 'O mergulho salva bola perdida, mas use só quando precisar: você fica no chão depois.', 'Na chuva a bola escorrega mais. Cuidado!', 'Cada piso é diferente: no saibro a bola fica lenta, na grama ela corre.', 'Quando a barra de especial enche, aperte o botão do especial!']))); },
     vito() { talk(say('vito', rotate('vito', ['Joguei a Copa Ciano de 79 com a Lurdes. Que final!', 'Dizem que na Ilha Névoa aparece alguém à meia-noite... depois que a Liga Real tem campeã.', 'O Otávio é duro no simples. Treine com a Marta antes de encarar ele.', 'No ranking, os torneios grandes valem muito mais pontos. Mas precisa estar bem colocada para entrar.']))); },
     coco() {
       if (st.cocoDay === st.day) return talk(say('coco', 'Acabou o coco de hoje! Amanhã tem mais.'));
@@ -1268,7 +1268,7 @@
     $('#tSub').textContent = tview === '2p' ? 'Exibição · escolha a quadra' : 'Circuito Ciano · Arquipélago Solar';
     $('#tOpts').innerHTML = titleOpts().map(([v, t], i) => `<button class="${i === tsel ? 'sel' : ''}" data-v="${v}">${t}</button>`).join('');
     $('#tOpts').querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { tsel = i; titlePress('a'); }));
-    $('#tKeys').innerHTML = tview === '2p' ? '<b>J1</b> WASD · F topspin · G slice · H balão<br><b>J2</b> setas · K topspin · L slice · O balão' : '<b>Setas/WASD</b> andar · <b>J</b> ou <b>Espaço</b> A · <b>K</b> B · <b>L</b> balão · <b>Esc</b> menu';
+    $('#tKeys').innerHTML = tview === '2p' ? '<b>J1</b> WASD · F topspin · G slice · H balão · R mergulho<br><b>J2</b> setas · K topspin · L slice · O balão · P mergulho' : '<b>Setas/WASD</b> andar · <b>J</b> ou <b>Espaço</b> A · <b>K</b> B · <b>L</b> balão · <b>V</b> mergulho · <b>Esc</b> menu';
   }
   function titlePress(k) {
     const o = titleOpts();

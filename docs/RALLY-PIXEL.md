@@ -319,6 +319,14 @@ O loop tem passo fixo de 1/60 s. O three.js r128 (build UMD, licença MIT) vai j
 - Telhados com beiral menor, um pouco mais de distância das paredes laterais, e a casa que fica entre a câmera e a jogadora fica semitransparente. Assim nenhuma cabeça some perto das casas.
 - 3 conquistas novas.
 
+### Versão 9 (mergulho)
+- Mergulho nas partidas:
+  - botão amarelo Mergulho no celular, V no teclado;
+  - em 2P, R para J1 e P para J2.
+- A personagem se joga na direção segurada ou, sem direção, para onde a bola pode ser alcançada. O alcance aumenta durante o mergulho.
+- A devolução sai fraca: um slice ou um balão, com menos precisão. Depois ela fica 0,6 s no chão.
+- Rivais que não chegam a tempo mergulham às vezes.
+
 ## Fontes
 - [Mario Tennis (Game Boy Color), Super Mario Wiki](https://www.mariowiki.com/Mario_Tennis_(Game_Boy_Color))
 - [Mario Tennis (Nintendo 64), Super Mario Wiki](https://www.mariowiki.com/Mario_Tennis_(Nintendo_64))

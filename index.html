@@ -194,7 +194,9 @@ body[data-mode=title] .pad{display:none!important}
 .pad button.dn{filter:brightness(1.4)}
 .btns button{height:62px;border-radius:50%;background:var(--coral);box-shadow:0 4px 0 #a8322a}
 .btns .b{background:#3a9cf0;box-shadow:0 4px 0 #1f5fa8}
-.btns .l{grid-column:span 2;height:42px;border-radius:21px;background:#f2f6f7;color:#0a2630;box-shadow:0 4px 0 #8fb0b8}
+.btns .l{height:42px;border-radius:21px;background:#f2f6f7;color:#0a2630;box-shadow:0 4px 0 #8fb0b8;font-size:11px;padding:0 2px}
+.btns .dv{background:#ffd23f;box-shadow:0 4px 0 #b8860b}
+body:not([data-scene="match"]) .btns .dv{visibility:hidden}
 @media (max-width:480px){.stat{grid-template-columns:minmax(0,1fr) 44px}.stat .bar{grid-column:1;grid-row:2}.stat button{grid-row:1/3;grid-column:2}}
 @media (max-width:600px){#right{flex-direction:column-reverse;align-items:flex-end}#trophies{gap:4px;padding:7px 8px}.tr{width:13px;height:15px}#banner{top:24%}#hud .nm{font-size:9px}#xpbar{width:90px}#score{font-size:9px}#dtext{font-size:15px}#dface{width:56px;height:56px}.bar i{width:5px}}
 @media (pointer:coarse) and (max-height:520px){
@@ -277,7 +279,7 @@ body[data-mode=title] .pad{display:none!important}
 
   <div class="pad">
     <div class="dpad"><button data-k="u" aria-label="Cima">▲</button><button data-k="l" aria-label="Esquerda">◀</button><button data-k="r" aria-label="Direita">▶</button><button data-k="d" aria-label="Baixo">▼</button></div>
-    <div class="btns"><button class="b" data-k="b" aria-label="B">B</button><button class="a" data-k="a" aria-label="A">A</button><button class="l" data-k="lob">Balão</button></div>
+    <div class="btns"><button class="b" data-k="b" aria-label="B">B</button><button class="a" data-k="a" aria-label="A">A</button><button class="l" data-k="lob">Balão</button><button class="l dv" data-k="dive">Mergulho</button></div>
   </div>
   <div id="fade"></div>
 </main>
