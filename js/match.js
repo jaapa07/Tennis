@@ -230,7 +230,9 @@ RP.Match = (() => {
     if (real && (py > 0) !== (b.y > 0) && b.z < NETH && Math.abs(b.x) < 6) { b.y = py > 0 ? 0.05 : -0.05; b.vy *= -0.12; b.vx *= 0.3; b.netted = true; ev = 2; sfx(110, 0.12); if (S) S.net = 0.5; }
     if (b.z < 0 && b.vz < 0) {
       const k = KIND[b.kind], s = SURF[cfg.surface], we = cfg.rain ? 0.9 : 1, wf = cfg.rain ? 1.06 : 1;
-      b.z = 0; b.vz = -b.vz * Math.min(0.95, k.e * s.e * we); if (b.vz < 0.6) b.vz = 0;
+      b.z = 0; b.vz = -b.vz * Math.min(0.95, k.e * s.e * we);
+      // the first bounce must always read as a bounce (slices on grass/sand, dive returns, rain) - never a dead roll
+      if (b.bn === 0 && !b.netted) b.vz = Math.max(b.vz, b.kind === 'spG' ? 1.3 : 2.3); else if (b.vz < 0.6) b.vz = 0;
       b.vx *= Math.min(1, k.f * s.f * wf); b.vy *= Math.min(1, k.f * s.f * wf); b.bn++; b.ax = 0; ev = 1;
       if (real) { b.squash = 0.12; if (s.dust && !cfg.rain) spawn(b.x, b.y, 0.05, s.dust, 6, 1.6, 0.2); if (cfg.rain) spawn(b.x, b.y, 0.05, '#cfe3ff', 5, 1.4, 0.12); if (b.kind === 'spG') spawn(b.x, b.y, 0.05, '#dff8ff', 10, 1.2, 0.2); }
     }
