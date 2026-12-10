@@ -33,7 +33,7 @@ RP.Match = (() => {
   const $ = s => document.querySelector(s);
   const pos = (m, x, y, z = 0) => m.position.set(x, z, y); // game (x, depth y, height z) -> three
   let scene, cam, built = false, P, ball, S, cfg, done, aspectK = 1;
-  let rain, netG, aimMk, paused = false, tint = new T3.Color(1, 1, 1), groundM, outM, courtM, lineM, venues = {}, crowd = [], parts = [], trail = [], hist = [], ballM, ballSh, landMk, smashMk, arrows = [], targets = [], machine, seaT;
+  let rain, netG, aimMk, paused = false, tint = new T3.Color(1, 1, 1), groundM, outM, courtM, lineM, venues = {}, crowd = [], parts = [], trail = [], hist = [], ballM, ballSh, landMk, smashMk, bounceMk, arrows = [], targets = [], machine, seaT;
   const surfCache = {};
 
   function surfTex(kind) {
@@ -177,7 +177,7 @@ RP.Match = (() => {
     ballSh = blob(0.5); ballSh.material = R.shadowMat();
     trail = Array.from({ length: 7 }, (_, i) => { const m = new T3.Mesh(new T3.SphereGeometry(0.17 - i * 0.018, 6, 5), new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 - i * 0.07, depthWrite: false })); m.visible = false; scene.add(m); return m; });
     const mkRing = (r0, r1, color) => { const m = new T3.Mesh(new T3.RingGeometry(r0, r1, 20), new T3.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m; };
-    landMk = mkRing(0.22, 0.32, '#ffffff'); smashMk = mkRing(0.55, 0.75, '#ffd23f'); aimMk = mkRing(0.3, 0.42, '#ffffff');
+    landMk = mkRing(0.22, 0.32, '#ffffff'); smashMk = mkRing(0.55, 0.75, '#ffd23f'); aimMk = mkRing(0.3, 0.42, '#ffffff'); bounceMk = mkRing(0.12, 0.24, '#ffffff');
     const sq = R.squareTex();
     for (let i = 0; i < 70; i++) { const s = new T3.Sprite(new T3.SpriteMaterial({ map: sq, transparent: true, depthWrite: false })); s.visible = false; scene.add(s); parts.push({ s, life: 0 }); }
     ballM.material.userData.noTint = true;
@@ -232,9 +232,9 @@ RP.Match = (() => {
       const k = KIND[b.kind], s = SURF[cfg.surface], we = cfg.rain ? 0.9 : 1, wf = cfg.rain ? 1.06 : 1;
       b.z = 0; b.vz = -b.vz * Math.min(0.95, k.e * s.e * we);
       // the first bounce must always read as a bounce (slices on grass/sand, dive returns, rain) - never a dead roll
-      if (b.bn === 0 && !b.netted) b.vz = Math.max(b.vz, b.kind === 'spG' ? 1.3 : 2.3); else if (b.vz < 0.6) b.vz = 0;
+      if (b.bn === 0 && !b.netted) b.vz = Math.max(b.vz, b.kind === 'spG' ? 1.7 : 3); else if (b.vz < 0.6) b.vz = 0;
       b.vx *= Math.min(1, k.f * s.f * wf); b.vy *= Math.min(1, k.f * s.f * wf); b.bn++; b.ax = 0; ev = 1;
-      if (real) { b.squash = 0.12; if (s.dust && !cfg.rain) spawn(b.x, b.y, 0.05, s.dust, 6, 1.6, 0.2); if (cfg.rain) spawn(b.x, b.y, 0.05, '#cfe3ff', 5, 1.4, 0.12); if (b.kind === 'spG') spawn(b.x, b.y, 0.05, '#dff8ff', 10, 1.2, 0.2); }
+      if (real) { b.squash = 0.12; if (S) S.bmk = { x: b.x, y: b.y, t: 0.4 }; if (s.dust && !cfg.rain) spawn(b.x, b.y, 0.05, s.dust, 6, 1.6, 0.2); if (cfg.rain) spawn(b.x, b.y, 0.05, '#cfe3ff', 5, 1.4, 0.12); if (b.kind === 'spG') spawn(b.x, b.y, 0.05, '#dff8ff', 10, 1.2, 0.2); }
     }
     return ev;
   }
@@ -581,11 +581,14 @@ RP.Match = (() => {
     const up = new T3.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
     arrows.forEach((a, i) => { const p = P.find(q => q.ctl === i + 1); a.visible = !!p; if (p) { const k = 2.75 + 0.08 * Math.sin(now / 200); a.position.set(p.x + up.x * k, up.y * k, p.y + up.z * k); } });
     const sq = b.squash > 0 ? 1 + b.squash * 3 : 1, big = isSp(b.kind) && b.bn === 0 && S.st === 'play' ? 1.45 : 1;
-    pos(ballM, b.x, b.y, b.z + 0.2); ballM.scale.set(sq * big, big / sq, sq * big); { const hs = Math.max(0.35, 1 - b.z * 0.16); ballSh.scale.set(hs, hs, hs); ballSh.material.opacity = 0.42 * hs; }
+    // drawn height is exaggerated near the ground (x1.8 in the first half metre) so a bounce reads clearly on a small screen; physics is untouched
+    const vzOf = z => z + Math.min(z, 0.5) * 0.8, bz = vzOf(b.z);
+    pos(ballM, b.x, b.y, bz + 0.2); ballM.scale.set(sq * big, big / sq, sq * big); { const hs = Math.max(0.45, 1 - b.z * 0.14); ballSh.scale.set(hs * 1.15, hs * 1.15, hs * 1.15); ballSh.material.opacity = 0.6 * hs; }
+    if (S.bmk && (S.bmk.t -= 1 / 60) > 0) { const k = 1 - S.bmk.t / 0.4; bounceMk.visible = true; pos(bounceMk, S.bmk.x, S.bmk.y, 0.035); bounceMk.scale.setScalar(1 + k * 2.2); bounceMk.material.opacity = 0.9 * (1 - k); } else bounceMk.visible = false;
     ballM.material.emissive.setHex(big > 1 ? KIND[b.kind].c : 0x3a4a00);
     if (big > 1 && Math.random() < 0.6) spawn(b.x, b.y, b.z + 0.2, KIND[b.kind].c, 1, 0.5, 0.16); pos(ballSh, b.x, b.y, 0.025);
     const live = S.st === 'play' || S.st === 'dead';
-    hist.unshift([b.x, b.y, b.z + 0.2]); hist.length = Math.min(hist.length, 14);
+    hist.unshift([b.x, b.y, bz + 0.2]); hist.length = Math.min(hist.length, 14);
     const fast = live && b.bn === 0 && b.kind !== 'lob';
     $('#flash').style.opacity = S.flash > 0 ? S.flash * 2.4 : 0;
     trail.forEach((m, i) => { const q = hist[i * 2 + 2]; m.visible = !!(fast && q); if (m.visible) { pos(m, q[0], q[1], q[2]); m.material.color.setHex(KIND[b.kind].c); } });
