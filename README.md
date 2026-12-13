@@ -105,6 +105,11 @@ Projeto original: os personagens, nomes, arte e música foram criados para este 
 - **Vínculos**: cada parceira ou parceiro tem 5 níveis (Conhecidos, Colegas de treino, Amigos, Dupla afinada, Alma gêmea). Sobe jogando em dupla (+4 na vitória, +2 na derrota) e com presentes da loja (Suco +3, Bolo +8, Buquê +14), entregues na nova aba Vínculos do menu.
 - Cada nível deixa a dupla melhor em quadra (até +7,5% de velocidade e força e 30% menos erros); no nível 5 ela ensina um golpe especial em dupla, um para cada personagem (Sintonia, Foguete Duplo, Vendaval, Muro Duplo, Pôr do Sol, Faísca Dupla, Brasa Viva, Cinza Ardente, Véu de Névoa, Reflexo Real e Coroa Dupla).
 
+### Versão 27: analógico e posição no saque
+
+- O direcional de toque virou um analógico: o manche segue o dedo e a velocidade cresce com a distância do centro (no mundo e na quadra).
+- Antes de lançar a bola no saque, dá para andar para os lados na linha de fundo, entre a marca central e a lateral.
+
 ### Versão 26: câmeras durante a partida
 
 - Barra de câmeras na quadra, abaixo do botão de pausa: 2D, Alta, Perto e TV. Troca na hora, sem pausar, e a escolha fica salva.

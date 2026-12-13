@@ -687,6 +687,12 @@ RP.Match = (() => {
     if (S.st === 'wait') {
       const sp = S.srvP, ss = side(S.srv);
       if (!S.toss) {
+        // the human server can walk sideways along the baseline before tossing (centre mark to sideline)
+        if (sp.ctl) {
+          const v = inputOf(sp).vec(), sd = Math.sign(sp.gx) || 1, wx = cfg.singles ? 3.2 : 3.9;
+          const nx = clamp(sp.x + v.x * sp.spd * 0.75 * dt, sd > 0 ? 0.3 : -wx, sd > 0 ? wx : -0.3);
+          sp.mv = Math.abs(nx - sp.x) > 1e-4; if (sp.mv) { sp.walk += Math.abs(nx - sp.x); } sp.x = nx;
+        }
         Object.assign(b, { x: sp.x + 0.3 * ss, y: sp.y, z: 0.95 + 0.1 * Math.sin(S.clock * 5.5) });
         S.t -= dt;
         if (!sp.ctl && S.t <= 0) startToss('srv');

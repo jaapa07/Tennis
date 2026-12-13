@@ -322,7 +322,7 @@
   // ---------- input (player 1 and, in 2P, player 2) ----------
   const held = { u: 0, d: 0, l: 0, r: 0 }, held2 = { u: 0, d: 0, l: 0, r: 0 };
   let shift = 0, bHeld = 0;
-  const vecOf = h => () => { const x = h.r - h.l, y = h.d - h.u, m = Math.hypot(x, y) || 1; return { x: x / m, y: y / m }; };
+  const vecOf = h => () => { if (h.an) return { x: h.ax, y: h.ay }; const x = h.r - h.l, y = h.d - h.u, m = Math.hypot(x, y) || 1; return { x: x / m, y: y / m }; };
   R.input = { held, get run() { return !!(shift || bHeld); }, vec: vecOf(held) };
   R.input2 = { held: held2, run: false, vec: vecOf(held2) };
   const KEYS = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
@@ -360,23 +360,29 @@
     if (m) held[m] = 0;
     if (a) { if (a === 'b') bHeld = 0; release(a); }
   });
-  addEventListener('blur', () => { for (const k in held) held[k] = held2[k] = 0; shift = bHeld = 0; });
-  // touch d-pad works like a joystick: slide the thumb, diagonals included
-  const dp = $('.dpad');
+  addEventListener('blur', () => { for (const k in held) held[k] = 0; for (const k in held2) held2[k] = 0; shift = bHeld = 0; });
+  // touch analog stick: the knob follows the thumb, speed grows with the distance from the centre
+  const dp = $('.dpad'), knob = dp.querySelector('.knob');
   let dpId = null;
   function dpSet(x, y) {
-    const r = dp.getBoundingClientRect(), dx = (x - r.left - r.width / 2) / (r.width / 2), dy = (y - r.top - r.height / 2) / (r.height / 2);
+    const r = dp.getBoundingClientRect(), R0 = r.width / 2, max = R0 * 0.62;
+    let dx = x - r.left - R0, dy = y - r.top - R0;
+    const d = Math.hypot(dx, dy); if (d > max) { dx *= max / d; dy *= max / d; }
+    knob.style.transform = `translate(${dx}px,${dy}px)`;
+    const nx = dx / max, ny = dy / max, m = Math.hypot(nx, ny), dead = 0.16;
+    const g = m < dead ? 0 : Math.min(1, (m - dead) / (1 - dead) * 1.15) / m;
+    held.an = 1; held.ax = nx * g; held.ay = ny * g;
     const nv = { u: 0, d: 0, l: 0, r: 0 };
-    if (Math.hypot(dx, dy) > 0.22) {
+    if (m > 0.45) {
       const o = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
       if ([-1, 0, 1].includes(o)) nv.r = 1; if ([3, 4, -4, -3].includes(o)) nv.l = 1;
       if ([1, 2, 3].includes(o)) nv.d = 1; if ([-1, -2, -3].includes(o)) nv.u = 1;
     }
-    for (const k of 'udlr') { if (nv[k] && !held[k]) press(k); held[k] = nv[k]; dp.querySelector(`[data-k="${k}"]`).classList.toggle('dn', !!nv[k]); }
+    for (const k of 'udlr') { if (nv[k] && !held[k]) press(k); held[k] = nv[k]; }
   }
-  dp.addEventListener('pointerdown', e => { e.preventDefault(); dpId = e.pointerId; try { dp.setPointerCapture(e.pointerId); } catch (er) {} dpSet(e.clientX, e.clientY); });
+  dp.addEventListener('pointerdown', e => { e.preventDefault(); dpId = e.pointerId; dp.classList.add('on'); try { dp.setPointerCapture(e.pointerId); } catch (er) {} dpSet(e.clientX, e.clientY); });
   dp.addEventListener('pointermove', e => { if (e.pointerId === dpId) dpSet(e.clientX, e.clientY); });
-  const dpEnd = e => { if (e.pointerId !== dpId) return; dpId = null; for (const k of 'udlr') { held[k] = 0; dp.querySelector(`[data-k="${k}"]`).classList.remove('dn'); } };
+  const dpEnd = e => { if (e.pointerId !== dpId) return; dpId = null; dp.classList.remove('on'); knob.style.transform = ''; held.an = held.ax = held.ay = 0; for (const k of 'udlr') held[k] = 0; };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => dp.addEventListener(t, dpEnd));
   dp.addEventListener('contextmenu', e => e.preventDefault());
   document.querySelectorAll('.pad .btns button').forEach(bt => {
