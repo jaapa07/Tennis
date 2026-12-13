@@ -111,7 +111,8 @@ window.RP = {};
     fountain: 1.3, umbrella: 0.82, statue: 0.47, trophy: 1.11, trophy2: 0.75, bike: 0.89, burstW: 1.44, burstP: 1.5, burstO: 1.23, comet: 2.69, gsm: 4.31,
     sc_beach: 1.42, sc_stadium: 1.33, sc_temple: 1.34, sc_snow: 1.29, sc_harbor: 0.94, sc_town: 1.02, sc_park: 1.0, sc_city: 0.86, champ_back: 3.39,
     tree: 0.88, tree2: 0.85, tree3: 0.89, tree4: 0.85, cherry: 0.85, autumn: 0.89, pine: 0.48, pine2: 0.6, bench: 1.89, bench2: 1.89, lamp: 0.32, lamp2: 0.3, bin: 0.94, umbrella: 0.86, umb2: 0.9, chair: 0.57,
-    rock: 1.12, rock2: 1.26, vend: 0.68, banB: 0.8, banR: 0.78, banY: 0.78, board: 1.17, flood: 0.51, flowers: 1.11, bush: 1.0, fence: 1.77 };
+    rock: 1.12, rock2: 1.26, vend: 0.68, banB: 0.8, banR: 0.78, banY: 0.78, board: 1.17, flood: 0.51, flowers: 1.11, bush: 1.0, fence: 1.77,
+    palm: 0.81, palm2: 0.91, snowtree: 0.8, tree5: 0.88, cherry2: 0.98, autumn: 0.9, fountain: 1.02, hedge: 1.74, signpost: 0.64 };
   R.hr = name => {
     if (hrCache[name]) return hrCache[name];
     const t = new THREE.TextureLoader().load('assets/hr/' + name + '.png');

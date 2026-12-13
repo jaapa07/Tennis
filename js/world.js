@@ -285,20 +285,20 @@ RP.World = (() => {
     wplane(1, 11, 30, 2, 1); wplane(33, 11, 25, 2, 1); wplane(19.3, 46.3, 7.4, 5.4, 0); wplane(9.3, 45.3, 5.4, 5.4, 0); wplane(58, 0, 40, 80, -1); wplane(36, 53, 22, 30, -1); wplane(98, 0, 40, 80, -1); wplane(58, -30, 80, 30, -1);
 
     // buildings
-    const FACADE_AS = {"acad": 1.009, "lurdes": 0.793, "cafe": 0.774, "loja": 0.774, "c2": 1.049, "c3": 0.793, "c4": 1.049, "kiosk": 0.774, "cabin": 1.049, "pousada": 1.009, "loja2": 0.774, "casa5": 0.793, "templo": 1.009, "cha": 0.793, "boutique": 0.774, "hotel": 1.009};
+    const FACADE_AS = {"arena": [1.992, 0.355, 0.598, 24, 92], "acad": [1.731, 0.44], "lurdes": [0.793, 0.44], "cafe": [0.774, 0.19], "loja": [0.766, 0.44], "c2": [1.049, 0.44], "c3": [0.793, 0.44], "c4": [1.049, 0.44], "kiosk": [0.727, 0.55], "cabin": [1.049, 0.44], "pousada": [1.731, 0.44], "loja2": [0.766, 0.44], "casa5": [0.793, 0.44], "templo": [1.731, 0.44], "cha": [0.745, 0.6], "estadio": [1.992, 0.355, 0.598, 24, 92], "boutique": [0.766, 0.44], "hotel": [1.731, 0.44]}; // id: [width/height, name plate height (fraction) or null]
     function facade(B) {
-      const as = FACADE_AS[B.id], w = B.w + 0.3, h = Math.min(w / as, 0.87 * B.h + 3.4);
+      const [as, plateY, plateX = 0.5, plateH = B.id === 'cafe' ? 14 : 11, plateW = B.id === 'cafe' ? 44 : 0] = FACADE_AS[B.id], w = B.w + 0.3, h = Math.min(w / as, 0.87 * B.h + 3.4);
       B.cover = Math.max(0, (h - 0.87 * B.h) / 0.87) + 0.6;
       const cv = document.createElement('canvas'), img = new Image(), t = new T3.CanvasTexture(cv);
       t.magFilter = t.minFilter = T3.NearestFilter; t.generateMipmaps = false;
       img.onload = () => {
         const k = 4; cv.width = img.width * k; cv.height = img.height * k;
         const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, cv.width, cv.height);
-        if (B.sign) {
+        if (B.sign && plateY != null) {
           // name plate under the roof line
-          g.font = `bold ${Math.round(7.5 * k)}px monospace`; const tw = Math.max(g.measureText(B.sign).width + 8 * k, ['loja', 'loja2', 'boutique', 'cafe', 'kiosk'].includes(B.id) ? 44 * k : 0), py = Math.round(cv.height * (['loja', 'loja2', 'boutique', 'cafe', 'kiosk'].includes(B.id) ? 0.19 : 0.44));
-          const px = (cv.width - tw) / 2; g.fillStyle = '#1b2440'; g.fillRect(px, py, tw, (['loja', 'loja2', 'boutique', 'cafe', 'kiosk'].includes(B.id) ? 14 : 11) * k); g.fillStyle = B.trim; g.fillRect(px, py + 10 * k, tw, k);
-          g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(B.sign, cv.width / 2, py + 5.5 * k);
+          g.font = `bold ${Math.round(7.5 * k)}px monospace`; const tw = Math.max(g.measureText(B.sign).width + 8 * k, plateW * k), py = Math.round(cv.height * plateY);
+          const px = cv.width * plateX - tw / 2; const big = plateH > 20; g.fillStyle = big ? '#e8f0ff' : '#1b2440'; g.fillRect(px, py, tw, plateH * k); if (big) { g.fillStyle = '#1d48c8'; g.fillRect(px + 2 * k, py + 2 * k, tw - 4 * k, (plateH - 4) * k); } g.fillStyle = B.trim; g.fillRect(px, py + (plateH - 1) * k, tw, k);
+          g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(B.sign, cv.width * plateX, py + plateH / 2 * k);
         }
         t.needsUpdate = true;
       };
@@ -314,16 +314,16 @@ RP.World = (() => {
       // a house between the camera and the player fades out (see update)
       B.mats = [side, top, front]; B.fadeK = 1;
       box.position.set(B.x + B.w / 2, B.hgt / 2, B.y + B.h / 2); scene.add(box);
-      if (B.arena) {
+      if (FACADE_AS[B.id]) {
+        // drawn facade (assets/hr/f_<id>.png): a plane facing the camera standing on the front edge; the box stays for the fade logic only
+        box.visible = false; B.mats = [facade(B)];
+      } else if (B.arena) {
         const rim = lam(B.trim);
         for (let i = 0; i < 16; i += 2) add(new T3.BoxGeometry(0.9, 0.5, 0.5), rim, B.x + i + 0.5, B.hgt + 0.25, B.y + B.h - 0.25);
         [['#ff5d4f', B.x + 1.5], ['#ffd23f', B.x + 8], ['#36c46e', B.x + B.w - 1.5]].forEach(([col, x]) => {
           add(new T3.CylinderGeometry(0.05, 0.05, 2.2, 6), lam('#dfe6ea'), x, B.hgt + 1.1, B.y + 1);
           const fl = add(new T3.PlaneGeometry(1.1, 0.6), new T3.MeshLambertMaterial({ color: col, side: T3.DoubleSide }), x + 0.55, B.hgt + 1.85, B.y + 1); flags.push(fl);
         });
-      } else if (FACADE_AS[B.id]) {
-        // drawn facade (assets/hr/f_<id>.png): a plane facing the camera standing on the front edge; the box stays for the fade logic only
-        box.visible = false; B.mats = [facade(B)];
       } else {
         const g = new T3.ConeGeometry(0.7071, 1, 4); g.rotateY(Math.PI / 4);
         const roofM = new T3.MeshLambertMaterial({ color: B.roof, flatShading: true }); B.mats.push(roofM);
@@ -342,7 +342,7 @@ RP.World = (() => {
     const hedgeT = (() => { const b = new R.Buf(16, 16), r = R.seed(9); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) b.px(x, y, ['#3f9a3a', '#4aab42', '#368a33', '#5cbf4c'][Math.floor(r() * 4)]); return b.tex(); })();
     const cells = ch => { const out = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (map[y][x] === ch) out.push([x, y]); return out; };
     const hedges = cells('f'), mtx = new T3.Matrix4();
-    const hedge = new T3.InstancedMesh(new T3.BoxGeometry(1, 0.8, 1), new T3.MeshLambertMaterial({ map: hedgeT }), hedges.length);
+    const hedge = new T3.InstancedMesh(new T3.BoxGeometry(1, 0.8, 1), new T3.MeshLambertMaterial({ map: R.hr('hedge') }), hedges.length);
     hedges.forEach(([x, y], i) => { mtx.makeTranslation(x + 0.5, 0.4, y + 0.5); hedge.setMatrixAt(i, mtx); }); scene.add(hedge);
     const rocks = cells('r'), rr = R.seed(23), rockN = rocks.length * 2;
     const rock = new T3.InstancedMesh(new T3.IcosahedronGeometry(0.6, 0), new T3.MeshLambertMaterial({ color: '#ffffff', flatShading: true }), rockN);
@@ -362,10 +362,7 @@ RP.World = (() => {
 
     // fountain, lamps, bridge rails, pier, umbrellas, boat, court nets
     const stoneM = lam('#cfc8ba');
-    add(new T3.CylinderGeometry(1.05, 1.15, 0.45, 18), stoneM, 32, 0.22, 24);
-    add(new T3.CylinderGeometry(0.9, 0.9, 0.06, 18), new T3.MeshLambertMaterial({ color: '#5ab8ff', emissive: '#103a5a' }), 32, 0.44, 24);
-    add(new T3.CylinderGeometry(0.14, 0.2, 1.1, 8), stoneM, 32, 0.6, 24);
-    add(new T3.CylinderGeometry(0.45, 0.28, 0.16, 12), stoneM, 32, 1.15, 24);
+    { const f = new T3.Sprite(new T3.SpriteMaterial({ map: R.hr('fountain'), alphaTest: 0.5 })); f.center.set(0.5, 0.12); f.scale.set(2.6 * R.HR_AS.fountain, 2.6, 1); f.position.set(32, 0, 24.6); scene.add(f); }
     const sq = R.squareTex();
     for (let i = 0; i < 12; i++) { const s = new T3.Sprite(new T3.SpriteMaterial({ map: sq, color: '#cfeeff' })); s.scale.set(0.09, 0.09, 1); scene.add(s); spray.push({ s, t: i / 12, a: i * 2.1 }); }
     const woodM = lam('#8a5a32'), lampM = lam('#2b3a4a'), glowM = new T3.MeshBasicMaterial({ color: '#fff2b0' }); glowM.userData.noTint = true;
@@ -422,7 +419,7 @@ RP.World = (() => {
     // plants
     // high-res trees from the art pack; each material remembers its width/height so sprites keep the drawing's shape
     const mats = names => names.map(n => { const m = new T3.SpriteMaterial({ map: R.hr(n), alphaTest: 0.5 }); m.userData.as = R.HR_AS[n]; return m; });
-    const treeM = mats(['tree', 'tree2', 'tree3', 'tree4', 'cherry', 'tree']), pineM = mats(['pine', 'pine2']), palmM = mats(['palm', 'palm']);
+    const treeM = mats(['tree', 'tree2', 'tree3', 'tree4', 'cherry2', 'tree5']), pineM = mats(['pine', 'pine2']), palmM = mats(['palm', 'palm2']);
     const tr = R.seed(17);
     const plant = (m, x, y, sx, sy, sh) => { const s = new T3.Sprite(m); s.center.set(0.5, 0.02); sy *= 1.12; if (m.userData.as) sx = sy * m.userData.as; s.scale.set(sx, sy, 1); s.position.set(x, 0, y); scene.add(s); if (sh) blob(x, y - 0.05, sx * 0.8); };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {

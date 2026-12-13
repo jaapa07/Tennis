@@ -1253,11 +1253,12 @@
 
   // ---------- menu (tabs) ----------
   let menuOpen = false, msel = 0, tab = 0;
+  const TAB_ICO = ['t_status', 't_equip', 't_quest', 't_map', 't_opts', 't_rank', 't_ach', 't_bond'];
   const TABS = ['Status', 'Equipamento', 'Missões', 'Mapa', 'Opções', 'Ranking', 'Conquistas', 'Vínculos'];
   function bar(v, b) { return Array.from({ length: 18 }, (_, j) => `<i class="${j < v ? 'on' : j < v + b ? 'bn' : ''}"></i>`).join(''); }
   function renderMenu() {
     $('#mStore').appendChild($('#mOpts')); // options row lives in a hidden store between renders
-    $('#mTabs').innerHTML = TABS.map((t, i) => `<button class="${i === tab ? 'sel' : ''}" data-t="${i}">${t}</button>`).join('');
+    $('#mTabs').innerHTML = TABS.map((t, i) => `<button class="${i === tab ? 'sel' : ''}" data-t="${i}"><img class="tico" src="assets/hr/${TAB_ICO[i]}.png" alt="">${t}</button>`).join('');
     $('#mTabs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { tab = +b.dataset.t; msel = 0; renderMenu(); }));
     $('#mLv').textContent = `Nível ${st.lv} · ${st.xp}/${need(st.lv)} XP · ${st.coins} moedas · ${st.wins} vitórias em ${st.matches} partidas`;
     const body = $('#mBody');
@@ -1276,7 +1277,7 @@
         const own = st.inv.filter(id => ITEMS[id].slot === slot);
         rows.push(`<h3>${SLOT[slot]}</h3>`);
         if (!own.length) rows.push('<p class="note">Nada ainda. Visite a Loja da Dona Cida.</p>');
-        own.forEach(id => rows.push(`<div class="item${st.eq[slot] === id ? ' on' : ''}"><div><b>${ITEMS[id].n}</b><small>${ITEMS[id].d}</small></div><button data-id="${id}">${st.eq[slot] === id ? 'Tirar' : 'Equipar'}</button></div>`));
+        own.forEach(id => rows.push(`<div class="item${st.eq[slot] === id ? ' on' : ''}"><img class="ico" src="assets/hr/e_${slot}.png" alt=""><div><b>${ITEMS[id].n}</b><small>${ITEMS[id].d}</small></div><button data-id="${id}">${st.eq[slot] === id ? 'Tirar' : 'Equipar'}</button></div>`));
       });
       const slots = pwSlots();
       rows.push(`<h3>Poderes · ${st.pwEq.length} de ${slots} equipados</h3>`);

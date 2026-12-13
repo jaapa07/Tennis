@@ -142,7 +142,7 @@ RP.Match = (() => {
     // high-res art pack sprites (assets/hr): trees, palms, pines and props stand up as billboards
     const hrMat = n => { const m = new T3.SpriteMaterial({ map: R.hr(n), alphaTest: 0.5 }); m.userData.as = R.HR_AS[n]; return m; };
     const spriteMats = names => names.map(hrMat);
-    const trees = spriteMats(['tree', 'tree2', 'autumn', 'tree3', 'cherry', 'tree4']), pines = spriteMats(['pine', 'pine2']), palms = spriteMats(['palm']);
+    const trees = spriteMats(['tree', 'tree2', 'autumn', 'tree3', 'cherry2', 'tree5']), pines = spriteMats(['pine', 'pine2']), snowy = spriteMats(['pine', 'snowtree', 'pine2']), palms = spriteMats(['palm', 'palm2']);
     const prop = (g, name, x, y, h) => { const s = new T3.Sprite(hrMat(name)); s.center.set(0.5, 0.03); s.scale.set(h * R.HR_AS[name], h, 1); pos(s, x, y, 0); g.add(s); return s; };
     // a painted scene from the pack stands far behind each venue, like a backdrop
     const backdrop = (g, name, w = 64) => { const m = new T3.MeshBasicMaterial({ map: R.hr(name), fog: false }); m.userData.noTint = true; const h = w / R.HR_AS[name]; const bd = new T3.Mesh(new T3.PlaneGeometry(w, h), m); pos(bd, 0, -46, h / 2 - 6); g.add(bd); };
@@ -204,7 +204,7 @@ RP.Match = (() => {
     });
     // mountain: pines, rocks, distant peaks
     const mountain = venues.mountain = new T3.Group();
-    ring(mountain, pines, 28, 2.6, 4.6);
+    ring(mountain, snowy, 28, 2.6, 4.6);
     backdrop(mountain, 'sc_snow', 80);
     const rockM = new T3.MeshLambertMaterial({ color: '#8f9a94', flatShading: true });
     for (let i = 0; i < 14; i++) { const r = new T3.Mesh(new T3.IcosahedronGeometry(0.5 + tr() * 0.8, 0), rockM); pos(r, (i % 2 ? 1 : -1) * (9.5 + tr() * 2), -16 + i * 2.4, 0.3); r.rotation.set(tr() * 3, tr() * 3, 0); mountain.add(r); }
