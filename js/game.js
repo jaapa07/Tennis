@@ -72,7 +72,9 @@
   };
   Object.keys(LOOK).forEach(k => { LOOK[k].id = k; });
   // high-res portraits from the v4 art pack (assets/hr), matched to the cast by hair and style
-  const PORTRAIT = { gael: 'p2', kenji: 'p5', iara: 'p10', zara: 'p4', bento: 'p1', rosa: 'p12', ravi: 'p0' };
+  // item art from the interface sheet (assets/hr/i_*) for powers and gifts
+  const ICON = { carga: 'i_bottleB', largada: 'i_bottleR', mergulho: 'i_potionO', mola: 'i_ticket', ima: 'i_key', virada: 'i_gem', sorte: 'i_bag', suco: 'i_potionP', bolo: 'i_gift', flores: 'i_leaf' };
+  const PORTRAIT = {}; // every character now uses the face from their sprite (assets/chars/<id>_f.png)
   const NAME = { tuca: 'Tuca', lia: 'Lia', marta: 'Treinadora Marta', bento: 'Bento', pipo: 'Pipo', nino: 'Nino', duda: 'Duda', zara: 'Zara', kenji: 'Kenji', rafa: 'Rafa', iara: 'Iara', davi: 'Davi', bia: 'Bia Faísca', teo: 'Téo', otavio: 'Otávio Trovão', vera: 'Vera', guarda: 'Guarda Rui', lurdes: 'Dona Lurdes', caio: 'Caio', nina: 'Nina', lojista: 'Dona Cida', ze: 'Seu Zé', tome: 'Velho Tomé', capita: 'Capitã Maré', sign: 'Placa',
     gael: 'Gael', tita: 'Tita', jade: 'Jade', fogareu: 'Mestre Fogaréu', cinza: 'Cinza', lis: 'Lis', bruma: 'Bruma', oto: 'Oto', neblina: 'Sábia Neblina',
     ravi: 'Duque Ravi', sora: 'Lady Sora', kai: 'Kai', ivo: 'Barão Ivo', elis: 'Rainha Elis', noa: 'Noa', leandro: 'Rei Leandro', sombra: 'Sombra',
@@ -1279,7 +1281,7 @@
       const slots = pwSlots();
       rows.push(`<h3>Poderes · ${st.pwEq.length} de ${slots} equipados</h3>`);
       if (!st.pw.length) rows.push('<p class="note">Nenhum ainda. Compre na Loja, na opção Poderes.</p>');
-      st.pw.forEach(id => { const on = st.pwEq.includes(id), full = !on && st.pwEq.length >= slots; rows.push(`<div class="item${on ? ' on' : ''}"><div><b>${POWERS[id].n}</b><small>${POWERS[id].d}</small></div><button data-pw="${id}" ${full ? 'disabled' : ''}>${on ? 'Tirar' : full ? 'Cheio' : 'Equipar'}</button></div>`); });
+      st.pw.forEach(id => { const on = st.pwEq.includes(id), full = !on && st.pwEq.length >= slots; rows.push(`<div class="item${on ? ' on' : ''}"><img class="ico" src="assets/hr/${ICON[id]}.png" alt=""><div><b>${POWERS[id].n}</b><small>${POWERS[id].d}</small></div><button data-pw="${id}" ${full ? 'disabled' : ''}>${on ? 'Tirar' : full ? 'Cheio' : 'Equipar'}</button></div>`); });
       if (st.pw.length) rows.push(`<p class="note">${slots < 4 ? 'Mais encaixes: vínculo nível 3 com alguém (+1) e nível 5 (+1).' : 'Todos os 4 encaixes liberados!'}</p>`);
       body.innerHTML = rows.join('');
       body.querySelectorAll('[data-pw]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.pw; st.pwEq = st.pwEq.includes(id) ? st.pwEq.filter(x => x !== id) : st.pwEq.concat(id).slice(0, pwSlots()); R.Audio.sfx(990, 0.05); save(); renderMenu(); }));
@@ -1321,7 +1323,7 @@
           const lv = bondLv(k), pts = bondPts(k), next = BOND[lv], pc = lv >= 5 ? 100 : Math.round((pts - BOND[lv - 1]) / (next - BOND[lv - 1]) * 100);
           const perks = BOND_D.slice(1, lv).filter(Boolean).join(' · ');
           return `<div class="item bond${st.partner === k ? ' on' : ''}"><img class="bface" src="${avatar(LOOK[k])}" alt=""><div><b>${NAME[k]} · nível ${lv}</b><span class="hearts" aria-label="${lv} de 5">${'♥'.repeat(lv)}<s>${'♥'.repeat(5 - lv)}</s></span><small>${BOND_N[lv - 1]}${st.partner === k ? ' · sua dupla' : ''} · ${lv >= 5 ? 'vínculo máximo' : `${pts}/${next} para o nível ${lv + 1}`}</small><i class="bbar"><i style="width:${pc}%"></i></i><small>${perks || 'Próximo: ' + BOND_D[1]}${lv < 5 && perks ? ' · próximo: ' + BOND_D[lv] : ''}</small></div>` +
-            `<span class="gifts">${gifts.map(g => `<button data-gift="${g}" data-to="${k}" ${lv >= 5 ? 'disabled' : ''} aria-label="Dar ${GIFTS[g].n} para ${NAME[k]}">${GIFTS[g].n.split(' ')[0]}</button>`).join('')}</span></div>`;
+            `<span class="gifts">${gifts.map(g => `<button data-gift="${g}" data-to="${k}" ${lv >= 5 ? 'disabled' : ''} aria-label="Dar ${GIFTS[g].n} para ${NAME[k]}"><img class="ico s" src="assets/hr/${ICON[g]}.png" alt="">${GIFTS[g].n.split(' ')[0]}</button>`).join('')}</span></div>`;
         }).join('') + '<p class="note">Troque de dupla com a Treinadora Marta ou com a Dona Rosa, na Pousada.</p>';
       body.querySelectorAll('[data-gift]').forEach(b => b.addEventListener('click', () => {
         const g = b.dataset.gift, k = b.dataset.to; if (!(st.gifts[g] > 0)) return;
@@ -1498,6 +1500,6 @@
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
   window.claude?.hot?.snapshot?.(() => ({ st }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
-  $('#cast').innerHTML = ['chars/tuca_f', 'chars/lia_f', 'chars/pipo_f', 'chars/bia_f', 'hr/p5', 'hr/p10', 'chars/otavio_f', 'hr/p2', 'hr/p4', 'hr/p1', 'hr/p12', 'hr/p0'].map(p => `<img src="assets/${p}.png" alt=""${p.startsWith('chars') ? ' class="px"' : ''}>`).join('');
+  $('#cast').innerHTML = ['tuca', 'lia', 'pipo', 'bia', 'kenji', 'iara', 'otavio', 'gael', 'jade', 'sora', 'leandro', 'oto'].map(p => `<img src="assets/chars/${p}_f.png" alt="">`).join('');
   RP.debug = { talk: id => TALK[id](), get st() { return st; }, startMatch, startTraining, start2P, press, release, get scene() { return scene; }, get mode() { return mode; }, openMenu, closeMenu, set tab(v) { tab = v; renderMenu(); }, travel, myRank, myPts, pro, TOURS, startTour, startLiga, checkAch, syncWorld };
 }

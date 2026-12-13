@@ -285,6 +285,29 @@ RP.World = (() => {
     wplane(1, 11, 30, 2, 1); wplane(33, 11, 25, 2, 1); wplane(19.3, 46.3, 7.4, 5.4, 0); wplane(9.3, 45.3, 5.4, 5.4, 0); wplane(58, 0, 40, 80, -1); wplane(36, 53, 22, 30, -1); wplane(98, 0, 40, 80, -1); wplane(58, -30, 80, 30, -1);
 
     // buildings
+    const FACADE_AS = {"acad": 1.009, "lurdes": 0.793, "cafe": 0.774, "loja": 0.774, "c2": 1.049, "c3": 0.793, "c4": 1.049, "kiosk": 0.774, "cabin": 1.049, "pousada": 1.009, "loja2": 0.774, "casa5": 0.793, "templo": 1.009, "cha": 0.793, "boutique": 0.774, "hotel": 1.009};
+    function facade(B) {
+      const as = FACADE_AS[B.id], w = B.w + 0.3, h = Math.min(w / as, 0.87 * B.h + 3.4);
+      B.cover = Math.max(0, (h - 0.87 * B.h) / 0.87) + 0.6;
+      const cv = document.createElement('canvas'), img = new Image(), t = new T3.CanvasTexture(cv);
+      t.magFilter = t.minFilter = T3.NearestFilter; t.generateMipmaps = false;
+      img.onload = () => {
+        const k = 4; cv.width = img.width * k; cv.height = img.height * k;
+        const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, cv.width, cv.height);
+        if (B.sign) {
+          // name plate under the roof line
+          g.font = `bold ${Math.round(7.5 * k)}px monospace`; const tw = Math.max(g.measureText(B.sign).width + 8 * k, ['loja', 'loja2', 'boutique', 'cafe', 'kiosk'].includes(B.id) ? 44 * k : 0), py = Math.round(cv.height * (['loja', 'loja2', 'boutique', 'cafe', 'kiosk'].includes(B.id) ? 0.19 : 0.44));
+          const px = (cv.width - tw) / 2; g.fillStyle = '#1b2440'; g.fillRect(px, py, tw, (['loja', 'loja2', 'boutique', 'cafe', 'kiosk'].includes(B.id) ? 14 : 11) * k); g.fillStyle = B.trim; g.fillRect(px, py + 10 * k, tw, k);
+          g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(B.sign, cv.width / 2, py + 5.5 * k);
+        }
+        t.needsUpdate = true;
+      };
+      img.src = 'assets/hr/f_' + B.id + '.png';
+      const m = new T3.MeshLambertMaterial({ map: t, alphaTest: 0.5 });
+      const pl = new T3.Mesh(new T3.PlaneGeometry(w, h).translate(0, h / 2, 0), m);
+      pl.rotation.x = -(Math.PI / 2 - PITCH); pl.position.set(B.x + B.w / 2, 0, B.y + B.h + 0.05); scene.add(pl);
+      return m;
+    }
     BLD.forEach(B => {
       const side = new T3.MeshLambertMaterial({ map: wallTex(B, false) }), top = lam(B.roof), front = new T3.MeshLambertMaterial({ map: wallTex(B, true) });
       const box = new T3.Mesh(new T3.BoxGeometry(B.w, B.hgt, B.h), [side, side, top, top, front, side]);
@@ -298,6 +321,9 @@ RP.World = (() => {
           add(new T3.CylinderGeometry(0.05, 0.05, 2.2, 6), lam('#dfe6ea'), x, B.hgt + 1.1, B.y + 1);
           const fl = add(new T3.PlaneGeometry(1.1, 0.6), new T3.MeshLambertMaterial({ color: col, side: T3.DoubleSide }), x + 0.55, B.hgt + 1.85, B.y + 1); flags.push(fl);
         });
+      } else if (FACADE_AS[B.id]) {
+        // drawn facade (assets/hr/f_<id>.png): a plane facing the camera standing on the front edge; the box stays for the fade logic only
+        box.visible = false; B.mats = [facade(B)];
       } else {
         const g = new T3.ConeGeometry(0.7071, 1, 4); g.rotateY(Math.PI / 4);
         const roofM = new T3.MeshLambertMaterial({ color: B.roof, flatShading: true }); B.mats.push(roofM);
@@ -328,6 +354,10 @@ RP.World = (() => {
         rock.setColorAt(i * 2 + k, col.set(['#8f9a94', '#a3ada6', '#7b8680'][Math.floor(rr() * 3)]));
       }
     });
+    // drawn rocks (one or two per rock cell) instead of the instanced stones
+    rock.visible = false;
+    const rockS = ['rock', 'rock2'].map(n => new T3.SpriteMaterial({ map: R.hr(n), alphaTest: 0.5 })), rs = R.seed(29);
+    rocks.forEach(([x, y]) => { const k = Math.floor(rs() * 2), sz = 0.85 + rs() * 0.35, sp = new T3.Sprite(rockS[k]); sp.center.set(0.5, 0.05); sp.scale.set(sz * R.HR_AS[k ? 'rock2' : 'rock'], sz, 1); sp.position.set(x + 0.5, 0, y + 0.6); scene.add(sp); });
     scene.add(rock);
 
     // fountain, lamps, bridge rails, pier, umbrellas, boat, court nets
@@ -339,6 +369,7 @@ RP.World = (() => {
     const sq = R.squareTex();
     for (let i = 0; i < 12; i++) { const s = new T3.Sprite(new T3.SpriteMaterial({ map: sq, color: '#cfeeff' })); s.scale.set(0.09, 0.09, 1); scene.add(s); spray.push({ s, t: i / 12, a: i * 2.1 }); }
     const woodM = lam('#8a5a32'), lampM = lam('#2b3a4a'), glowM = new T3.MeshBasicMaterial({ color: '#fff2b0' }); glowM.userData.noTint = true;
+    const lampS = new T3.SpriteMaterial({ map: R.hr('lamp'), alphaTest: 0.5 });
     const glowS = new T3.SpriteMaterial({ map: R.glowTex(), blending: T3.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }); glowS.userData.noTint = true;
     [30.95, 33.05].forEach(x => { add(new T3.BoxGeometry(0.12, 0.12, 2.2), woodM, x, 0.55, 12); [10.95, 12, 13.05].forEach(z => add(new T3.BoxGeometry(0.16, 0.6, 0.16), woodM, x, 0.3, z)); });
     for (let x = 56; x <= 63; x += 1.5) [41.9, 44.1].forEach(z => add(new T3.BoxGeometry(0.18, 0.9, 0.18), woodM, x, 0.2, z));
@@ -359,14 +390,13 @@ RP.World = (() => {
     [[112.5, 26.5], [117.5, 26.5]].forEach(([x, z]) => { add(new T3.BoxGeometry(0.8, 0.6, 0.8), stoneM, x, 0.3, z); add(new T3.SphereGeometry(0.32, 8, 6), goldM, x, 0.95, z); add(new T3.TorusGeometry(0.32, 0.05, 6, 12), goldM, x, 1.1, z + 0.1); });
     [[25.6, 21.6], [38.4, 21.6], [25.6, 26.4], [21.4, 9.6], [42.6, 9.6], [17.6, 34.6], [45.4, 34.6], [30.4, 44.6], [11.4, 27.6], [52.6, 28.4],
       [74.6, 43.4], [83.4, 41.6], [86.6, 46.6], [96.6, 43.4], [83.4, 14.6], [86.6, 10.6], [76, 11.4], [97, 11.4],
-      [112.4, 11], [117.6, 11], [112.4, 22], [117.6, 22], [112.4, 38.5], [117.6, 38.5], [106, 25.2], [124, 25.2]].forEach(([x, z]) => { add(new T3.CylinderGeometry(0.06, 0.08, 1.8, 6), lampM, x, 0.9, z); add(new T3.BoxGeometry(0.28, 0.32, 0.28), glowM, x, 1.9, z); blob(x, z, 0.6); const g = new T3.Sprite(glowS); g.scale.set(1.5, 1.5, 1); g.position.set(x, 1.9, z); scene.add(g); glows.push(g); });
+      [112.4, 11], [117.6, 11], [112.4, 22], [117.6, 22], [112.4, 38.5], [117.6, 38.5], [106, 25.2], [124, 25.2]].forEach(([x, z]) => { { const l = new T3.Sprite(lampS); l.center.set(0.5, 0.02); l.scale.set(2.3 * R.HR_AS.lamp, 2.3, 1); l.position.set(x, 0, z); scene.add(l); } blob(x, z, 0.6); const g = new T3.Sprite(glowS); g.scale.set(1.5, 1.5, 1); g.position.set(x, 1.9, z); scene.add(g); glows.push(g); });
     rain = R.makeRain(scene);
     buildAmbience();
-    const ur = R.seed(41);
+    const ur = R.seed(41), umbS = new T3.SpriteMaterial({ map: R.hr('umbrella'), alphaTest: 0.5 });
     [[47.5, 40], [50.5, 42.5], [53.5, 40.5], [47, 46], [52, 47.5], [55.5, 45], [48.5, 23.5], [55.5, 24]].forEach(([x, z], i) => {
       const cc = ['#ff5d4f', '#ffd23f', '#3aa0ff', '#36c46e'][i % 4];
-      add(new T3.CylinderGeometry(0.04, 0.04, 1.7, 6), lam('#f4f4f4'), x, 0.85, z);
-      const u = add(new T3.ConeGeometry(1.1, 0.45, 8), new T3.MeshLambertMaterial({ color: cc, flatShading: true }), x, 1.75, z); u.rotation.y = ur();
+      { const u = new T3.Sprite(umbS); u.center.set(0.5, 0.03); u.scale.set(2.2 * R.HR_AS.umbrella, 2.2, 1); u.position.set(x, 0, z); scene.add(u); ur(); }
       add(new T3.BoxGeometry(0.7, 0.04, 1.4), lam(['#ffffff', cc][i % 2]), x + 0.9, 0.03, z + 0.4);
       blob(x + 0.4, z + 0.3, 1.8);
     });
@@ -392,17 +422,17 @@ RP.World = (() => {
     // plants
     // high-res trees from the art pack; each material remembers its width/height so sprites keep the drawing's shape
     const mats = names => names.map(n => { const m = new T3.SpriteMaterial({ map: R.hr(n), alphaTest: 0.5 }); m.userData.as = R.HR_AS[n]; return m; });
-    const treeM = mats(['tree', 'tree', 'cherry']), pineM = mats(['pine', 'pine2']), palmM = mats(['palm', 'palm']);
+    const treeM = mats(['tree', 'tree2', 'tree3', 'tree4', 'cherry', 'tree']), pineM = mats(['pine', 'pine2']), palmM = mats(['palm', 'palm']);
     const tr = R.seed(17);
     const plant = (m, x, y, sx, sy, sh) => { const s = new T3.Sprite(m); s.center.set(0.5, 0.02); sy *= 1.12; if (m.userData.as) sx = sy * m.userData.as; s.scale.set(sx, sy, 1); s.position.set(x, 0, y); scene.add(s); if (sh) blob(x, y - 0.05, sx * 0.8); };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const c = map[y][x];
-      if (c === 'T') plant(treeM[Math.floor(tr() * 3)], x + 0.5, y + 0.75, 2.3, 3.15, true);
+      if (c === 'T') plant(treeM[Math.floor(tr() * 6)], x + 0.5, y + 0.75, 2.3, 3.15, true);
       if (c === 'N') plant(pineM[Math.floor(tr() * 2)], x + 0.5, y + 0.8, 1.8, 3.3, true);
       if (c === 'P') plant(palmM[Math.floor(tr() * 2)], x + 0.5, y + 0.75, 2.8, 3.6, true);
     }
-    for (let x = -2; x < 58; x++) for (const y of [-2, -1]) plant(treeM[Math.floor(tr() * 3)], x + 0.5, y + 0.75, 2, 2.75, false);
-    for (let x = -2; x < 36; x++) for (const y of [H, H + 1]) plant(treeM[Math.floor(tr() * 3)], x + 0.5, y + 0.75, 2, 2.75, false);
+    for (let x = -2; x < 58; x++) for (const y of [-2, -1]) plant(treeM[Math.floor(tr() * 6)], x + 0.5, y + 0.75, 2, 2.75, false);
+    for (let x = -2; x < 36; x++) for (const y of [H, H + 1]) plant(treeM[Math.floor(tr() * 6)], x + 0.5, y + 0.75, 2, 2.75, false);
     for (let y = 0; y < H; y++) for (const x of [-2, -1]) plant((y > 13 ? pineM : treeM)[0], x + 0.5, y + 0.75, y > 13 ? 1.6 : 2, y > 13 ? 2.9 : 2.75, false);
 
     ['talk', 'rival', 'shop'].forEach(k => { bubbleTx[k] = R.bubbleTex(k); });
@@ -724,7 +754,7 @@ RP.World = (() => {
       // a house between the camera and the player turns see-through
       for (const B of BLD) {
         if (!B.mats) continue;
-        const behind = player.x > B.x - 0.7 && player.x < B.x + B.w + 0.7 && player.y < B.y + 0.3 && player.y > B.y - B.hgt * 1.6;
+        const behind = player.x > B.x - 0.7 && player.x < B.x + B.w + 0.7 && player.y < B.y + 0.3 && player.y > B.y - (B.cover || B.hgt * 1.6);
         const goal = behind ? 0.38 : 1;
         if (B.fadeK === goal) continue;
         B.fadeK = Math.abs(goal - B.fadeK) < 0.01 ? goal : R.lerp(B.fadeK, goal, 0.15);

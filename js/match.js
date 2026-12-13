@@ -14,11 +14,11 @@ RP.Match = (() => {
   };
   const isSp = k => k.startsWith('sp');
   const SURF = {
-    hard: { court: '#1f7ddc', out: '#1965b8', line: '#ffffff', e: 1, f: 1, name: 'Quadra dura' },
-    clay: { court: '#c75a32', out: '#a8472a', line: '#fff6ea', e: 1.12, f: 0.86, dust: '#efb08a', name: 'Saibro' },
-    grass: { court: '#34a44f', out: '#2a8a41', line: '#ffffff', e: 0.8, f: 1.05, name: 'Grama' },
+    hard: { court: '#0b74d6', out: '#0a5fb0', line: '#ffffff', e: 1, f: 1, name: 'Quadra dura' },
+    clay: { court: '#d35e2c', out: '#b04a22', line: '#fff6ea', e: 1.12, f: 0.86, dust: '#efb08a', name: 'Saibro' },
+    grass: { court: '#47b419', out: '#3a9616', line: '#ffffff', e: 0.8, f: 1.05, name: 'Grama' },
     sand: { court: '#e2bf6a', out: '#cfa955', line: '#ffffff', e: 0.72, f: 0.8, dust: '#f6e8c0', name: 'Areia' },
-    peak: { court: '#7a48c8', out: '#6236a8', line: '#ffffff', e: 1.04, f: 1.08, name: 'Quadra do Pico' },
+    peak: { court: '#8255bd', out: '#6a3fa0', line: '#ffffff', e: 1.04, f: 1.08, name: 'Quadra do Pico' },
     brasa: { court: '#b8432f', out: '#8f3324', line: '#ffe2a0', e: 1.14, f: 1.1, dust: '#5a4a48', name: 'Brasa' },
     musgo: { court: '#37a888', out: '#2b8a6f', line: '#f5faff', e: 0.84, f: 0.88, dust: '#9fc8a8', name: 'Musgo' },
     real: { court: '#234a8a', out: '#1b3768', line: '#ffd23f', e: 0.96, f: 1.16, name: 'Tapete Real' }
@@ -142,7 +142,7 @@ RP.Match = (() => {
     // high-res art pack sprites (assets/hr): trees, palms, pines and props stand up as billboards
     const hrMat = n => { const m = new T3.SpriteMaterial({ map: R.hr(n), alphaTest: 0.5 }); m.userData.as = R.HR_AS[n]; return m; };
     const spriteMats = names => names.map(hrMat);
-    const trees = spriteMats(['tree', 'tree', 'autumn', 'tree', 'cherry']), pines = spriteMats(['pine', 'pine2']), palms = spriteMats(['palm']);
+    const trees = spriteMats(['tree', 'tree2', 'autumn', 'tree3', 'cherry', 'tree4']), pines = spriteMats(['pine', 'pine2']), palms = spriteMats(['palm']);
     const prop = (g, name, x, y, h) => { const s = new T3.Sprite(hrMat(name)); s.center.set(0.5, 0.03); s.scale.set(h * R.HR_AS[name], h, 1); pos(s, x, y, 0); g.add(s); return s; };
     // a painted scene from the pack stands far behind each venue, like a backdrop
     const backdrop = (g, name, w = 64) => { const m = new T3.MeshBasicMaterial({ map: R.hr(name), fog: false }); m.userData.noTint = true; const h = w / R.HR_AS[name]; const bd = new T3.Mesh(new T3.PlaneGeometry(w, h), m); pos(bd, 0, -46, h / 2 - 6); g.add(bd); };
@@ -374,7 +374,8 @@ RP.Match = (() => {
     }
   }
   const sfx = (f, d, v) => R.Audio.sfx(f, d, v);
-  function say(big, small = '', dur = 1.4) { const m = $('#msg'); $('#msg .big').textContent = big; $('#msg .small').textContent = small; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('on', 'pop'); S.msgT = dur; }
+  // img: a drawn caption (assets/hr/tACE, tPONTO, tGAME, tWIN) shown instead of the big text
+  function say(big, small = '', dur = 1.4, img) { const m = $('#msg'), mi = $('#msgImg'); mi.hidden = !img; if (img) mi.src = 'assets/hr/' + img + '.png'; $('#msg .big').textContent = img ? '' : big; $('#msg .small').textContent = small; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('on', 'pop'); S.msgT = dur; }
   const tip = t => { $('#tip').textContent = t; };
   function lab(t) { const a = S.pts[t], b = S.pts[1 - t]; if (a >= 3 && b >= 3) return a === b ? 'Iguais' : a > b ? 'Vant.' : ''; return ['0', '15', '30', '40'][Math.min(a, 3)]; }
   function renderScore() {
@@ -572,22 +573,23 @@ RP.Match = (() => {
     S.st = 'dead'; S.t = 1.6; S.faults = 0; S.cheer = 1.3;
     const l = 1 - w; S.pts[w]++; gauge(w, 0.08); gauge(l, 0.04); S.cel = { t: w, k: 1.1 };
     fx(ball.x, ball.y, 0.6, FX.point, 1.8, 0.5);
-    let small = 'Ponto de ' + cfg.names[w];
+    let small = 'Ponto de ' + cfg.names[w], img = why === 'Ponto!' || why === 'Que rally!' ? 'tPONTO' : null;
+    if (img && w === S.srv && S.rally <= 1) img = 'tACE';
     if (S.pts[w] >= 4 && S.pts[w] - S.pts[l] >= 2) {
       S.games[w]++; S.pts = [0, 0]; S.srv = 1 - S.srv;
-      small = 'Game de ' + cfg.names[w] + '!';
+      small = 'Game de ' + cfg.names[w] + '!'; img = 'tGAME';
       if (S.games[w] >= cfg.games) {
         S.st = 'over'; S.win = w; S.t = 1; S.cel = { t: w, k: 1e9 }; renderScore();
         $('#gsm').hidden = !(w === 0 || cfg.p2);
         active().filter(q => q.team === w).forEach(q => { fx(q.x, q.y, 1.6, FX.victory, 3, 0.7); moment(q.x, q.y, q.ctl ? 3.4 : 2.75, 1, 1.1, 1e9); });
-        say(cfg.p2 ? (w === 0 ? 'Vitória do J1!' : 'Vitória do J2!') : w === 0 ? 'Vitória!' : 'Derrota', `${S.games[0]} a ${S.games[1]} · maior rally: ${Math.max(S.best, S.rally)} golpes`, 1e9);
+        say(cfg.p2 ? (w === 0 ? 'Vitória do J1!' : 'Vitória do J2!') : w === 0 ? 'Vitória!' : 'Derrota', `${S.games[0]} a ${S.games[1]} · maior rally: ${Math.max(S.best, S.rally)} golpes`, 1e9, w === 0 || cfg.p2 ? 'tWIN' : null);
         tip('A para continuar');
         if (w === 0 || cfg.p2) R.Audio.play('win');
         return;
       }
     }
     S.best = Math.max(S.best, S.rally);
-    sfx(w === 0 ? 990 : 220, 0.18, 0.06); say(why, small); renderScore();
+    sfx(w === 0 ? 990 : 220, 0.18, 0.06); say(why, small, 1.4, img); renderScore();
   }
   function fault() {
     S.faults++;

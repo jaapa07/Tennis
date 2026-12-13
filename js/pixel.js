@@ -236,10 +236,11 @@
   R.drawChar = drawChar;
   // Hand-drawn sprite sheets (assets/chars/<id>.png): 112px cells, 5 per row; cells 0-11 walk (0-1 front, 2-5 back,
   // 6-11 side facing left), 12-24 match poses. Standing height in px per sheet sets the size multiplier k.
-  R.SHEETS = { bia: 77, tuca: 78, lia: 76, pipo: 76, otavio: 76 };
-  const SC = 112, P0 = 12;
+  // id: [standing height px, cell px]; the 5 full sheets are hand-animated, the rest are built from front sprites (back view, racket poses)
+  R.SHEETS = {"leandro":[90,136],"nino":[90,136],"jade":[87,136],"sora":[86,136],"ivo":[87,136],"iara":[88,136],"fogareu":[89,136],"gael":[90,136],"oto":[88,136],"elis":[85,136],"tome":[69,136],"kenji":[74,136],"lis":[68,136],"vera":[69,136],"caio":[70,136],"vito":[75,136],"rosa":[69,136],"ze":[68,136],"coco":[76,136],"guarda":[72,136],"marta":[87,136],"bento":[90,136],"duda":[88,136],"zara":[86,136],"rafa":[85,136],"davi":[90,136],"teo":[74,136],"lurdes":[69,136],"nina":[88,136],"lojista":[85,136],"capita":[88,136],"tita":[86,136],"cinza":[90,136],"bruma":[89,136],"neblina":[69,136],"ravi":[90,136],"kai":[90,136],"noa":[90,136],"sombra":[68,136],"bel":[85,136],"toni":[70,136],"pepe":[74,136],"flor":[69,136],"lu":[68,136],"vigia":[72,136],"sentinela":[72,136],"breno":[88,136],"dina":[69,136],"gil":[70,136],"beto":[90,136],"mila":[86,136],"monge":[69,136],"ume":[88,136],"p2":[90,136],"p2b":[86,136],"nara":[88,136],"bia":[77,112],"tuca":[78,112],"lia":[76,112],"pipo":[76,112],"otavio":[76,112]};
+  const P0 = 12, POOL = Object.keys(R.SHEETS).filter(k => !['tuca', 'lia'].includes(k));
   function sheetChar(id) {
-    const img = new Image(), jobs = [];
+    const img = new Image(), jobs = [], SC = R.SHEETS[id][1];
     const fr = (i, flip) => {
       const c = document.createElement('canvas'); c.width = c.height = SC;
       const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
@@ -255,10 +256,12 @@
     for (let f = 0; f < 15; f++) { front[f] = act[f] || (f === 6 ? p(0) : stand); back[f] = act[f] || bk[f]; }
     img.onload = () => jobs.forEach(j => j());
     img.src = 'assets/chars/' + id + '.png';
-    return { walk, match: { front, back }, face: 'assets/chars/' + id + '_f.png', k: 0.89 * SC / R.SHEETS[id], sheet: true };
+    return { walk, match: { front, back }, face: 'assets/chars/' + id + '_f.png', k: 0.89 * SC / R.SHEETS[id][0], sheet: true };
   }
   const cache = {};
-  R.charCache = L => cache[L.id] || (cache[L.id] = R.SHEETS[L.id] ? sheetChar(L.id) : R.makeChar(L));
+  // looks without their own sprite (random ranking players) borrow one from the cast, picked by their id
+  const sheetOf = L => R.SHEETS[L.id] ? L.id : POOL[[...String(L.id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % POOL.length];
+  R.charCache = L => { const k = sheetOf(L); return cache[k] || (cache[k] = sheetChar(k)); };
 
   // ---------- vegetation ----------
   R.treeTex = (seed, kind = 0) => {
@@ -340,16 +343,21 @@
     b.outline(OUT);
     return b.tex();
   };
+  // crowd strip: three drawn fans (assets/hr/fan1-6) side by side, same 3:1 shape as the old procedural strip
+  const fanImgs = [1, 2, 3, 4, 5, 6].map(n => { const im = new Image(); im.src = 'assets/hr/fan' + n + '.png'; return im; });
   R.crowdTex = seed => {
-    const b = new R.Buf(48, 16), rn = R.seed(seed);
-    const skins = ['#f7d6b5', '#e8b48a', '#c98a5d', '#8d5a3b'], shirts = ['#ff5d4f', '#ffd23f', '#3aa0ff', '#ffffff', '#36c46e', '#8a5cf0', '#ff8a1e'], hairs = ['#2b1a12', '#ffcf3a', '#5a3a22', '#1b1b2a', '#c0c0d0'];
-    for (let i = 0; i < 8; i++) {
-      const x0 = i * 6, dy = Math.floor(rn() * 2), sk = skins[Math.floor(rn() * 4)];
-      b.rect(x0 + 1, 8 + dy, 5, 8 - dy, shirts[Math.floor(rn() * shirts.length)]);
-      b.rect(x0 + 2, 3 + dy, 3, 4, sk); b.rect(x0 + 2, 2 + dy, 3, 2, hairs[Math.floor(rn() * hairs.length)]);
-      if (rn() < 0.3) b.rect(x0, 4 + dy, 1, 4, sk);
-    }
-    return b.tex(true);
+    const rn = R.seed(seed), cv = document.createElement('canvas'); cv.width = 120; cv.height = 40;
+    const t = new THREE.CanvasTexture(cv); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping;
+    const pick = [0, 1, 2].map(() => fanImgs[Math.floor(rn() * 6)]), flip = [0, 1, 2].map(() => rn() < 0.5), all = [t];
+    t.clone = function () { const c = THREE.Texture.prototype.clone.call(this); all.push(c); return c; }; // clones share the canvas and refresh with it
+    const draw = () => {
+      if (!pick.every(im => im.complete && im.naturalWidth)) return;
+      const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 120, 40);
+      pick.forEach((im, i) => { g.save(); g.translate(i * 40 + 20, 40 - im.height); if (flip[i]) g.scale(-1, 1); g.drawImage(im, -im.width / 2, 0); g.restore(); });
+      all.forEach(x => { x.needsUpdate = true; });
+    };
+    pick.forEach(im => im.addEventListener('load', draw)); draw();
+    return t;
   };
   R.squareTex = () => { const b = new R.Buf(2, 2); b.rect(0, 0, 2, 2, '#ffffff'); return b.tex(); };
   // ambient critters (two-frame flaps) and a falling leaf

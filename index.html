@@ -63,6 +63,10 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .p{color:var(--sun);min-width:6ch;text-align:right}
 #msg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;font-family:"Press Start 2P",monospace;text-shadow:3px 3px 0 #06202a;opacity:0;transition:opacity .15s;width:92%}
 #msg.on{opacity:1}
+/* v24: Balão/Mergulho art carries its own label */
+.btns button.l{width:66px;height:40px;background-position:center;background-size:contain;align-self:center}.btns button.l span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (pointer:coarse) and (max-width:420px){.btns button.l{width:60px;height:36px}}
+#msgImg{display:block;margin:0 auto;height:clamp(40px,9vw,64px);image-rendering:pixelated;filter:drop-shadow(0 3px 0 #06202a)}
 #msg .big{font-size:clamp(18px,4vw,30px);color:#fff}
 #msg .small{font-size:clamp(10px,1.8vw,13px);color:var(--sun);margin-top:14px;line-height:1.6}
 #tip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:10px/1.5 "Press Start 2P",monospace;background:rgba(6,32,42,.82);padding:8px 12px;border-radius:6px;white-space:nowrap;pointer-events:none}
@@ -161,7 +165,8 @@ body[data-scene=world] #pauseBtn,body[data-mode=title] #pauseBtn{display:none}
 @media (max-width:380px){#hud{gap:6px;padding:6px 8px 6px 6px}#hud img{width:32px;height:32px}#xpbar{width:62px}#xpt{font-size:11px}#clock{font-size:7px}.tr{width:11px;height:13px}#trophies{gap:3px;padding:6px}#menuBtn{min-width:44px;padding:0 8px}}
 /* coins, banner, toast, tabs, items, map */
 #coinRow{display:flex;align-items:center;gap:6px;font:10px "Press Start 2P",monospace;color:var(--sun);margin-top:2px}
-.coin{width:10px;height:10px;border-radius:50%;background:var(--sun);box-shadow:inset -2px -2px 0 #c99a10}
+.coin{width:14px;height:14px;background:url(assets/hr/i_coin.png) center/contain no-repeat;image-rendering:pixelated}
+.ico{width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex:none;margin-right:8px}.item .ico+div{flex:1}.ico.s{width:16px;height:16px;margin:0 4px 0 0;vertical-align:middle}
 #banner{position:absolute;left:50%;top:18%;transform:translate(-50%,-8px);font-size:clamp(14px,3vw,22px);color:#fff;text-shadow:3px 3px 0 #06202a;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap}
 #banner.on{opacity:1;transform:translate(-50%,0)}
 #toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);font-size:10px;line-height:1.6;background:var(--sun);color:#0b2f3a;padding:8px 12px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100% - 24px);text-align:center}
@@ -284,7 +289,7 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
   </div>
   <div id="flash"></div>
   <button id="pauseBtn" class="panel" aria-label="Pausar">II</button>
-  <div id="msg"><img id="gsm" src="assets/hr/gsm.png" alt="" hidden><div class="big"></div><div class="small"></div></div>
+  <div id="msg"><img id="gsm" src="assets/hr/gsm.png" alt="" hidden><img id="msgImg" alt="" hidden><div class="big"></div><div class="small"></div></div>
   <div id="tip"></div>
 
   <section id="dialog" class="panel" hidden aria-live="polite">
@@ -322,7 +327,7 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
       <div id="cast" aria-hidden="true"></div>
       <div id="tOpts"></div>
       <div class="keys" id="tKeys"></div>
-      <div id="ver">versão 23</div>
+      <div id="ver">versão 24</div>
     </div>
   </section>
 
