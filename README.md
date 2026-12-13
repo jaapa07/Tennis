@@ -105,6 +105,11 @@ Projeto original: os personagens, nomes, arte e música foram criados para este 
 - **Vínculos**: cada parceira ou parceiro tem 5 níveis (Conhecidos, Colegas de treino, Amigos, Dupla afinada, Alma gêmea). Sobe jogando em dupla (+4 na vitória, +2 na derrota) e com presentes da loja (Suco +3, Bolo +8, Buquê +14), entregues na nova aba Vínculos do menu.
 - Cada nível deixa a dupla melhor em quadra (até +7,5% de velocidade e força e 30% menos erros); no nível 5 ela ensina um golpe especial em dupla, um para cada personagem (Sintonia, Foguete Duplo, Vendaval, Muro Duplo, Pôr do Sol, Faísca Dupla, Brasa Viva, Cinza Ardente, Véu de Névoa, Reflexo Real e Coroa Dupla).
 
+### Versão 26: câmeras durante a partida
+
+- Barra de câmeras na quadra, abaixo do botão de pausa: 2D, Alta, Perto e TV. Troca na hora, sem pausar, e a escolha fica salva.
+- Teclado: Q alterna a câmera durante a partida.
+
 ### Versão 25: mais sprites e cenário (3ª folha)
 
 - 23 personagens novos da 3ª folha substituem as variações recoloridas: Kai, Bento, Zara, Rafa, Lu, Cinza, Breno, Davi, Nina, Vito, Gil, Duda, Treinadora Marta, Tita, Pepe, Toni, Sombra, Téo, Beto, Capitã Maré, Bruma, Duque Ravi e Monge.

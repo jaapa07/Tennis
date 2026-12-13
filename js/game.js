@@ -340,6 +340,7 @@
       if (k2) { if ('udlr'.includes(k2) && k2.length === 1) held2[k2] = 1; press(k2, 2); }
       return;
     }
+    if (e.code === 'KeyQ' && scene === 'match' && !e.repeat) { const i = CAM_ORDER.indexOf(R.Match.cam); setCam(CAM_ORDER[(i + 1) % CAM_ORDER.length]); return; }
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') shift = 1;
     const m = KEYS[e.code], a = ACT[e.code];
     if (m || a) e.preventDefault();
@@ -1427,7 +1428,8 @@
   // pause overlay in matches: A continues, B (or the button) gives up
   let psel = 0;
   const CAM_ORDER = ['flat', 'alta', 'perto', 'tv'];
-  function setCam(m) { R.Match.setCam(m); try { localStorage.setItem('rally-cam', m); } catch (e) {} }
+  function setCam(m) { R.Match.setCam(m); try { localStorage.setItem('rally-cam', m); } catch (e) {} document.querySelectorAll('#camBar button').forEach(b => b.classList.toggle('on', b.dataset.cam === R.Match.cam)); }
+  document.querySelectorAll('#camBar button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); R.Audio.init(); setCam(b.dataset.cam); R.Audio.sfx(560, 0.05); if (R.Match.paused) renderPause(); b.blur(); }));
   function cycleCam() { const i = CAM_ORDER.indexOf(R.Match.cam); setCam(CAM_ORDER[(i + 1) % CAM_ORDER.length]); R.Audio.sfx(560, 0.05); renderPause(); }
   setCam((() => { try { return localStorage.getItem('rally-cam') || 'flat'; } catch (e) { return 'flat'; } })());
   function pausePress(k) {

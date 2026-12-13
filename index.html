@@ -207,6 +207,10 @@ body[data-mode=title] .pad{display:none!important}
 .btns .l{background:url(assets/hr/btnLob.png) center/contain no-repeat}
 .btns .dv{background-image:url(assets/hr/btnDive.png)}
 .dpad{background:url(assets/hr/dpad.png) center/contain no-repeat}.dpad button{background:transparent!important;color:transparent}
+#camBar{position:absolute;right:calc(10px + var(--sr));top:calc(66px + var(--st));display:flex;flex-direction:column;gap:4px;z-index:6}
+#camBar button{width:52px;height:26px;padding:0;font:7px "Press Start 2P",monospace;color:#d6ecff;background:rgba(24,28,72,.72);border:2px solid #4a5aa8;border-radius:6px}
+#camBar button.on{background:#1d48c8;border-color:#fff;color:#fff}
+body[data-scene=world] #camBar,body[data-mode=title] #camBar{display:none}
 #pauseBtn{background:url(assets/hr/btnPause.png) center/contain no-repeat;border:0;box-shadow:none;color:transparent;min-width:48px;height:48px}
 /* scoreboard styled after the championship scene reference: bright blue frame, games in a dark cell, points in a large yellow cell, tennis-ball serve marker */
 #score{border:3px solid #3a9cff;border-radius:10px;background:#0e1748;box-shadow:0 0 0 2px #070b2a,inset 0 0 0 2px #1d2a7a;padding:7px 9px}
@@ -290,6 +294,7 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
   </div>
   <div id="flash"></div>
   <button id="pauseBtn" class="panel" aria-label="Pausar">II</button>
+  <div id="camBar" role="group" aria-label="Câmera"><button data-cam="flat">2D</button><button data-cam="alta">Alta</button><button data-cam="perto">Perto</button><button data-cam="tv">TV</button></div>
   <div id="msg"><img id="gsm" src="assets/hr/gsm.png" alt="" hidden><img id="msgImg" alt="" hidden><div class="big"></div><div class="small"></div></div>
   <div id="tip"></div>
 
@@ -328,7 +333,7 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
       <div id="cast" aria-hidden="true"></div>
       <div id="tOpts"></div>
       <div class="keys" id="tKeys"></div>
-      <div id="ver">versão 25</div>
+      <div id="ver">versão 26</div>
     </div>
   </section>
 
