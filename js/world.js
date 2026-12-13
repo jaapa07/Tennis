@@ -394,7 +394,9 @@ RP.World = (() => {
     [[47.5, 40], [50.5, 42.5], [53.5, 40.5], [47, 46], [52, 47.5], [55.5, 45], [48.5, 23.5], [55.5, 24]].forEach(([x, z], i) => {
       const cc = ['#ff5d4f', '#ffd23f', '#3aa0ff', '#36c46e'][i % 4];
       { const u = new T3.Sprite(umbS); u.center.set(0.5, 0.03); u.scale.set(2.2 * R.HR_AS.umbrella, 2.2, 1); u.position.set(x, 0, z); scene.add(u); ur(); }
-      add(new T3.BoxGeometry(0.7, 0.04, 1.4), lam(['#ffffff', cc][i % 2]), x + 0.9, 0.03, z + 0.4);
+      { // striped beach towel with a fringe
+        const tb = new R.Buf(10, 20); tb.rect(0, 0, 10, 20, '#ffffff'); for (let k = 1; k < 19; k += 4) tb.rect(0, k, 10, 2, cc); tb.rect(0, 0, 10, 1, '#e8e2d0'); tb.rect(0, 19, 10, 1, '#e8e2d0'); tb.rect(0, 0, 1, 20, cc); tb.rect(9, 0, 1, 20, cc);
+        const tw = add(new T3.PlaneGeometry(0.75, 1.5), new T3.MeshBasicMaterial({ map: tb.tex() }), x + 0.9, 0.03, z + 0.4); tw.rotation.x = -Math.PI / 2; }
       blob(x + 0.4, z + 0.3, 1.8);
     });
     const mkBoat = (bx, bz) => {
@@ -424,13 +426,13 @@ RP.World = (() => {
     const plant = (m, x, y, sx, sy, sh) => { const s = new T3.Sprite(m); s.center.set(0.5, 0.02); sy *= 1.12; if (m.userData.as) sx = sy * m.userData.as; s.scale.set(sx, sy, 1); s.position.set(x, 0, y); scene.add(s); if (sh) blob(x, y - 0.05, sx * 0.8); };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const c = map[y][x];
-      if (c === 'T') plant(treeM[Math.floor(tr() * 6)], x + 0.5, y + 0.75, 2.3, 3.15, true);
-      if (c === 'N') plant(pineM[Math.floor(tr() * 2)], x + 0.5, y + 0.8, 1.8, 3.3, true);
-      if (c === 'P') plant(palmM[Math.floor(tr() * 2)], x + 0.5, y + 0.75, 2.8, 3.6, true);
+      if (c === 'T') plant(treeM[Math.floor(tr() * 6)], x + 0.5, y + 0.75, 2.3, 2.35, true);
+      if (c === 'N') plant(pineM[Math.floor(tr() * 2)], x + 0.5, y + 0.8, 1.8, 2.75, true);
+      if (c === 'P') plant(palmM[Math.floor(tr() * 2)], x + 0.5, y + 0.75, 2.8, 2.9, true);
     }
-    for (let x = -2; x < 58; x++) for (const y of [-2, -1]) plant(treeM[Math.floor(tr() * 6)], x + 0.5, y + 0.75, 2, 2.75, false);
-    for (let x = -2; x < 36; x++) for (const y of [H, H + 1]) plant(treeM[Math.floor(tr() * 6)], x + 0.5, y + 0.75, 2, 2.75, false);
-    for (let y = 0; y < H; y++) for (const x of [-2, -1]) plant((y > 13 ? pineM : treeM)[0], x + 0.5, y + 0.75, y > 13 ? 1.6 : 2, y > 13 ? 2.9 : 2.75, false);
+    for (let x = -2; x < 58; x++) for (const y of [-2, -1]) plant(treeM[Math.floor(tr() * 6)], x + 0.5, y + 0.75, 2, 2.4, false);
+    for (let x = -2; x < 36; x++) for (const y of [H, H + 1]) plant(treeM[Math.floor(tr() * 6)], x + 0.5, y + 0.75, 2, 2.4, false);
+    for (let y = 0; y < H; y++) for (const x of [-2, -1]) plant((y > 13 ? pineM : treeM)[0], x + 0.5, y + 0.75, y > 13 ? 1.6 : 2, y > 13 ? 2.6 : 2.4, false);
 
     ['talk', 'rival', 'shop'].forEach(k => { bubbleTx[k] = R.bubbleTex(k); });
     bubble = new T3.Sprite(new T3.SpriteMaterial({ map: bubbleTx.talk, alphaTest: 0.5 })); bubble.scale.set(0.8, 0.74, 1); bubble.visible = false; scene.add(bubble);
@@ -565,7 +567,7 @@ RP.World = (() => {
   // People and signs stand upright (a vertical plane facing the camera's side) rather than as camera-facing sprites:
   // a sprite leans back with the camera and its head went into the wall when someone stood by a house.
   // The camera looks down at 60°, so the plane is stretched by UP to keep the same look on screen.
-  const UP = 0.95 / Math.cos(PITCH), PERSON = new T3.PlaneGeometry(1, 1).translate(0, 0.45, 0), SIGNP = new T3.PlaneGeometry(1, 1).translate(0, 0.48, 0);
+  const UP = 0.95 / Math.cos(PITCH), CH = 1.75, PERSON = new T3.PlaneGeometry(1, 1).translate(0, 0.45, 0), SIGNP = new T3.PlaneGeometry(1, 1).translate(0, 0.48, 0);
   function ent(look, x, y, dir, ghost) {
     const e = { look, x, y, dir: dir || 'down', walk: 0, mv: false };
     if (ghost) {
@@ -575,7 +577,7 @@ RP.World = (() => {
     } else if (look) {
       e.tex = R.charCache(look);
       e.spr = new T3.Mesh(PERSON, new T3.MeshBasicMaterial({ map: e.tex.walk[e.dir][0], alphaTest: 0.5 }));
-      e.spr.scale.set(1.55 * (e.tex.k || 1), 1.55 * (e.tex.k || 1) * UP, 1);
+      e.spr.scale.set(CH * (e.tex.k || 1), CH * (e.tex.k || 1) * UP, 1);
       e.sh = blob(x, y, 0.8);
     } else {
       e.sign = true;
@@ -602,8 +604,8 @@ RP.World = (() => {
       const ph = Math.floor(e.walk * 9.2) % 8, f = e.mv ? STEP[ph] : 0;
       e.spr.material.map = e.tex.walk[e.dir][f];
       e.sh.position.set(e.x, 0.02, e.y);
-      if (e.mv) { lift = Math.abs(Math.sin(e.walk * 5.2 * Math.PI / 2)) * 0.065; e.spr.scale.set(1.55 * (e.tex.k || 1) * (1 - lift * 0.25), 1.55 * (e.tex.k || 1) * UP * (1 + lift * 0.25), 1); }
-      else { const br = Math.sin(t * 2.6 + e.x * 1.3) * 0.022; e.spr.scale.set(1.55 * (e.tex.k || 1) * (1 - br * 0.5), 1.55 * (e.tex.k || 1) * UP * (1 + br), 1); }
+      if (e.mv) { lift = Math.abs(Math.sin(e.walk * 5.2 * Math.PI / 2)) * 0.065; e.spr.scale.set(CH * (e.tex.k || 1) * (1 - lift * 0.25), CH * (e.tex.k || 1) * UP * (1 + lift * 0.25), 1); }
+      else { const br = Math.sin(t * 2.6 + e.x * 1.3) * 0.022; e.spr.scale.set(CH * (e.tex.k || 1) * (1 - br * 0.5), CH * (e.tex.k || 1) * UP * (1 + br), 1); }
       e.sh.scale.setScalar(1 - lift * 2);
     }
     e.spr.position.set(e.x, lift, e.y);
@@ -628,6 +630,8 @@ RP.World = (() => {
       defs.forEach(d => keep(Math.floor(d.x), Math.floor(d.y)));
       items.forEach(p => keep(Math.floor(p.x), Math.floor(p.y)));
       keep(22, 21);
+      // no trees right in front of a door (the start spot is at the academy's)
+      BLD.forEach(B => { const dx0 = Math.floor(B.x + B.w / 2), dy0 = Math.ceil(B.y + B.h); for (let dx = -2; dx <= 2; dx++) for (let dy = 0; dy <= 2; dy++) keep(dx0 + dx, dy0 + dy); });
       scatter(70, '.,', 'T'); scatter(55, 'de', 'N'); scatter(26, 'de', 'r'); scatter(24, 's', 'P');
       scatter(34, '.', 'P', 1, 73, 92); scatter(10, '.', 'T', 1, 73, 99); scatter(16, 'v', 'r', 0, 92, 99);
       scatter(70, 'n', 'N', 1, 73, 99); scatter(12, 'n', 'r', 1, 73, 99);
@@ -733,7 +737,7 @@ RP.World = (() => {
         if (bubbleK !== target.id + k) { bubbleK = target.id + k; bubbleT = 0; }
         bubbleT += dt; const pop = bubbleT < 0.22 ? Math.sin(bubbleT / 0.22 * Math.PI * 0.75) * 1.25 : 1;
         bubble.material.map = bubbleTx[k]; bubble.scale.set(0.8 * pop, 0.74 * pop, 1);
-        bubble.position.set(target.x, (target.ghost ? 1.3 : target.sign ? 2 : 2.45) + Math.sin(t * 5) * 0.06, target.y);
+        bubble.position.set(target.x, (target.ghost ? 1.3 : target.sign ? 2 : 2.7) + Math.sin(t * 5) * 0.06, target.y);
       } else bubbleK = '';
       // a ready rival notices you: "!" pops over their head once per visit
       if (!frozen && !bangOn) for (const n of npcs) {

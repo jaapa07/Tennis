@@ -105,6 +105,13 @@ Projeto original: os personagens, nomes, arte e música foram criados para este 
 - **Vínculos**: cada parceira ou parceiro tem 5 níveis (Conhecidos, Colegas de treino, Amigos, Dupla afinada, Alma gêmea). Sobe jogando em dupla (+4 na vitória, +2 na derrota) e com presentes da loja (Suco +3, Bolo +8, Buquê +14), entregues na nova aba Vínculos do menu.
 - Cada nível deixa a dupla melhor em quadra (até +7,5% de velocidade e força e 30% menos erros); no nível 5 ela ensina um golpe especial em dupla, um para cada personagem (Sintonia, Foguete Duplo, Vendaval, Muro Duplo, Pôr do Sol, Faísca Dupla, Brasa Viva, Cinza Ardente, Véu de Névoa, Reflexo Real e Coroa Dupla).
 
+### Versão 28: árvores no tamanho certo e personagens nítidos
+
+- Árvores, pinheiros e palmeiras menores, na proporção dos personagens; nenhuma árvore na frente das portas.
+- Personagens um pouco maiores no mundo.
+- O jogo desenha na densidade real da tela (até 2x), em vez de esticar uma imagem pequena: personagens, prédios e textos ficam nítidos no celular.
+- Toalhas listradas na praia.
+
 ### Versão 27: analógico e posição no saque
 
 - O direcional de toque virou um analógico: o manche segue o dedo e a velocidade cresce com a distância do centro (no mundo e na quadra).

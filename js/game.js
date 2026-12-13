@@ -1462,7 +1462,9 @@
   function fit() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
-    const ih = Math.round(Math.min(R.clamp(h * 0.66, 280, 540), Math.floor(1600 * h / w)));
+    // render near the screen's real pixel density so the hand-drawn sprites stay sharp (capped for weak phones)
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const ih = Math.round(Math.min(R.clamp(h * dpr, 280, 1500), Math.floor(2400 * h / w)));
     renderer.setSize(Math.round(ih * w / h), ih, false);
     R.World.fit(w / h); R.Match.fit(w / h);
   }
