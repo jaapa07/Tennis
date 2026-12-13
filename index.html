@@ -56,7 +56,7 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 #hint{position:absolute;right:12px;bottom:12px;font:9px/1.6 "Press Start 2P",monospace;color:var(--ink);background:rgba(6,32,42,.75);padding:7px 10px;border-radius:6px}
 
 /* match HUD */
-#score{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));padding:9px 11px;font:10px/1 "Press Start 2P",monospace;display:grid;grid-template-columns:26px 8px auto auto auto 40px;gap:9px 10px;align-items:center}
+#score{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));padding:9px 11px;font:10px/1 "Press Start 2P",monospace;display:grid;grid-template-columns:26px auto 11px auto auto 40px;gap:6px 7px;align-items:center}
 .sv{width:8px;height:8px;border-radius:50%}
 .sv.on{background:var(--sun)}
 .g{color:var(--muted);text-align:right}
@@ -202,6 +202,13 @@ body[data-mode=title] .pad{display:none!important}
 .btns .dv{background-image:url(assets/hr/btnDive.png)}
 .dpad{background:url(assets/hr/dpad.png) center/contain no-repeat}.dpad button{background:transparent!important;color:transparent}
 #pauseBtn{background:url(assets/hr/btnPause.png) center/contain no-repeat;border:0;box-shadow:none;color:transparent;min-width:48px;height:48px}
+/* scoreboard styled after the championship scene reference: bright blue frame, games in a dark cell, points in a large yellow cell, tennis-ball serve marker */
+#score{border:3px solid #3a9cff;border-radius:10px;background:#0e1748;box-shadow:0 0 0 2px #070b2a,inset 0 0 0 2px #1d2a7a;padding:7px 9px}
+#score .nm{color:#fff;padding:5px 7px;background:#16205a;border-radius:4px;white-space:nowrap}
+#score .g,#score .p{background:#16205a;border-radius:4px;padding:5px 6px;min-width:14px;text-align:center;color:#fff}
+#score .p{color:#ffd23f;font-size:12px;min-width:26px}
+#score .sv{width:11px;height:11px}
+#score .sv.on{background:radial-gradient(circle at 35% 35%,#f6ff9a,#c6e02a 55%,#7fa012);box-shadow:0 0 0 1px #2a3a10}
 #score .av{width:24px;height:24px;object-fit:cover;object-position:50% 8%;border-radius:4px;background:#2a3170;grid-row:span 1}
 #dface.hr{object-fit:cover;object-position:50% 6%;image-rendering:auto;background:#2a3170}
 #gsm{display:block;margin:0 auto 10px;width:min(300px,78%);image-rendering:pixelated}
@@ -246,8 +253,8 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
   <div id="toast" class="px" aria-live="polite"></div>
 
   <div id="score" class="panel" aria-live="polite">
-    <img class="av" id="av0" alt=""><span class="sv" id="s0"></span><span id="n0">Tuca e Lia</span><span class="g" id="g0">0</span><span class="p" id="p0">0</span><span class="spb" id="sp0" title="Especial"><i></i></span>
-    <img class="av" id="av1" alt=""><span class="sv" id="s1"></span><span id="n1">Rivais</span><span class="g" id="g1">0</span><span class="p" id="p1">0</span><span class="spb" id="sp1" title="Especial"><i></i></span>
+    <img class="av" id="av0" alt=""><span class="nm" id="n0">Tuca e Lia</span><span class="sv" id="s0"></span><span class="g" id="g0">0</span><span class="p" id="p0">0</span><span class="spb" id="sp0" title="Especial"><i></i></span>
+    <img class="av" id="av1" alt=""><span class="nm" id="n1">Rivais</span><span class="sv" id="s1"></span><span class="g" id="g1">0</span><span class="p" id="p1">0</span><span class="spb" id="sp1" title="Especial"><i></i></span>
   </div>
   <div id="flash"></div>
   <button id="pauseBtn" class="panel" aria-label="Pausar">II</button>
@@ -288,7 +295,7 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
       <div id="cast" aria-hidden="true"></div>
       <div id="tOpts"></div>
       <div class="keys" id="tKeys"></div>
-      <div id="ver">versão 17</div>
+      <div id="ver">versão 18</div>
     </div>
   </section>
 

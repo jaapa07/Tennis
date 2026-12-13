@@ -25,7 +25,7 @@ RP.Match = (() => {
   };
   const VENUE = {
     park: { ground: '#2f8a4a', sky: '#2a7a44' }, meadow: { ground: '#3d9a4a', sky: '#8fd0ff' },
-    arena: { ground: '#1d4f7a', sky: '#163e62' }, beach: { ground: '#f0d9a0', sky: '#8fd0ff' },
+    arena: { ground: '#58a83c', out: '#62b847', sky: '#3a7aa8' }, beach: { ground: '#f0d9a0', sky: '#8fd0ff' },
     mountain: { ground: '#2f6e40', sky: '#9fc8ef' }, volcano: { ground: '#3a2c2a', sky: '#7a5a58' },
     forest: { ground: '#2f5a4a', sky: '#a8bcc8' }, royal: { ground: '#1a2a5a', sky: '#121e44' }
   };
@@ -189,7 +189,7 @@ RP.Match = (() => {
     backdrop(forest, 'sc_temple', 80);
     ring(forest, pines, 30, 2.2, 4);
     // stadiums: Arena Ciano (blue) and Estádio Coroa (navy and gold)
-    const stadium = (name, c1, c2, flagsC) => {
+    const stadium = (name, c1, c2, flagsC, champ) => {
     const arena = venues[name] = new T3.Group();
     const standM = lam(c1), standM2 = lam(c2), ctex = [R.crowdTex(2), R.crowdTex(8), R.crowdTex(13)];
     for (let k = 0; k < 4; k++) {
@@ -200,16 +200,58 @@ RP.Match = (() => {
         const c = new T3.Mesh(new T3.PlaneGeometry(30, 1), new T3.MeshBasicMaterial({ map: t, alphaTest: 0.5 }));
         c.rotation.y = -sd * Math.PI / 2; pos(c, sd * (10.6 + k * 1.6), 0, h + 0.5); arena.add(c); crowd.push({ m: c, base: h + 0.5, k: k + (sd > 0 ? 4 : 0) });
       }
+      if (champ) continue; // the championship court has the illustrated back stand instead
       const bk = new T3.Mesh(new T3.BoxGeometry(24 + k * 3.2, h, 1.6), k % 2 ? standM : standM2); pos(bk, 0, -(17.6 + k * 1.6), h / 2); arena.add(bk);
       const t = ctex[k % 3].clone(); t.needsUpdate = true; t.repeat.set((24 + k * 3.2) / 3, 1);
       const c = new T3.Mesh(new T3.PlaneGeometry(24 + k * 3.2, 1), new T3.MeshBasicMaterial({ map: t, alphaTest: 0.5 })); pos(c, 0, -(17.6 + k * 1.6), h + 0.5); arena.add(c); crowd.push({ m: c, base: h + 0.5, k: k + 8 });
     }
+    if (champ) return;
     flagsC.forEach((col, i) => { const b = new T3.Mesh(new T3.BoxGeometry(5, 0.7, 0.1), lam(col)); pos(b, (i - 1) * 6, -16.7, 0.4); arena.add(b); });
     const bm = banner('RALLY', c2, flagsC[1] === '#ffffff' ? '#ffd23f' : '#ffffff'); sideBan(arena, -9.2, [-10, 0, 10], bm, 3.4, 0.9, 0.02); sideBan(arena, 9.2, [-10, 0, 10], bm, 3.4, 0.9, 0.02);
     };
-    stadium('arena', '#2c5f8f', '#244f78', ['#ff5d4f', '#ffd23f', '#36c46e']);
+    stadium('arena', '#2c5f8f', '#244f78', null, true);
     stadium('royal', '#2a2f6a', '#3a3f86', ['#ffd23f', '#ffffff', '#ffd23f']);
     backdrop(venues.arena, 'sc_stadium', 90); backdrop(venues.royal, 'sc_city', 70);
+    // Arena Ciano dressed after the championship scene reference: green surround, illustrated back stand with the
+    // TENNIS CHAMPIONSHIP sign, blue side walls with banners, LED scoreboard, floodlights, palms, flower beds,
+    // coolers, a parasol over the umpire and a low front wall
+    {
+      const g = venues.arena;
+      const bw = 26, bh = bw / R.HR_AS.champ_back, back = new T3.Mesh(new T3.PlaneGeometry(bw, bh), new T3.MeshBasicMaterial({ map: R.hr('champ_back') }));
+      pos(back, 0, -17.2, bh / 2 - 0.15); g.add(back);
+      const wallM = lam('#1f4fa8'), capM = lam('#e8f0ff');
+      for (const sd of [-1, 1]) { box(0.3, 30, 0.85, wallM, sd * 9.5, -1, 0.42, g); box(0.34, 30, 0.06, capM, sd * 9.5, -1, 0.87, g); }
+      const bm = banner('TENNIS', '#1f4fa8', '#ffffff'); sideBan(g, -9.5, [-11, -2, 7], bm, 3.6, 0.3, 0.9); sideBan(g, 9.5, [-11, -2, 7], bm, 3.6, 0.3, 0.9);
+      // flower beds: dark planter with a pixel texture of leaves and pink, white and yellow blossoms
+      const fb = new R.Buf(24, 8), fr = R.seed(11);
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 24; x++) { const q = fr(); fb.px(x, y, q < 0.12 ? '#ff7ab8' : q < 0.17 ? '#ffffff' : q < 0.21 ? '#ffd23f' : R.shade(R.rgb('#2f9a3a'), (fr() - 0.5) * 0.3)); }
+      const flowerM = new T3.MeshLambertMaterial({ map: fb.tex() }), potM = lam('#3a4a5a');
+      const bed = (x, y, w, d) => { box(w, d, 0.4, potM, x, y, 0.2, g); const t = new T3.Mesh(new T3.PlaneGeometry(w, d), flowerM); t.rotation.x = -Math.PI / 2; pos(t, x, y, 0.42); g.add(t); };
+      bed(-7.2, -16.2, 3, 0.8); bed(6.4, -16.2, 3, 0.8); bed(-8.4, 15.6, 2.4, 0.8); bed(8.4, 15.6, 2.4, 0.8);
+      [[-9.4, -16.4, 4.6], [11.6, -16.8, 4.8], [-9.9, 15.8, 3.8], [9.9, 15.8, 3.8], [-9.3, 9.5, 3], [9.3, -8.5, 3]].forEach(([x, y, h]) => prop(g, 'palm', x, y, h));
+      // coolers and a bench on the left, opposite the umpire; parasol over the chair
+      const coolM = lam('#f4f8ff'), lidM = lam('#2b62b8');
+      [-1.3, 1.3].forEach(y => { box(0.75, 0.55, 0.55, coolM, -8.4, y, 0.28, g); box(0.79, 0.59, 0.1, lidM, -8.4, y, 0.6, g); });
+      prop(g, 'bench', -8.6, 4, 0.9); prop(g, 'umbrella', 7.4, -0.5, 3.7);
+      // LED scoreboard on a post behind the right-hand corner
+      const sb = new R.Buf(48, 28);
+      for (let y = 0; y < 28; y++) for (let x = 0; x < 48; x++) sb.px(x, y, (x % 3 === 0 && y % 3 === 0) ? '#1d6a5a' : '#0a2438');
+      for (let y = 0; y < 28; y++) for (let x = 0; x < 48; x++) { const d = Math.hypot(x - 24, y - 14); if (d < 9) sb.px(x, y, Math.abs(Math.hypot(x - 15, y - 14) - 9) < 1 || Math.abs(Math.hypot(x - 33, y - 14) - 9) < 1 ? '#e8ff9a' : d < 8 ? '#9be03a' : '#6ab020'); }
+      const board = new T3.Group(); g.add(board); pos(board, 8.9, -15.2, 0);
+      box(0.25, 0.25, 4.2, lam('#5a6478'), 0, 0, 2.1, board); box(3.5, 0.3, 2.2, lam('#2a3040'), 0, 0, 5.1, board);
+      const scr = new T3.Mesh(new T3.PlaneGeometry(3.2, 1.9), new T3.MeshBasicMaterial({ map: sb.tex() })); pos(scr, 0, 0.17, 5.1); board.add(scr);
+      board.rotation.y = 0.3;
+      // floodlights: tall posts with a 3x2 lamp panel
+      const lb = new R.Buf(12, 8); for (let y = 0; y < 8; y++) for (let x = 0; x < 12; x++) lb.px(x, y, x % 4 && y % 4 ? '#fffbe8' : '#4a5060');
+      const lampM = new T3.MeshBasicMaterial({ map: lb.tex() }); lampM.userData.noTint = true;
+      [[-12.6, -17.5], [12.6, -17.5], [-13.2, 4], [13.2, 4]].forEach(([x, y]) => {
+        box(0.3, 0.3, 9, lam('#8a94a6'), x, y, 4.5, g); box(1.9, 0.35, 1.3, lam('#3a4050'), x, y, 9.3, g);
+        const l = new T3.Mesh(new T3.PlaneGeometry(1.7, 1.1), lampM); pos(l, x, y + 0.19, 9.3); g.add(l);
+      });
+      // low front wall with posts
+      box(26, 0.5, 0.7, lam('#2a4f8a'), 0, 17.2, 0.35, g); box(26, 0.56, 0.08, capM, 0, 17.2, 0.72, g);
+      for (let x = -12; x <= 12; x += 4) box(0.3, 0.6, 0.95, lam('#8aa0c0'), x, 17.2, 0.48, g);
+    }
     prop(venues.royal, 'trophy2', -8.6, -12, 1.4); prop(venues.arena, 'trophy', -8.6, -12, 1.1);
     Object.values(venues).forEach(g => { g.visible = false; scene.add(g); });
 
@@ -732,7 +774,7 @@ RP.Match = (() => {
       P[2].spd = c.p2 ? 4.4 + 0.15 * cfg.me2.v : 4.6 * c.ai.spd; P[3].spd = 4.7 * c.ai.spd;
       const s = SURF[c.surface], v = VENUE[c.venue] || VENUE.park;
       courtM.map = surfTex(c.surface); courtM.needsUpdate = true;
-      outM.color.set(s.out); lineM.color.set(s.line);
+      outM.color.set(v.out || s.out); lineM.color.set(s.line);
       Object.entries(venues).forEach(([k, g]) => { g.visible = k === (c.venue || 'park'); });
       groundM.color.set(v.ground); scene.background = new T3.Color(v.sky); scene.fog.color.set(v.sky);
       [groundM, outM, lineM].forEach(m => { m.userData.c0 = null; });

@@ -87,3 +87,7 @@ Projeto original: os personagens, nomes, arte e música foram criados para este 
 - Props do parque (bancos, postes, fonte, estátua, guarda-sóis, lixeira, bicicleta, troféus).
 - Cenários de fundo ilustrados atrás de cada quadra (cidade, praia, neve, templo, estádio).
 - Botões A/B/Balão/Mergulho, direcional e pausa com a arte do pack; faixa "Game, Set e Match!" e explosões nos especiais.
+
+### Cena do campeonato (versão 18)
+- A Arena Ciano segue a imagem de referência "Tennis Championship": entorno verde, arquibancada do fundo ilustrada com a faixa TENNIS CHAMPIONSHIP, muretas azuis com faixas TENNIS, telão, refletores, palmeiras, canteiros de flores, coolers, guarda-sol no juiz e mureta na frente.
+- Placar no estilo da referência: moldura azul, game em célula escura, pontos em amarelo e bolinha marcando quem saca.
