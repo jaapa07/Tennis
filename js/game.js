@@ -1269,7 +1269,8 @@
     $('#mStore').appendChild($('#mOpts')); // options row lives in a hidden store between renders
     $('#mTabs').innerHTML = TABS.map((t, i) => `<button class="${i === tab ? 'sel' : ''}" data-t="${i}"><img class="tico" src="assets/hr/${TAB_ICO[i]}.png" alt="">${t}</button>`).join('');
     $('#mTabs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { tab = +b.dataset.t; msel = 0; renderMenu(); }));
-    $('#mLv').textContent = `Nível ${st.lv} · ${st.xp}/${need(st.lv)} XP · ${st.coins} moedas · ${st.wins} vitórias em ${st.matches} partidas`;
+    $('#mLvl').textContent = 'Nv ' + st.lv; $('#mXp').style.width = Math.min(100, st.xp / need(st.lv) * 100) + '%';
+    $('#mLv').textContent = `${st.xp}/${need(st.lv)} XP · ${st.coins} moedas · ${st.wins} vitórias em ${st.matches} partidas`;
     const body = $('#mBody');
     if (tab === 0) {
       body.innerHTML = `<div id="mPts">${st.pts ? `Pontos livres: ${st.pts}` : 'Sem pontos livres. Jogue para subir de nível.'}</div>` +

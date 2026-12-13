@@ -268,6 +268,44 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
 #mTabs button{background:linear-gradient(150deg,#21485e,#122a40);border-color:#3a657b;transition:background .15s}#mTabs button.sel{background:#28536a;box-shadow:inset 0 -3px #ffe16b;color:#fff0a8}
 .item,.stat{background:linear-gradient(115deg,#193e52,#102d42);border:1px solid #42677b;margin-bottom:7px;box-shadow:inset 0 1px #ffffff14}.item.on,.stat.sel{border-color:#ffe16b;background:linear-gradient(115deg,#324f51,#193b4b)}.item button{background:linear-gradient(#2e6174,#1b4055)}
 #dialog{border-color:#9be8f6}#rTitle{color:#ffe16b;text-shadow:0 3px #0b1d30}#title .sub{letter-spacing:.15em;color:#a4e8ef}
+
+/* v31: game-style menu (scoreboard frame, avatar header, icon tab grid, brighter cards) */
+#tLogo{width:min(100%,330px);image-rendering:pixelated;display:block;margin:0 auto;filter:drop-shadow(0 6px 0 #0712308a)}
+#title h1{text-shadow:none}
+.modal{background:linear-gradient(170deg,#21359a 0%,#14206a 38%,#0c1546 100%);border:3px solid #d6ecff;border-radius:16px;box-shadow:0 0 0 3px #070c2c,inset 0 0 0 3px #1d48c8,0 18px 50px #000a;color:#eef4ff}
+#menu{padding:0 16px 16px}
+.mHead{background:linear-gradient(180deg,#24399f,#1a2a80);margin:0 -16px;padding:14px 16px 12px;border-bottom:3px solid #1d48c8;box-shadow:0 3px 0 #070c2c;justify-content:flex-start;gap:12px}
+#mFace{width:58px;height:58px;border-radius:10px;border:3px solid #d6ecff;box-shadow:0 0 0 2px #070c2c;background:#3a5bd8;image-rendering:pixelated;flex:none}
+.mWho{flex:1;min-width:0}
+.mHead h2{font-size:17px;color:#ffe16b;text-shadow:0 2px #c46a1c,0 4px #070c2c}
+#mLvl{font-size:10px;color:#fff;background:#e2453c;border:2px solid #fff;border-radius:6px;padding:3px 6px;vertical-align:4px;margin-left:4px;text-shadow:none;box-shadow:0 2px #070c2c}
+.mxp{display:block;height:10px;margin:8px 0 5px;background:#070c2c;border:2px solid #8fb3ff;border-radius:6px;overflow:hidden;max-width:240px}
+.mxp i{display:block;height:100%;background:linear-gradient(90deg,#7cf2a0,#2fd06a);box-shadow:inset 0 2px #ffffff60}
+#mLv{color:#b9cdfb;font-size:13px}
+#mClose{margin-left:auto;background:linear-gradient(#ff6a5a,#c9302a);border:3px solid #fff;color:#fff;border-radius:50%;box-shadow:0 3px #070c2c;font-size:12px}
+#mTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;top:86px;background:#13206a;margin:0 -16px;padding:10px 12px;border-bottom:2px solid #1d48c8}
+#mTabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 2px;min-height:58px;font:7px/1.2 "Press Start 2P",monospace;color:#cfe0ff;background:linear-gradient(#2b44b4,#1a2a86);border:2px solid #4d6fe0;border-radius:10px;box-shadow:0 3px #070c2c;text-align:center;overflow:hidden}
+#mTabs button .tico{width:26px;height:26px;margin:0}
+#mTabs button.sel{background:linear-gradient(#ffe878,#f4a92c);border-color:#fff;color:#3a1c00;box-shadow:0 3px #8d482d,0 0 0 2px #070c2c}
+.modal h3{font-size:11px;color:#fff;background:linear-gradient(90deg,#1d48c8,#1d48c800);border-left:4px solid #ffe16b;padding:7px 10px;border-radius:4px;margin:18px 0 9px;text-shadow:0 2px #070c2c}
+.item,.stat,#mRiv li{background:linear-gradient(115deg,#2a3fa8,#1a2878);border:2px solid #3e5cd0;border-radius:10px;box-shadow:0 3px #070c2c;color:#eef4ff}
+.item small,.stat small,.note,#mRiv li small{color:#b9cdfb}
+.item.on,.stat.sel{border-color:#ffe16b;background:linear-gradient(115deg,#3d4fb8,#26328a)}
+#mRiv li.ok{color:#ffe16b}#mRiv li.next{border-color:#ff6a5a;box-shadow:0 3px #070c2c,inset 0 0 0 1px #ff6a5a}
+.bar i{background:#070c2c}.bar i.on{background:linear-gradient(#ffe878,#f4a92c)}
+.stat button{background:linear-gradient(#ffe878,#f4a92c);border:2px solid #fff;color:#3a1c00;box-shadow:0 3px #8d482d}
+.stat button:disabled{background:#1a2878;border-color:#3e5cd0;color:#6f85d6;box-shadow:none;opacity:.6}
+.row button,.item button,.specs button,#pause button{background:linear-gradient(#3654c8,#22349a);border:2px solid #6b8cf0;color:#fff;border-radius:10px;box-shadow:0 3px #070c2c}
+.specs button.sel,#pause button.sel{background:linear-gradient(#ffe878,#f4a92c);border-color:#fff;color:#3a1c00;box-shadow:0 3px #8d482d}
+#mPts{color:#ffe16b}
+.modal::-webkit-scrollbar{width:8px}.modal::-webkit-scrollbar-thumb{background:#4d6fe0;border-radius:4px}
+#mBody .row.specs button.sel,#pause button.sel{background:linear-gradient(#ffe878,#f4a92c);border-color:#fff;color:#3a1c00;box-shadow:0 3px #8d482d}
+#title .box{background:linear-gradient(170deg,#21359aee 0%,#14206aee 45%,#0c1546f2 100%);border:3px solid #d6ecff;border-radius:18px;box-shadow:0 0 0 3px #070c2c,inset 0 0 0 3px #1d48c8,0 18px 50px #000a}
+#title .sub{color:#b9cdfb;text-shadow:0 2px #070c2c}
+#tOpts button{background:linear-gradient(#3654c8,#22349a);border:2px solid #6b8cf0;color:#fff;border-radius:12px;box-shadow:0 4px #070c2c}
+#tOpts button.sel,#tOpts button:hover{background:linear-gradient(#ffe878,#f4a92c);border-color:#fff;color:#3a1c00;box-shadow:0 4px #8d482d}
+#ver{color:#8fa6e8}
+@media (max-width:380px){#mTabs button{font-size:6px;min-height:52px}#mFace{width:48px;height:48px}}
 </style>
 </head>
 <body data-scene="world" data-mode="title">
@@ -308,8 +346,7 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
   </section>
 
   <section id="menu" class="panel modal" hidden>
-    <div class="mHead"><h2>Tuca</h2><button id="mClose" aria-label="Fechar menu">✕</button></div>
-    <div id="mLv"></div>
+    <div class="mHead"><img id="mFace" src="assets/chars/tuca_f.png" alt=""><div class="mWho"><h2>Tuca <span id="mLvl"></span></h2><span class="mxp"><i id="mXp"></i></span><div id="mLv"></div></div><button id="mClose" aria-label="Fechar menu">✕</button></div>
     <nav id="mTabs" aria-label="Seções do menu"></nav>
     <div id="mBody"></div>
     <div id="mStore" hidden><div class="row" id="mOpts"><button id="mMute">Som</button><button id="mAuto">Golpe automático</button><button id="mFull">Tela cheia</button><button id="mBuzz">Vibração</button><button id="mCam">Câmera</button><button id="mQual">Qualidade</button><button id="mReset">Apagar progresso</button></div></div>
@@ -331,12 +368,12 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
 
   <section id="title">
     <div class="box panel">
-      <h1>Rally Pixel<i class="tball" aria-hidden="true"></i></h1>
+      <h1><img id="tLogo" src="assets/hr/logo.png" alt="Rally Pixel"></h1>
       <div class="sub" id="tSub">Circuito Ciano</div>
       <div id="cast" aria-hidden="true"></div>
       <div id="tOpts"></div>
       <div class="keys" id="tKeys"></div>
-      <div id="ver">versão 30</div>
+      <div id="ver">versão 31</div>
     </div>
   </section>
 

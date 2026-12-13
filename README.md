@@ -105,6 +105,12 @@ Projeto original: os personagens, nomes, arte e música foram criados para este 
 - **Vínculos**: cada parceira ou parceiro tem 5 níveis (Conhecidos, Colegas de treino, Amigos, Dupla afinada, Alma gêmea). Sobe jogando em dupla (+4 na vitória, +2 na derrota) e com presentes da loja (Suco +3, Bolo +8, Buquê +14), entregues na nova aba Vínculos do menu.
 - Cada nível deixa a dupla melhor em quadra (até +7,5% de velocidade e força e 30% menos erros); no nível 5 ela ensina um golpe especial em dupla, um para cada personagem (Sintonia, Foguete Duplo, Vendaval, Muro Duplo, Pôr do Sol, Faísca Dupla, Brasa Viva, Cinza Ardente, Véu de Névoa, Reflexo Real e Coroa Dupla).
 
+### Versão 31: logo nova e menu reformulado
+
+- Ícone do app novo (raquetes cruzadas, bola e o nome RALLY PIXEL em pixel art) e logo nova na tela inicial.
+- Menu com moldura no estilo do placar: cabeçalho com retrato do Tuca, nível e barra de XP; abas em grade com ícones grandes; cartões e botões azuis com destaque dourado.
+- Tela inicial e pausa no mesmo visual.
+
 ### Versão 30: adversários sem névoa
 
 - Na câmera TV, a névoa de distância deixava os jogadores do outro lado claros, quase transparentes. Agora jogadores e bola ignoram a névoa, e ela só começa bem depois da quadra.
