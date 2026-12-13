@@ -14,14 +14,14 @@ RP.Match = (() => {
   };
   const isSp = k => k.startsWith('sp');
   const SURF = {
-    hard: { court: '#2c80e2', out: '#1f66c2', line: '#ffffff', e: 1, f: 1, name: 'Quadra dura' },
+    hard: { court: '#1f7ddc', out: '#1965b8', line: '#ffffff', e: 1, f: 1, name: 'Quadra dura' },
     clay: { court: '#c75a32', out: '#a8472a', line: '#fff6ea', e: 1.12, f: 0.86, dust: '#efb08a', name: 'Saibro' },
     grass: { court: '#34a44f', out: '#2a8a41', line: '#ffffff', e: 0.8, f: 1.05, name: 'Grama' },
     sand: { court: '#e2bf6a', out: '#cfa955', line: '#ffffff', e: 0.72, f: 0.8, dust: '#f6e8c0', name: 'Areia' },
     peak: { court: '#7a48c8', out: '#6236a8', line: '#ffffff', e: 1.04, f: 1.08, name: 'Quadra do Pico' },
     brasa: { court: '#b8432f', out: '#8f3324', line: '#ffe2a0', e: 1.14, f: 1.1, dust: '#5a4a48', name: 'Brasa' },
-    musgo: { court: '#5e9a72', out: '#4c8560', line: '#eaffef', e: 0.84, f: 0.88, dust: '#9fc8a8', name: 'Musgo' },
-    real: { court: '#2b3f9a', out: '#22337e', line: '#ffd23f', e: 0.96, f: 1.16, name: 'Tapete Real' }
+    musgo: { court: '#37a888', out: '#2b8a6f', line: '#f5faff', e: 0.84, f: 0.88, dust: '#9fc8a8', name: 'Musgo' },
+    real: { court: '#234a8a', out: '#1b3768', line: '#ffd23f', e: 0.96, f: 1.16, name: 'Tapete Real' }
   };
   const VENUE = {
     park: { ground: '#2f8a4a', sky: '#2a7a44' }, meadow: { ground: '#3d9a4a', sky: '#8fd0ff' },
@@ -35,11 +35,12 @@ RP.Match = (() => {
   let scene, cam, built = false, P, ball, S, cfg, done, aspectK = 1;
   let rain, netG, aimMk, paused = false, tint = new T3.Color(1, 1, 1), groundM, outM, courtM, lineM, venues = {}, crowd = [], parts = [], trail = [], hist = [], ballM, ballSh, landMk, smashMk, bounceMk, ballSpr = null, fxs = [], arrows = [], targets = [], machine, seaT;
   const surfCache = {};
-  // sprite sheets from the art pack (assets/pack): ball with seams in 4 colours x 8 spin frames, and 12x8 hit effects
+  // sprite sheets from the art packs (assets/pack): ball with seams (4 colours x 8 spin frames), 16 rows x 12 frames of hit
+  // effects, and 8x8 match moments (confetti, trophy, stars)
   const PACK = {}, packWait = [];
   function loadPack() {
     const L = new T3.TextureLoader();
-    [['ball', 'assets/pack/balls.png', 8, 4], ['fx', 'assets/pack/fx.png', 12, 8]].forEach(([k, url, c, r]) => L.load(url, t => {
+    [['ball', 'assets/pack/balls.png', 8, 4], ['fx', 'assets/pack/fx.png', 12, 16], ['mo', 'assets/pack/moments.png', 8, 8]].forEach(([k, url, c, r]) => L.load(url, t => {
       t.magFilter = t.minFilter = T3.NearestFilter; t.generateMipmaps = false; PACK[k] = { t, c, r };
       packWait.filter(w => w.k === k).forEach(w => w.fn());
     }));
@@ -224,9 +225,8 @@ RP.Match = (() => {
       ballSpr = new T3.Sprite(new T3.SpriteMaterial({ map: frameTex('ball'), alphaTest: 0.4 }));
       ballSpr.material.userData.noTint = true; ballSpr.scale.set(0.62, 0.62, 1); scene.add(ballSpr); ballM.visible = false;
     });
-    whenPack('fx', () => {
-      for (let i = 0; i < 14; i++) { const m = new T3.SpriteMaterial({ map: frameTex('fx'), transparent: true, depthWrite: false }); m.userData.noTint = true; const sp = new T3.Sprite(m); sp.visible = false; scene.add(sp); fxs.push({ sp, life: 0 }); }
-    });
+    const pool = k => () => { for (let i = 0; i < (k === 'fx' ? 18 : 12); i++) { const m = new T3.SpriteMaterial({ map: frameTex(k), transparent: true, depthWrite: false }); m.userData.noTint = true; const sp = new T3.Sprite(m); sp.visible = false; scene.add(sp); fxs.push({ sp, k, life: 0 }); } };
+    whenPack('fx', pool('fx')); whenPack('mo', pool('mo'));
     rain = R.makeRain(scene, 520, 44, 18);
     ball = { x: 0, y: 0, z: 1, vx: 0, vy: 0, vz: 0, ax: 0, bn: 0, last: 0, kind: 'top', serving: false, box: -1, netted: false, land: null, pow: 0 };
   }
@@ -240,16 +240,21 @@ RP.Match = (() => {
       p.s.material.color.set(color); p.s.visible = true;
     }
   }
-  // pack effects: row 1 contact burst, 3 dust, 4/5 power rings, 6 aura, 7 win sparkles
-  function fx(x, y, z, row, size = 1.2, dur = 0.32, frames = 12) {
-    const f = fxs.find(q => q.life <= 0); if (!f) return;
-    Object.assign(f, { x, y, z, row, size, dur, life: dur, frames }); f.sp.visible = true;
+  // pack effects (hit_effects rows): 0 clean contact, 1 heavy contact, 2 serve flash, 3 smash explosion, 4 slice curve,
+  // 5 topspin arc, 7 court dust, 8 slide dust, 9 electric power, 10 water splash, 11 sparkle, 12 score point,
+  // 13 perfect shot, 14 racket whoosh, 15 victory burst
+  const FX = { clean: 0, heavy: 1, serve: 2, smash: 3, slice: 4, top: 5, dust: 7, slide: 8, elec: 9, splash: 10, sparkle: 11, point: 12, perfect: 13, whoosh: 14, victory: 15 };
+  function fx(x, y, z, row, size = 1.2, dur = 0.32, frames = 12, k = 'fx', vz = 0) {
+    const f = fxs.find(q => q.life <= 0 && q.k === k); if (!f) return;
+    Object.assign(f, { x, y, z, row, size, dur, life: dur, frames, vz }); f.sp.visible = true;
   }
+  // match moments sheet (8 frames a row): 0 confetti, 1 trophy, 4 ring, 7 star
+  const moment = (x, y, z, row, size, dur, vz = 0) => fx(x, y, z, row, size, dur, 8, 'mo', vz);
   function stepFx(dt) {
     for (const f of fxs) {
       if (f.life <= 0) continue;
       if ((f.life -= dt) <= 0) { f.sp.visible = false; continue; }
-      const k = 1 - f.life / f.dur; setCell(f.sp.material.map, 'fx', Math.min(f.frames - 1, Math.floor(k * f.frames)), f.row);
+      const k = 1 - f.life / f.dur; setCell(f.sp.material.map, f.k, Math.min(f.frames - 1, Math.floor(k * f.frames)), f.row); f.z += (f.vz || 0) * dt;
       pos(f.sp, f.x, f.y, f.z); f.sp.scale.setScalar(f.size); f.sp.material.opacity = k > 0.75 ? (1 - k) * 4 : 1;
     }
   }
@@ -294,7 +299,7 @@ RP.Match = (() => {
       // the first bounce must always read as a bounce (slices on grass/sand, dive returns, rain) - never a dead roll
       if (b.bn === 0 && !b.netted) b.vz = Math.max(b.vz, b.kind === 'spG' ? 1.7 : 3); else if (b.vz < 0.6) b.vz = 0;
       b.vx *= Math.min(1, k.f * s.f * wf); b.vy *= Math.min(1, k.f * s.f * wf); b.bn++; b.ax = 0; ev = 1;
-      if (real) { b.squash = 0.12; if (S) S.bmk = { x: b.x, y: b.y, t: 0.4 }; fx(b.x, b.y, 0.15, 3, 1, 0.35); if (s.dust && !cfg.rain) spawn(b.x, b.y, 0.05, s.dust, 6, 1.6, 0.2); if (cfg.rain) spawn(b.x, b.y, 0.05, '#cfe3ff', 5, 1.4, 0.12); if (b.kind === 'spG') spawn(b.x, b.y, 0.05, '#dff8ff', 10, 1.2, 0.2); }
+      if (real) { b.squash = 0.12; if (S) S.bmk = { x: b.x, y: b.y, t: 0.4 }; fx(b.x, b.y, 0.15, cfg.rain ? FX.splash : FX.dust, 1.1, 0.35); if (s.dust && !cfg.rain) spawn(b.x, b.y, 0.05, s.dust, 6, 1.6, 0.2); if (cfg.rain) spawn(b.x, b.y, 0.05, '#cfe3ff', 5, 1.4, 0.12); if (b.kind === 'spG') spawn(b.x, b.y, 0.05, '#dff8ff', 10, 1.2, 0.2); }
     }
     return ev;
   }
@@ -335,8 +340,13 @@ RP.Match = (() => {
     if (!S.training && !serve) gauge(team, isSp(kind) ? 0 : 0.11 + power * 0.06);
     sfx(kind === 'sm' ? 880 : kind === 'sl' ? 520 : 660, 0.05 + power * 0.06);
     spawn(b.x, b.y, b.z, KIND[kind].c, 5 + Math.round(power * 10), 2.4);
-    { const vz = b.z + Math.min(b.z, 0.5) * 0.8 + 0.2; fx(b.x, b.y, vz, 1, serve ? 1.3 : 1.1 + power * 0.9, 0.26);
-      if (isSp(kind)) { fx(b.x, b.y, vz, 5, 3.2, 0.5); fx(b.x, b.y, vz, 6, 2.4, 0.6); } else if (power > 0.7 || kind === 'sm') fx(b.x, b.y, vz, 4, 2.2, 0.4); }
+    { const vz = b.z + Math.min(b.z, 0.5) * 0.8 + 0.2;
+      if (isSp(kind)) { fx(b.x, b.y, vz, FX.perfect, 3, 0.45); fx(b.x, b.y, vz, FX.elec, 2.6, 0.6); }
+      else if (kind === 'sm') fx(b.x, b.y, vz, FX.smash, 2.6, 0.4);
+      else if (serve) fx(b.x, b.y, vz, FX.serve, 1.5 + power, 0.3);
+      else if (power > 0.6) fx(b.x, b.y, vz, FX.heavy, 1.6 + power, 0.32);
+      else fx(b.x, b.y, vz, FX.clean, 1.2, 0.26);
+      if (kind === 'sl') fx(b.x, b.y, vz, FX.slice, 1.4, 0.35); else if (kind === 'lob') fx(b.x, b.y, vz, FX.whoosh, 1.4, 0.3); else if (kind === 'top' && power > 0.3) fx(b.x, b.y, vz, FX.top, 1.4, 0.35); }
     if (kind === 'sm' || power > 0.7) S.shake = 0.3;
     if (kind === 'sm' || power > 0.7 || isSp(kind)) S.hold = isSp(kind) ? 0.13 : 0.06;
     if (P.some(q => q.ctl && q.team === team)) R.buzz(isSp(kind) ? 45 : power > 0.7 || kind === 'sm' ? 22 : 10);
@@ -453,12 +463,14 @@ RP.Match = (() => {
   function endPoint(w, why) {
     S.st = 'dead'; S.t = 1.6; S.faults = 0; S.cheer = 1.3;
     const l = 1 - w; S.pts[w]++; gauge(w, 0.08); gauge(l, 0.04); S.cel = { t: w, k: 1.1 };
+    fx(ball.x, ball.y, 0.6, FX.point, 1.8, 0.5);
     let small = 'Ponto de ' + cfg.names[w];
     if (S.pts[w] >= 4 && S.pts[w] - S.pts[l] >= 2) {
       S.games[w]++; S.pts = [0, 0]; S.srv = 1 - S.srv;
       small = 'Game de ' + cfg.names[w] + '!';
       if (S.games[w] >= cfg.games) {
         S.st = 'over'; S.win = w; S.t = 1; S.cel = { t: w, k: 1e9 }; renderScore();
+        active().filter(q => q.team === w).forEach(q => { fx(q.x, q.y, 1.6, FX.victory, 3, 0.7); moment(q.x, q.y, q.ctl ? 3.4 : 2.75, 1, 1.1, 1e9); });
         say(cfg.p2 ? (w === 0 ? 'Vitória do J1!' : 'Vitória do J2!') : w === 0 ? 'Vitória!' : 'Derrota', `${S.games[0]} a ${S.games[1]} · maior rally: ${Math.max(S.best, S.rally)} golpes`, 1e9);
         tip('A para continuar');
         if (w === 0 || cfg.p2) R.Audio.play('win');
@@ -518,7 +530,7 @@ RP.Match = (() => {
         const k = p.spd * 2.7 * dt;
         p.x = clamp(p.x + p.dive.dx * k, -7, 7); p.y = p.team === 0 ? clamp(p.y + p.dive.dy * k, 0.7, 13.4) : clamp(p.y + p.dive.dy * k, -13.4, -0.7);
         if ((p.dive.t -= dt) <= 0) {
-          p.down = 0.6; p.dive.land = true;
+          p.down = 0.6; p.dive.land = true; fx(p.x, p.y, 0.2, FX.slide, 1.8, 0.4);
           const s = SURF[cfg.surface]; spawn(p.x, p.y, 0.05, cfg.rain ? '#cfe3ff' : s.dust || s.out, 9, 2.2, 0.16);
           sfx(150, 0.12, 0.08); if (p.ctl) R.buzz(28);
         }
@@ -639,7 +651,10 @@ RP.Match = (() => {
     }
     netG.position.z = S.net > 0 ? Math.sin(now / 25) * S.net * 0.12 : 0;
     // confetti for the winners
-    if (S.st === 'over' && (S.win === 0 || cfg.p2) && Math.random() < 0.08) fx(rnd(-6, 6), rnd(-4, 12), rnd(1, 4), 7, 1.8, 0.9);
+    if (S.st === 'over' && (S.win === 0 || cfg.p2)) {
+      if (Math.random() < 0.06) fx(rnd(-6, 6), rnd(-4, 12), rnd(1, 4), FX.sparkle, 1.8, 0.9);
+      if (Math.random() < 0.05) moment(rnd(-6, 6), rnd(-6, 12), rnd(2, 5), Math.random() < 0.5 ? 7 : 0, 1, 1.2, 1.5);
+    }
     if (S.st === 'over' && (S.win === 0 || cfg.p2) && Math.random() < 0.7) spawn(rnd(-8, 8), rnd(-6, 14), 7, ['#ff5d4f', '#ffd23f', '#36c46e', '#3aa0ff', '#ff9de2'][Math.floor(Math.random() * 5)], 1, 1.2, 0.2);
     const up = new T3.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
     arrows.forEach((a, i) => { const p = P.find(q => q.ctl === i + 1); a.visible = !!p; if (p) { const k = 2.75 + 0.08 * Math.sin(now / 200); a.position.set(p.x + up.x * k, up.y * k, p.y + up.z * k); } });
@@ -682,6 +697,7 @@ RP.Match = (() => {
     SURF, _dbg: () => ({ arrows, P, S, ball, cfg, sim: () => sim(ball) }), // read-only view for automated play tests
     start(c, cb) {
       if (!built) build();
+      fxs.forEach(f => { f.life = 0; f.sp.visible = false; });
       cfg = { partner: { spd: 1, err: 0.05, pow: 1 }, me2: { f: 5, v: 5, c: 5, s: 5 }, spec: [{ n: 'Raio Solar', k: 'spF' }, { n: 'Trovão', k: 'spT' }], hour: 12, rain: false, ...c };
       done = cb;
       const training = c.mode === 'training';
