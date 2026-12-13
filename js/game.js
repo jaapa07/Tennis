@@ -361,38 +361,43 @@
     if (a) { if (a === 'b') bHeld = 0; release(a); }
   });
   addEventListener('blur', () => { for (const k in held) held[k] = 0; for (const k in held2) held2[k] = 0; shift = bHeld = 0; });
-  // touch analog stick: the knob follows the thumb, speed grows with the distance from the centre
-  const dp = $('.dpad'), knob = dp.querySelector('.knob');
-  let dpId = null;
-  function dpSet(x, y) {
-    const r = dp.getBoundingClientRect(), R0 = r.width / 2, max = R0 * 0.62;
-    let dx = x - r.left - R0, dy = y - r.top - R0;
-    const d = Math.hypot(dx, dy); if (d > max) { dx *= max / d; dy *= max / d; }
-    knob.style.transform = `translate(${dx}px,${dy}px)`;
-    const nx = dx / max, ny = dy / max, m = Math.hypot(nx, ny), dead = 0.16;
-    const g = m < dead ? 0 : Math.min(1, (m - dead) / (1 - dead) * 1.15) / m;
-    held.an = 1; held.ax = nx * g; held.ay = ny * g;
-    const nv = { u: 0, d: 0, l: 0, r: 0 };
-    if (m > 0.45) {
-      const o = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
-      if ([-1, 0, 1].includes(o)) nv.r = 1; if ([3, 4, -4, -3].includes(o)) nv.l = 1;
-      if ([1, 2, 3].includes(o)) nv.d = 1; if ([-1, -2, -3].includes(o)) nv.u = 1;
+  // touch analog stick: the knob follows the thumb, speed grows with the distance from the centre.
+  // Player 2 gets a second pad, turned upside down at the top (2 players on one phone): screen-space input works for both.
+  function mkPad(root, H, who, flip) {
+    const dp = root.querySelector('.dpad'), knob = dp.querySelector('.knob');
+    let dpId = null;
+    function dpSet(x, y) {
+      const r = dp.getBoundingClientRect(), R0 = r.width / 2, max = R0 * 0.62;
+      let dx = x - r.left - R0, dy = y - r.top - R0;
+      const d = Math.hypot(dx, dy); if (d > max) { dx *= max / d; dy *= max / d; }
+      knob.style.transform = flip ? `translate(${-dx}px,${-dy}px)` : `translate(${dx}px,${dy}px)`;
+      const nx = dx / max, ny = dy / max, m = Math.hypot(nx, ny), dead = 0.16;
+      const g = m < dead ? 0 : Math.min(1, (m - dead) / (1 - dead) * 1.15) / m;
+      H.an = 1; H.ax = nx * g; H.ay = ny * g;
+      const nv = { u: 0, d: 0, l: 0, r: 0 };
+      if (m > 0.45) {
+        const o = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+        if ([-1, 0, 1].includes(o)) nv.r = 1; if ([3, 4, -4, -3].includes(o)) nv.l = 1;
+        if ([1, 2, 3].includes(o)) nv.d = 1; if ([-1, -2, -3].includes(o)) nv.u = 1;
+      }
+      for (const k of 'udlr') { if (nv[k] && !H[k]) press(k, who); H[k] = nv[k]; }
     }
-    for (const k of 'udlr') { if (nv[k] && !held[k]) press(k); held[k] = nv[k]; }
+    dp.addEventListener('pointerdown', e => { e.preventDefault(); dpId = e.pointerId; dp.classList.add('on'); try { dp.setPointerCapture(e.pointerId); } catch (er) {} dpSet(e.clientX, e.clientY); });
+    dp.addEventListener('pointermove', e => { if (e.pointerId === dpId) dpSet(e.clientX, e.clientY); });
+    const dpEnd = e => { if (e.pointerId !== dpId) return; dpId = null; dp.classList.remove('on'); knob.style.transform = ''; H.an = H.ax = H.ay = 0; for (const k of 'udlr') H[k] = 0; };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => dp.addEventListener(t, dpEnd));
+    dp.addEventListener('contextmenu', e => e.preventDefault());
+    root.querySelectorAll('.btns button').forEach(bt => {
+      const k = bt.dataset.k;
+      const dn = e => { e.preventDefault(); try { bt.setPointerCapture(e.pointerId); } catch (er) {} bt.classList.add('dn'); if (k === 'b' && who === 1) bHeld = 1; R.buzz(6); press(k, who); };
+      const up = () => { if (!bt.classList.contains('dn')) return; bt.classList.remove('dn'); if (k === 'b' && who === 1) bHeld = 0; release(k, who); };
+      bt.addEventListener('pointerdown', dn);
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => bt.addEventListener(t, up));
+      bt.addEventListener('contextmenu', e => e.preventDefault());
+    });
   }
-  dp.addEventListener('pointerdown', e => { e.preventDefault(); dpId = e.pointerId; dp.classList.add('on'); try { dp.setPointerCapture(e.pointerId); } catch (er) {} dpSet(e.clientX, e.clientY); });
-  dp.addEventListener('pointermove', e => { if (e.pointerId === dpId) dpSet(e.clientX, e.clientY); });
-  const dpEnd = e => { if (e.pointerId !== dpId) return; dpId = null; dp.classList.remove('on'); knob.style.transform = ''; held.an = held.ax = held.ay = 0; for (const k of 'udlr') held[k] = 0; };
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => dp.addEventListener(t, dpEnd));
-  dp.addEventListener('contextmenu', e => e.preventDefault());
-  document.querySelectorAll('.pad .btns button').forEach(bt => {
-    const k = bt.dataset.k;
-    const dn = e => { e.preventDefault(); try { bt.setPointerCapture(e.pointerId); } catch (er) {} bt.classList.add('dn'); if (k === 'b') bHeld = 1; R.buzz(6); press(k); };
-    const up = () => { if (!bt.classList.contains('dn')) return; bt.classList.remove('dn'); if (k === 'b') bHeld = 0; release(k); };
-    bt.addEventListener('pointerdown', dn);
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => bt.addEventListener(t, up));
-    bt.addEventListener('contextmenu', e => e.preventDefault());
-  });
+  mkPad($('.pad'), held, 1, false);
+  mkPad($('.pad2'), held2, 2, true);
 
   // ---------- UI helpers ----------
   let mode = 'title', scene = 'world', busy = false, matchCfg = null;
@@ -1111,7 +1116,7 @@
   const avatar = look => { const id = Object.keys(LOOK).find(k => LOOK[k] === look); return id && PORTRAIT[id] ? 'assets/hr/' + PORTRAIT[id] + '.png' : look ? R.charCache(look).face : ''; };
   let coinMark = null, bondNote = '';
   function enterMatch(c, cb, music) {
-    const story = !c.p2 && !c.cup && c.mode !== 'training', pa = st.partner, team = story && !c.singles && c.partner === PARTNERS[pa];
+    const story = !c.p2 && !c.cup && !c.quick && c.mode !== 'training', pa = st.partner, team = story && !c.singles && c.partner === PARTNERS[pa];
     if (story) c.pw = st.pwEq.filter(id => POWERS[id]);
     if (team) { const l = bondLv(pa) - 1, p0 = c.partner; c.partner = { ...p0, spd: p0.spd * (1 + 0.025 * Math.min(l, 3)), pow: p0.pow * (1 + 0.025 * Math.min(l, 3)), err: p0.err * (l >= 3 ? 0.7 : l >= 2 ? 0.8 : 1) }; }
     const cb0 = cb;
@@ -1126,7 +1131,7 @@
     fade(() => {
       setScene('match'); matchCfg = c;
       $('#av0').src = avatar(c.meLook); $('#av1').src = avatar(c.opp && c.opp[0]);
-      document.body.dataset.p2 = c.p2 ? '1' : '';
+      document.body.dataset.p2 = c.p2 || c.coop ? '1' : '';
       R.Match.start(c, cb);
       R.Audio.play(music || 'match');
     });
@@ -1247,14 +1252,17 @@
   }
   // 2-player exhibition from the title screen
   const COURTS2 = [['hard', 'park', 'Quadra dura · Parque'], ['grass', 'park', 'Grama · Parque'], ['clay', 'meadow', 'Saibro · Lago'], ['sand', 'beach', 'Areia · Praia'], ['peak', 'mountain', 'Pico · Montanha'], ['hard', 'arena', 'Arena Ciano'], ['brasa', 'volcano', 'Brasa · Vulcão'], ['musgo', 'forest', 'Musgo · Névoa'], ['real', 'royal', 'Estádio Coroa']];
-  let p2single = false;
+  let p2single = false, exPl = 2;
   function start2P(ci) {
     const [surface, venue] = COURTS2[ci], base = { f: 6, v: 6, c: 6, s: 6 };
     mode = 'play'; document.body.dataset.mode = 'play'; $('#title').hidden = true;
     const back2P = () => { mode = 'title'; titleSky = 0; document.body.dataset.mode = 'title'; $('#title').hidden = false; tview = 'main'; tsel = 0; renderTitle(); R.Audio.play('town'); };
-    enterMatch({ p2: true, singles: p2single, spec: [SPECS.fogo, rspec('p2')], hour: 14, me: base, me2: base, meLook: LOOK.tuca, partnerLook: LOOK.lia, opp: [LOOK.p2, LOOK.p2b], names: p2single ? ['J1 · Tuca', 'J2 · Rubi'] : ['J1 · Tuca e Lia', 'J2 · Rubi e Mel'], partner: PARTNERS.lia, surface, venue, games: 2, ai: { spd: 1, err: 0.05, pow: 1 }, auto: false }, res => {
+    const two = exPl === 2;
+    enterMatch({ p2: two, quick: true, singles: p2single, spec: [SPECS.fogo, rspec('p2')], hour: 14, me: base, me2: base, meLook: LOOK.tuca, partnerLook: LOOK.lia, opp: [LOOK.p2, LOOK.p2b],
+      names: two ? (p2single ? ['J1 · Tuca', 'J2 · Rubi'] : ['J1 · Tuca e Lia', 'J2 · Rubi e Mel']) : (p2single ? ['Tuca', 'Rubi'] : ['Tuca e Lia', 'Rubi e Mel']), partner: PARTNERS.lia, surface, venue, games: 2,
+      ai: two ? { spd: 1, err: 0.05, pow: 1 } : { spd: 0.95 * CUP_DM[cupSet.dif].spd, err: Math.min(0.3, 0.1 * CUP_DM[cupSet.dif].err), pow: 0.97 * CUP_DM[cupSet.dif].pow }, auto: false }, res => {
       if (res.forfeit) return fade(() => { matchCfg = null; document.body.dataset.p2 = ''; setScene('world'); back2P(); });
-      showResult(true, res.win ? 'Vitória do J1!' : 'Vitória do J2!', `<p>Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p>Exibição em ${COURTS2[ci][2]}</p>`, back2P);
+      showResult(two || res.win, two ? (res.win ? 'Vitória do J1!' : 'Vitória do J2!') : res.win ? 'Vitória!' : 'Derrota', `<p>Placar: <b>${res.games[0]} × ${res.games[1]}</b></p><p>Partida rápida em ${COURTS2[ci][2]}</p>`, back2P);
     }, venue === 'arena' || venue === 'royal' ? 'arena' : 'match');
   }
 
@@ -1433,15 +1441,15 @@
   // ---------- title ----------
   let tsel = 0, tview = 'main';
   function titleOpts() {
-    if (tview === '2p') return [['mode', p2single ? 'Modo: Simples 1×1' : 'Modo: Duplas']].concat(COURTS2.map((c, i) => [i, c[2]]), [['back', 'Voltar']]);
+    if (tview === '2p') return [['xpl', exPl === 2 ? 'Jogadores: 2 · J1 × J2' : 'Jogadores: 1 · contra CPU'], ['mode', p2single ? 'Modo: Simples 1×1' : 'Modo: Duplas']].concat(exPl === 1 ? [['cdif', 'Nível: ' + CUP_DIF[cupSet.dif]]] : [], COURTS2.map((c, i) => [i, c[2]]), [['back', 'Voltar']]);
     if (tview === 'cup') return [['cpl', cupSet.pl === 2 ? 'Jogadores: 2 (juntos)' : 'Jogadores: 1']].concat(cupSet.pl === 1 ? [['cmode', cupSet.single ? 'Modo: Simples' : 'Modo: Duplas']] : [], [['cdif', 'Nível: ' + CUP_DIF[cupSet.dif]], ['cgo', 'Começar torneio'], ['back', 'Voltar']]);
-    return (hasSave() ? [['cont', 'Continuar'], ['new', 'Novo jogo']] : [['new', 'Novo jogo']]).concat([['cup', 'Torneio Relâmpago'], ['2p', '2 jogadores']]);
+    return (hasSave() ? [['cont', 'Continuar'], ['new', 'Novo jogo']] : [['new', 'Novo jogo']]).concat([['cup', 'Torneio Relâmpago'], ['2p', 'Partida rápida']]);
   }
   function renderTitle() {
-    $('#tSub').textContent = tview === '2p' ? 'Exibição · escolha a quadra' : tview === 'cup' ? `Só por diversão · 3 partidas${cupWins() ? ` · troféus: ${cupWins()}` : ''}` : 'Circuito Ciano · Arquipélago Solar';
+    $('#tSub').textContent = tview === '2p' ? 'Partida rápida · escolha a quadra' : tview === 'cup' ? `Só por diversão · 3 partidas${cupWins() ? ` · troféus: ${cupWins()}` : ''}` : 'Circuito Ciano · Arquipélago Solar';
     $('#tOpts').innerHTML = titleOpts().map(([v, t], i) => `<button class="${i === tsel ? 'sel' : ''}" data-v="${v}">${t}</button>`).join('');
     $('#tOpts').querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { tsel = i; titlePress('a'); }));
-    $('#tKeys').innerHTML = tview === '2p' || (tview === 'cup' && cupSet.pl === 2) ? '<b>J1</b> WASD · F topspin · G slice · H balão · R mergulho<br><b>J2</b> setas · K topspin · L slice · O balão · P mergulho' : '<b>Setas/WASD</b> andar · <b>J</b> ou <b>Espaço</b> A · <b>K</b> B · <b>L</b> balão · <b>V</b> mergulho · <b>Esc</b> menu';
+    $('#tKeys').innerHTML = (tview === '2p' && exPl === 2) || (tview === 'cup' && cupSet.pl === 2) ? '<b>J1</b> WASD · F topspin · G slice · H balão · R mergulho<br><b>J2</b> setas · K topspin · L slice · O balão · P mergulho' : '<b>Setas/WASD</b> andar · <b>J</b> ou <b>Espaço</b> A · <b>K</b> B · <b>L</b> balão · <b>V</b> mergulho · <b>Esc</b> menu';
   }
   function titlePress(k) {
     const o = titleOpts();
@@ -1452,6 +1460,7 @@
     R.Audio.init();
     const v = o[tsel][0];
     if (v === '2p' || v === 'cup') { tview = v; tsel = 0; renderTitle(); return; }
+    if (v === 'xpl') { exPl = exPl === 1 ? 2 : 1; renderTitle(); return; }
     if (v === 'cpl') { cupSet.pl = cupSet.pl === 1 ? 2 : 1; renderTitle(); return; }
     if (v === 'cmode') { cupSet.single = !cupSet.single; renderTitle(); return; }
     if (v === 'cdif') { cupSet.dif = (cupSet.dif + 1) % 3; renderTitle(); return; }
@@ -1514,7 +1523,7 @@
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false });
   renderer.setPixelRatio(1);
   function fit() {
-    const w = stage.clientWidth, h = stage.clientHeight;
+    const w = cv.clientWidth || stage.clientWidth, h = cv.clientHeight || stage.clientHeight;
     if (!w || !h) return;
     // render near the screen's real pixel density so the hand-drawn sprites stay sharp; lower levels for weak phones
     const q = QUAL[qual], dpr = Math.min(window.devicePixelRatio || 1, q.d);
@@ -1522,7 +1531,7 @@
     renderer.setSize(Math.round(ih * w / h), ih, false);
     R.World.fit(w / h); R.Match.fit(w / h);
   }
-  const fitObs = new ResizeObserver(fit); fitObs.observe(stage);
+  const fitObs = new ResizeObserver(fit); fitObs.observe(stage); fitObs.observe(cv);
   let last = performance.now(), acc = 0, tt = 0, saveT = 0, skyT = 0;
   const DT = 1 / 60;
   let titleSky = 0;

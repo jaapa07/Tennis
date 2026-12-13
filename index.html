@@ -189,7 +189,6 @@ body[data-scene=match] #banner,body[data-scene=match] #toast,body[data-mode=titl
 .map i{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid #06202a}
 .map .me{background:var(--sun);animation:blink 1s steps(2) infinite}.map .rv{background:var(--coral)}
 #dchoices button.off{opacity:.5}
-body[data-p2="1"] .pad{display:none}
 body[data-mode=title] .pad{display:none!important}
 
 /* touch pad */
@@ -311,6 +310,20 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
 .cupB i{position:absolute;right:10px;top:8px;font:9px "Press Start 2P",monospace;font-style:normal}
 .cupB .now{border-color:#ffe16b}.cupB .ok{border-color:#7cf2a0}.cupB .ok i{color:#7cf2a0}.cupB .ko{border-color:#ff6a5a;opacity:.85}.cupB .ko i{color:#ff6a5a}
 .cupT{width:96px;image-rendering:pixelated;display:block;margin:4px auto 8px;animation:float 2.6s ease-in-out infinite}
+/* 2 players on one phone: player 2's pad sits upside down along the top edge */
+.pad2{display:none!important}
+@media (pointer:coarse){
+  body[data-p2="1"][data-scene=match] .pad2{display:block!important;position:absolute;left:0;right:0;top:0;height:calc(176px + var(--st));transform:rotate(180deg);z-index:7}
+  body[data-p2="1"][data-scene=match] .pad2 .dpad.stick{width:128px;height:128px}body[data-p2="1"][data-scene=match] .pad2 .dpad.stick .knob{width:56px;height:56px;margin:-28px 0 0 -28px}
+  .p2tag{position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);font:10px "Press Start 2P",monospace;color:#fff;background:#e2453c;border:2px solid #fff;border-radius:6px;padding:4px 7px;box-shadow:0 2px #070c2c}
+  body[data-p2="1"][data-scene=match] .pad:not(.pad2)::after{content:"J1";position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);font:10px "Press Start 2P",monospace;color:#fff;background:#1d48c8;border:2px solid #fff;border-radius:6px;padding:4px 7px;box-shadow:0 2px #070c2c}
+  body[data-p2="1"][data-scene=match] #gl{top:calc(232px + var(--st));height:calc(100% - 410px - var(--st) - var(--sb))}
+  body[data-p2="1"][data-scene=match] #stage{background:#14206a}
+  body[data-p2="1"][data-scene=match] #score{top:calc(180px + var(--st));left:50%;transform:translateX(-50%) scale(.8);transform-origin:50% 0}
+  body[data-p2="1"][data-scene=match] #pauseBtn{top:50%;right:calc(6px + var(--sr));transform:translateY(-50%)}
+  body[data-p2="1"][data-scene=match] #camBar{display:none}
+  body[data-p2="1"][data-scene=match] #tip{top:44%}
+}
 @media (max-width:380px){#mTabs button{font-size:6px;min-height:52px}#mFace{width:48px;height:48px}}
 </style>
 </head>
@@ -379,13 +392,18 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
       <div id="cast" aria-hidden="true"></div>
       <div id="tOpts"></div>
       <div class="keys" id="tKeys"></div>
-      <div id="ver">versão 32</div>
+      <div id="ver">versão 33</div>
     </div>
   </section>
 
   <div class="pad">
     <div class="dpad stick" aria-label="Analógico"><i class="knob"></i></div>
     <div class="btns"><button class="b" data-k="b" aria-label="B">B</button><button class="a" data-k="a" aria-label="A">A</button><button class="l" data-k="lob"><span>Balão</span></button><button class="l dv" data-k="dive"><span>Mergulho</span></button></div>
+  </div>
+  <div class="pad pad2" aria-label="Controles do jogador 2">
+    <div class="dpad stick" aria-label="Analógico J2"><i class="knob"></i></div>
+    <div class="btns"><button class="b" data-k="b" aria-label="B J2">B</button><button class="a" data-k="a" aria-label="A J2">A</button><button class="l" data-k="lob"><span>Balão</span></button><button class="l dv" data-k="dive"><span>Mergulho</span></button></div>
+    <div class="p2tag">J2</div>
   </div>
   <div id="fade"></div>
 </main>
