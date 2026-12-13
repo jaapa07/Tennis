@@ -396,6 +396,8 @@
       bt.addEventListener('contextmenu', e => e.preventDefault());
     });
   }
+  // touch screens get the on-screen pads even when the browser doesn't report a coarse pointer
+  document.body.dataset.touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 || 'ontouchstart' in window ? '1' : '';
   mkPad($('.pad'), held, 1, false);
   mkPad($('.pad2'), held2, 2, true);
 

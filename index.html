@@ -193,6 +193,7 @@ body[data-mode=title] .pad{display:none!important}
 
 /* touch pad */
 .pad{display:none}
+body[data-touch="1"] .pad{display:block}body[data-touch="1"] #hint{display:none}
 @media (pointer:coarse){.pad{display:block}#hint{display:none}#title .keys{display:none}#tip{bottom:auto;top:calc(80px + var(--st));white-space:normal;max-width:calc(100% - 24px);text-align:center}#dialog{bottom:180px}}
 .dpad{position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);z-index:7}
 .dpad [data-k=u]{grid-area:1/2}.dpad [data-k=l]{grid-area:2/1}.dpad [data-k=r]{grid-area:2/3}.dpad [data-k=d]{grid-area:3/2}
@@ -312,18 +313,16 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
 .cupT{width:96px;image-rendering:pixelated;display:block;margin:4px auto 8px;animation:float 2.6s ease-in-out infinite}
 /* 2 players on one phone: player 2's pad sits upside down along the top edge */
 .pad2{display:none!important}
-@media (pointer:coarse){
-  body[data-p2="1"][data-scene=match] .pad2{display:block!important;position:absolute;left:0;right:0;top:0;height:calc(176px + var(--st));transform:rotate(180deg);z-index:7}
-  body[data-p2="1"][data-scene=match] .pad2 .dpad.stick{width:128px;height:128px}body[data-p2="1"][data-scene=match] .pad2 .dpad.stick .knob{width:56px;height:56px;margin:-28px 0 0 -28px}
-  .p2tag{position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);font:10px "Press Start 2P",monospace;color:#fff;background:#e2453c;border:2px solid #fff;border-radius:6px;padding:4px 7px;box-shadow:0 2px #070c2c}
-  body[data-p2="1"][data-scene=match] .pad:not(.pad2)::after{content:"J1";position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);font:10px "Press Start 2P",monospace;color:#fff;background:#1d48c8;border:2px solid #fff;border-radius:6px;padding:4px 7px;box-shadow:0 2px #070c2c}
-  body[data-p2="1"][data-scene=match] #gl{top:calc(232px + var(--st));height:calc(100% - 410px - var(--st) - var(--sb))}
-  body[data-p2="1"][data-scene=match] #stage{background:#14206a}
-  body[data-p2="1"][data-scene=match] #score{top:calc(180px + var(--st));left:50%;transform:translateX(-50%) scale(.8);transform-origin:50% 0}
-  body[data-p2="1"][data-scene=match] #pauseBtn{top:50%;right:calc(6px + var(--sr));transform:translateY(-50%)}
-  body[data-p2="1"][data-scene=match] #camBar{display:none}
-  body[data-p2="1"][data-scene=match] #tip{top:44%}
-}
+  body[data-touch="1"][data-p2="1"][data-scene=match] .pad2{display:block!important;position:absolute;left:0;right:0;top:0;height:calc(176px + var(--st));transform:rotate(180deg);z-index:7}
+  body[data-touch="1"][data-p2="1"][data-scene=match] .pad2 .dpad.stick{width:128px;height:128px}body[data-p2="1"][data-scene=match] .pad2 .dpad.stick .knob{width:56px;height:56px;margin:-28px 0 0 -28px}
+  body[data-touch="1"] .p2tag{position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);font:10px "Press Start 2P",monospace;color:#fff;background:#e2453c;border:2px solid #fff;border-radius:6px;padding:4px 7px;box-shadow:0 2px #070c2c}
+  body[data-touch="1"][data-p2="1"][data-scene=match] .pad:not(.pad2)::after{content:"J1";position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);font:10px "Press Start 2P",monospace;color:#fff;background:#1d48c8;border:2px solid #fff;border-radius:6px;padding:4px 7px;box-shadow:0 2px #070c2c}
+  body[data-touch="1"][data-p2="1"][data-scene=match] #gl{top:calc(232px + var(--st));height:calc(100% - 410px - var(--st) - var(--sb))}
+  body[data-touch="1"][data-p2="1"][data-scene=match] #stage{background:#14206a}
+  body[data-touch="1"][data-p2="1"][data-scene=match] #score{top:calc(180px + var(--st));left:50%;transform:translateX(-50%) scale(.8);transform-origin:50% 0}
+  body[data-touch="1"][data-p2="1"][data-scene=match] #pauseBtn{top:50%;right:calc(6px + var(--sr));transform:translateY(-50%)}
+  body[data-touch="1"][data-p2="1"][data-scene=match] #camBar{display:none}
+  body[data-touch="1"][data-p2="1"][data-scene=match] #tip{top:44%}
 @media (max-width:380px){#mTabs button{font-size:6px;min-height:52px}#mFace{width:48px;height:48px}}
 </style>
 </head>
@@ -392,7 +391,7 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
       <div id="cast" aria-hidden="true"></div>
       <div id="tOpts"></div>
       <div class="keys" id="tKeys"></div>
-      <div id="ver">versão 33</div>
+      <div id="ver">versão 34</div>
     </div>
   </section>
 

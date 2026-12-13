@@ -105,6 +105,10 @@ Projeto original: os personagens, nomes, arte e música foram criados para este 
 - **Vínculos**: cada parceira ou parceiro tem 5 níveis (Conhecidos, Colegas de treino, Amigos, Dupla afinada, Alma gêmea). Sobe jogando em dupla (+4 na vitória, +2 na derrota) e com presentes da loja (Suco +3, Bolo +8, Buquê +14), entregues na nova aba Vínculos do menu.
 - Cada nível deixa a dupla melhor em quadra (até +7,5% de velocidade e força e 30% menos erros); no nível 5 ela ensina um golpe especial em dupla, um para cada personagem (Sintonia, Foguete Duplo, Vendaval, Muro Duplo, Pôr do Sol, Faísca Dupla, Brasa Viva, Cinza Ardente, Véu de Névoa, Reflexo Real e Coroa Dupla).
 
+### Versão 34: botões de toque sempre visíveis
+
+- O jogo detecta tela de toque também pelo número de toques do aparelho, não só pelo tipo de ponteiro: os botões aparecem em qualquer celular ou tablet, inclusive nas partidas de 2 jogadores.
+
 ### Versão 33: controles de toque para 2 jogadores e partida rápida
 
 - 2 jogadores no mesmo celular: o J2 ganha o próprio analógico e botões no topo da tela, de cabeça para baixo (cada um segura de um lado). A quadra encaixa entre os dois controles. Vale na Partida rápida (J1 × J2) e no Torneio Relâmpago com 2 jogadores.
