@@ -351,10 +351,12 @@ RP.Match = (() => {
     for (const t of [0, 1]) { $('#g' + t).textContent = S.games[t]; $('#p' + t).textContent = lab(t); $('#s' + t).classList.toggle('on', S.srv === t); }
     renderGauge();
   }
+  const pw = id => !!(cfg && cfg.pw && cfg.pw.includes(id));
   function renderGauge() {
     for (const t of [0, 1]) { const g = $('#sp' + t); g.hidden = !!S.training; g.firstElementChild.style.width = Math.round(S.sp[t] * 100) + '%'; g.classList.toggle('full', S.sp[t] >= 1); }
   }
   function gauge(t, k) {
+    if (t === 0) { if (pw('carga')) k *= 1.3; if (pw('virada') && S.games[0] < S.games[1]) k *= 2; }
     const was = S.sp[t] >= 1; S.sp[t] = Math.min(1, S.sp[t] + k); renderGauge();
     if (!was && S.sp[t] >= 1 && P.some(p => p.ctl && p.team === t)) { sfx(1480, 0.15, 0.05); if (S.st === 'play') tip((cfg.p2 ? (t ? 'J2: ' : 'J1: ') : '') + 'ESPECIAL pronto! Segure o golpe até carregar'); }
   }
@@ -392,10 +394,10 @@ RP.Match = (() => {
       const e = est(hu); if (e && e.t <= bt + 0.15) pick = null;
       // assisted positioning: when the ball will pass close to a human player, they drift to it on their own (only while no direction is held)
       // aim for the trajectory point that leaves the smallest gap to cover (reach included), within ~4 m
-      let best = null, gap = 1e9; const rc = 1.55 + 0.04 * stats(hu).c;
+      let best = null, gap = 1e9; const im = hu.team === 0 && pw('ima') ? 1.2 : 1, rc = (1.55 + 0.04 * stats(hu).c) * im;
       for (const s of sm) { if (!ok(s)) continue; const g = Math.hypot(s.x - hu.x, s.y - hu.y) - hu.spd * 0.9 * s.t - rc; if (g < gap) { gap = g; best = s; } if (g <= 0) break; }
       const goingOut = b.land && (Math.abs(b.land.x) > halfW() || Math.abs(b.land.y) > CL);
-      if (best && !goingOut && Math.hypot(best.x - hu.x, best.y - hu.y) < 4.2) hu.assist = { x: best.x, y: best.y + side(r) * 0.3 };
+      if (best && !goingOut && Math.hypot(best.x - hu.x, best.y - hu.y) < 4.2 * im) hu.assist = { x: best.x, y: best.y + side(r) * 0.3 };
     }
     if (pick) { pick.p.chase = true; pick.p.gx = pick.s.x; pick.p.gy = pick.s.y + side(r) * 0.25; pick.p.diveTry = bt >= 99 && Math.random() < 0.65; }
   }
@@ -439,7 +441,7 @@ RP.Match = (() => {
     if (p.off || S.st !== 'play' || b.last === p.team || b.bn >= 2 || (b.serving && b.bn < 1)) return false;
     if (Math.sign(b.y) !== side(p.team)) return false;
     if (p.down > 0) return false; // on the ground after a dive
-    const reach = (p.ctl ? 1.55 + 0.04 * stats(p).c : 1.25) + (p.dive ? 0.75 : 0);
+    const reach = (p.ctl ? (1.55 + 0.04 * stats(p).c) * (p.team === 0 && pw('ima') ? 1.2 : 1) : 1.25) + (p.dive ? 0.75 : 0);
     return Math.hypot(b.x - p.x, b.y - p.y) < reach && b.z < (p.dive ? 1.8 : p.ctl ? 2.9 : 2.4);
   }
   function humanShot(p, key, power, assist = false) {
@@ -468,7 +470,7 @@ RP.Match = (() => {
       dx = q.x - p.x; dy = q.y - p.y;
     }
     const d = Math.hypot(dx, dy) || 1;
-    p.dive = { t: 0.3, dx: dx / d, dy: dy / d }; p.prep = null;
+    p.dive = { t: p.team === 0 && pw('mergulho') ? 0.38 : 0.3, dx: dx / d, dy: dy / d }; p.prep = null;
     sfx(520, 0.08, 0.05); setTimeout(() => sfx(380, 0.1, 0.05), 60);
     if (p.ctl) R.buzz(18);
   }
@@ -781,7 +783,7 @@ RP.Match = (() => {
       const looks = [c.meLook, c.partnerLook, c.opp[0], c.opp[1]];
       P.forEach((p, i) => { p.tex = R.charCache(looks[i]); p.spr.material.map = p.tex.match.back[0]; p.off = (training && i > 0) || (c.singles && !p.back); p.ctl = 0; });
       P[0].ctl = 1; if (c.p2) P[2].ctl = 2;
-      P[0].spd = 4.4 + 0.15 * cfg.me.v; P[1].spd = 4.7 * cfg.partner.spd;
+      P[0].spd = (4.4 + 0.15 * cfg.me.v) * (pw('mola') ? 1.08 : 1); P[1].spd = 4.7 * cfg.partner.spd;
       P[2].spd = c.p2 ? 4.4 + 0.15 * cfg.me2.v : 4.6 * c.ai.spd; P[3].spd = 4.7 * c.ai.spd;
       const s = SURF[c.surface], v = VENUE[c.venue] || VENUE.park;
       courtM.map = surfTex(c.surface); courtM.needsUpdate = true;
@@ -795,7 +797,7 @@ RP.Match = (() => {
       machine.visible = training;
       $('#n0').textContent = c.names[0]; $('#n1').textContent = c.names[1];
       paused = false; $('#pause').hidden = true;
-      S = { intro: 1.6, hold: 0, camX: 0, sp: [0, 0], flash: 0, pts: [0, 0], games: [0, 0], srv: 0, faults: 0, st: 'wait', t: 1, srvP: null, idle: 0, win: -1, msgT: 0, rally: 0, best: 0, clock: 0, cheer: 0, shake: 0, toss: false };
+      S = { intro: 1.6, hold: 0, camX: 0, sp: [pw('largada') ? 0.5 : 0, 0], flash: 0, pts: [0, 0], games: [0, 0], srv: 0, faults: 0, st: 'wait', t: 1, srvP: null, idle: 0, win: -1, msgT: 0, rally: 0, best: 0, clock: 0, cheer: 0, shake: 0, toss: false };
       $('#msg').classList.remove('on');
       cam.position.set(0, 24 * aspectK, 23.5 * aspectK);
       if (training) {

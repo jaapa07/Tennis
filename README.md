@@ -99,3 +99,8 @@ Projeto original: os personagens, nomes, arte e música foram criados para este 
 - Árvores, palmeira, pinheiro, cerejeira e fonte sem fragmentos de recorte.
 - Resolução interna até 540 px de altura (meio-termo entre nitidez e desempenho no celular).
 - Mantidos da versão 18: a Arena Ciano do campeonato e o placar novo.
+
+### Versão 20: poderes e vínculos
+- **Loja de Poderes**: a Dona Cida (e as lojas das ilhas, em "Poderes e presentes") vende poderes permanentes com moedas: Carga Rápida (250), Largada Especial (300), Mergulho Longo (250), Pernas de Mola (300), Ímã de Bola (350), Virada (400) e Sorte Grande (450). Equipe até 2 no menu, em Equipamento; vínculo nível 3 com qualquer dupla dá +1 encaixe e nível 5 dá mais +1.
+- **Vínculos**: cada parceira ou parceiro tem 5 níveis (Conhecidos, Colegas de treino, Amigos, Dupla afinada, Alma gêmea). Sobe jogando em dupla (+4 na vitória, +2 na derrota) e com presentes da loja (Suco +3, Bolo +8, Buquê +14), entregues na nova aba Vínculos do menu.
+- Cada nível deixa a dupla melhor em quadra (até +7,5% de velocidade e força e 30% menos erros); no nível 5 ela ensina um golpe especial em dupla, um para cada personagem (Sintonia, Foguete Duplo, Vendaval, Muro Duplo, Pôr do Sol, Faísca Dupla, Brasa Viva, Cinza Ardente, Véu de Névoa, Reflexo Real e Coroa Dupla).

@@ -245,6 +245,12 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
 #msg .big{text-shadow:0 3px #12334b,0 6px #071728,0 0 20px #7ee8ff88}
 .pad button:active{transform:scale(.94)}
 @media(prefers-reduced-motion:reduce){#title h1,.tball,#msg.pop .big,#msg.pop .small{animation:none}#tOpts button{transition:none}}
+/* bonds tab: portrait, hearts, progress bar and gift buttons */
+.item.bond{align-items:flex-start;flex-wrap:wrap}.item.bond>div{flex:1 1 180px}.item.bond small{display:block}
+.hearts{font:16px/1 system-ui,sans-serif;color:#ff7ab8;letter-spacing:2px}.hearts s{text-decoration:none;color:#3a4a6a}
+.bface{width:44px;height:44px;border-radius:8px;object-fit:cover;object-position:50% 8%;background:#2a3170;flex:none}
+.bbar{display:block;height:8px;border-radius:4px;background:#06202a;margin:5px 0;overflow:hidden}.bbar i{display:block;height:100%;background:linear-gradient(90deg,#ff7ab8,#ffd23f)}
+.item .gifts{display:flex;gap:6px;flex-wrap:wrap}.item .gifts button{min-height:40px}
 /* championship menus */
 #mTabs button{background:linear-gradient(150deg,#21485e,#122a40);border-color:#3a657b;transition:background .15s}#mTabs button.sel{background:#28536a;box-shadow:inset 0 -3px #ffe16b;color:#fff0a8}
 .item,.stat{background:linear-gradient(115deg,#193e52,#102d42);border:1px solid #42677b;margin-bottom:7px;box-shadow:inset 0 1px #ffffff14}.item.on,.stat.sel{border-color:#ffe16b;background:linear-gradient(115deg,#324f51,#193b4b)}.item button{background:linear-gradient(#2e6174,#1b4055)}
@@ -315,7 +321,7 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
       <div id="cast" aria-hidden="true"></div>
       <div id="tOpts"></div>
       <div class="keys" id="tKeys"></div>
-      <div id="ver">versão 19</div>
+      <div id="ver">versão 20</div>
     </div>
   </section>
 

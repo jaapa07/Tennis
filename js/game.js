@@ -140,7 +140,19 @@
     vulcao: { n: 'Vulcão', k: 'spF', d: 'bola de fogo que explode no quique', by: 'fogareu' },
     bruma: { n: 'Bruma', k: 'spC', d: 'curva que some na névoa', by: 'neblina' },
     real: { n: 'Golpe Real', k: 'spT', d: 'pancada dourada, quique altíssimo', by: 'leandro' },
-    eclipse: { n: 'Eclipse', k: 'spG', d: 'bola escura que morre no chão', by: 'sombra' }
+    eclipse: { n: 'Eclipse', k: 'spG', d: 'bola escura que morre no chão', by: 'sombra' },
+    // team moves: unlocked at bond level 5 with that partner
+    b_lia: { n: 'Sintonia', k: 'spC', d: 'golpe em dupla com a Lia: curva longa e certeira', bond: 'lia' },
+    b_nino: { n: 'Foguete Duplo', k: 'spF', d: 'golpe em dupla com o Nino: bola de fogo pesada', bond: 'nino' },
+    b_zara: { n: 'Vendaval', k: 'spC', d: 'golpe em dupla com a Zara: curva rápida como o vento', bond: 'zara' },
+    b_rafa: { n: 'Muro Duplo', k: 'spG', d: 'golpe em dupla com o Rafa: bola que morre no chão', bond: 'rafa' },
+    b_davi: { n: 'Pôr do Sol', k: 'spT', d: 'golpe em dupla com o Davi: pancada que quica alto', bond: 'davi' },
+    b_teo: { n: 'Faísca Dupla', k: 'spF', d: 'golpe em dupla com o Téo: bola elétrica rapidíssima', bond: 'teo' },
+    b_tita: { n: 'Brasa Viva', k: 'spF', d: 'golpe em dupla com a Tita: fogo que acelera no quique', bond: 'tita' },
+    b_cinza: { n: 'Cinza Ardente', k: 'spT', d: 'golpe em dupla com o Cinza: pancada de veterano', bond: 'cinza' },
+    b_bruma: { n: 'Véu de Névoa', k: 'spG', d: 'golpe em dupla com a Bruma: some e morre baixinho', bond: 'bruma' },
+    b_kai: { n: 'Reflexo Real', k: 'spC', d: 'golpe em dupla com o Kai: curva de elite', bond: 'kai' },
+    b_noa: { n: 'Coroa Dupla', k: 'spT', d: 'golpe em dupla com o Noa: pancada dourada', bond: 'noa' }
   };
   const RSPEC = { marta: ['Saque Mestre', 'spT'], pipo: ['Bola Foguete', 'spF'], duda: ['Folha Seca', 'spC'], kenji: ['Gota de Gelo', 'spG'], iara: ['Onda Coral', 'spC'], bia: ['Faísca', 'spF'], otavio: ['Trovão Ciano', 'spT'], capita: ['Maré Alta', 'spT'], p2: ['Curva Rubi', 'spC'],
     gael: ['Labareda', 'spF'], jade: ['Chicote Jade', 'spC'], fogareu: ['Vulcão', 'spF'], lis: ['Garoa', 'spG'], oto: ['Bumerangue', 'spC'], neblina: ['Bruma', 'spC'],
@@ -196,6 +208,26 @@
     zen: { n: 'Colar Zen', slot: 'acc', price: 0, b: { c: 2, s: 1 }, d: '+2 Controle, +1 Saque', gift: true },
     rcoroa: { n: 'Raquete da Coroa', slot: 'racket', price: 0, b: { f: 2, c: 2 }, d: '+2 Força, +2 Controle', gift: true }
   };
+  // powers: bought with coins at the shops, equipped from the menu (2 slots, +1 at bond level 3, +1 at bond level 5)
+  const POWERS = {
+    carga: { n: 'Carga Rápida', price: 250, d: 'a barra de especial enche 30% mais rápido' },
+    largada: { n: 'Largada Especial', price: 300, d: 'começa cada partida com meia barra de especial' },
+    mergulho: { n: 'Mergulho Longo', price: 250, d: 'o mergulho vai mais longe' },
+    mola: { n: 'Pernas de Mola', price: 300, d: 'a Tuca corre 8% mais rápido' },
+    ima: { n: 'Ímã de Bola', price: 350, d: 'alcance 20% maior; a devolução assistida busca mais longe' },
+    virada: { n: 'Virada', price: 400, d: 'perdendo em games, a barra de especial enche em dobro' },
+    sorte: { n: 'Sorte Grande', price: 450, d: '+50% de moedas nas partidas' }
+  };
+  // gifts raise the bond with a partner (bought at the shops, given from the Vínculos tab)
+  const GIFTS = {
+    suco: { n: 'Suco de Laranja', price: 30, b: 3 },
+    bolo: { n: 'Bolo de Fubá', price: 70, b: 8 },
+    flores: { n: 'Buquê de Flores', price: 120, b: 14 }
+  };
+  const BOND = [0, 12, 30, 55, 90]; // bond points needed for levels 1 to 5
+  const BOND_N = ['Conhecidos', 'Colegas de treino', 'Amigos', 'Dupla afinada', 'Alma gêmea'];
+  const BOND_D = ['', '+2,5% de velocidade e força em quadra', 'erra 20% menos · +1 encaixe de poder (vale para qualquer dupla)', '+7,5% de velocidade e força · erra 30% menos', 'golpe especial em dupla · +1 encaixe de poder'];
+  const BOND_LINE = ['', 'Tô curtindo jogar com você, Tuca!', 'A gente já se entende só no olhar, né?', 'Eu sei pra onde você vai antes de você ir. Que dupla!', 'Inventei um golpe só nosso. Bora usar na próxima?'];
   const SHOP2 = ['rbrasa', 'vento', 'ouro', 'faixa'], SHOP3 = ['rreal', 'cometa', 'freal', 'tita2'];
   // golden seals hidden on both maps (Madame Lu collects them)
   const SELOS = [[5.5, 52.5], [14.5, 15.5], [57.5, 14.5], [44.5, 51.5], [2.5, 3.5], [55.5, 4.5], [27.5, 53.5], [15.5, 40.5],
@@ -256,7 +288,7 @@
   const fresh = () => ({ lv: 1, xp: 0, pts: 0, f: 3, v: 3, c: 3, s: 3, beat: {}, x: 22, y: 22.2, dir: 'down', champ: false, intro: false, wins: 0, matches: 0, auto: false,
     coins: 20, inv: [], eq: { racket: null, shoes: null, acc: null }, partner: 'lia', balls: [], quest: 0, train: 0, seen: {},
     spec: 'fogo', single: {}, cup: 0, cupWon: false, hour: 8, day: 1, wx: null, diff: 1, loss: {}, qNina: 0, cafe: [], cafeT: 0, qZe: 0, ze: {}, capita: false,
-    arch: false, ins: {}, liga: 0, ligaWon: false, rk: [], tour: null, titles: {}, best: 100, selos: [], lu: 0, ach: {}, qRosa: 0, pao: [], paoT: 0, qFlor: 0, flor: {}, qPepe: 0, autog: [], baus: [], dina: 0, gym: 0, gymDay: 0, quizDay: 0, cocoDay: 0, chaDay: 0, talkN: {} });
+    arch: false, ins: {}, liga: 0, ligaWon: false, rk: [], tour: null, titles: {}, best: 100, selos: [], lu: 0, ach: {}, qRosa: 0, pao: [], paoT: 0, qFlor: 0, flor: {}, qPepe: 0, autog: [], baus: [], dina: 0, gym: 0, gymDay: 0, quizDay: 0, cocoDay: 0, chaDay: 0, talkN: {}, pw: [], pwEq: [], bond: {}, gifts: {} });
   let st = fresh();
   const hasSave = () => { try { return !!localStorage.getItem(SAVE); } catch (e) { return false; } };
   const load = () => { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d && typeof d.lv === 'number') return { ...fresh(), ...d, eq: { ...fresh().eq, ...d.eq } }; } catch (e) {} return null; };
@@ -275,7 +307,13 @@
   const STATS = [['f', 'Força', 'golpes mais rápidos'], ['v', 'Velocidade', 'corre mais na quadra'], ['c', 'Controle', 'mira precisa e alcance maior'], ['s', 'Saque', 'saque forte e certeiro']];
   const rainNow = () => !!(st.wx && st.hour >= st.wx[0] && st.hour < st.wx[1]);
   const isNight = () => st.hour >= 20 || st.hour < 5.5;
-  const specsOwned = () => Object.keys(SPECS).filter(k => !SPECS[k].by || st.beat[SPECS[k].by] || (k === 'mare' && st.capita));
+  const bondPts = k => (st.bond && st.bond[k]) || 0;
+  const bondLv = k => BOND.filter(x => bondPts(k) >= x).length;
+  const bondMax = () => Math.max(...Object.keys(PARTNERS).map(bondLv));
+  const pwSlots = () => 2 + (bondMax() >= 3 ? 1 : 0) + (bondMax() >= 5 ? 1 : 0);
+  // returns the level reached when it goes up, else 0
+  function addBond(k, n) { const l0 = bondLv(k); st.bond[k] = Math.min(BOND[4], bondPts(k) + n); const l1 = bondLv(k); return l1 > l0 ? l1 : 0; }
+  const specsOwned = () => Object.keys(SPECS).filter(k => SPECS[k].bond ? bondLv(SPECS[k].bond) >= 5 : !SPECS[k].by || st.beat[SPECS[k].by] || (k === 'mare' && st.capita));
   const bonus = k => Object.values(st.eq).reduce((a, id) => a + ((id && ITEMS[id].b[k]) || 0), 0);
   const eff = () => { const o = {}; STATS.forEach(([k]) => { o[k] = R.clamp(st[k] + bonus(k), 1, 18); }); return o; };
 
@@ -492,10 +530,40 @@
     talk(say(id, line), () => { if (st.pao.length >= 3) { st.paoT = 0; toast('Pães entregues! Volte à Dona Rosa.'); } else toast(`Pão entregue! ${st.pao.length}/3`); });
     return true;
   }
+  // entry menu of every shop: equipment, powers or gifts
+  function shopMenu(who, hello, equip) {
+    talk([{ who, text: `${hello} Você tem ${st.coins} moedas. O que procura?`, choices: [{ t: 'Equipamento', v: 1 }, { t: 'Poderes', v: 2 }, { t: 'Presentes', v: 3 }, { t: 'Sair', v: 0 }] }], v => {
+      if (v === 1) equip(); else if (v === 2) powerShop(who, hello, equip); else if (v === 3) giftShop(who, hello, equip);
+    });
+  }
+  function powerShop(who, hello, equip) {
+    const opts = Object.keys(POWERS).map(id => { const p = POWERS[id], own = st.pw.includes(id); return { t: `${p.n} · ${own ? 'ok' : p.price}`, v: id, off: own || st.coins < p.price }; });
+    talk([{ who, text: `Poderes valem para sempre; preços em moedas. Equipe até ${pwSlots()} no menu, em Equipamento. Você tem ${st.coins} moedas.`, choices: opts.concat({ t: 'Voltar', v: 0 }) }], id => {
+      if (!id) return shopMenu(who, hello, equip);
+      const p = POWERS[id];
+      if (st.pw.includes(id) || st.coins < p.price) return talk(say(who, st.pw.includes(id) ? 'Você já tem esse poder!' : `Faltam ${p.price - st.coins} moedas.`), () => powerShop(who, hello, equip));
+      st.coins -= p.price; st.pw.push(id);
+      const eq = st.pwEq.length < pwSlots(); if (eq) st.pwEq.push(id);
+      R.Audio.sfx(1320, 0.1, 0.06); hud(); save();
+      talk(say(who, `${p.n}: ${p.d}. ${eq ? 'Já está equipado!' : 'Seus encaixes estão cheios: troque no menu, em Equipamento.'}`), () => powerShop(who, hello, equip));
+    });
+  }
+  function giftShop(who, hello, equip) {
+    const opts = Object.keys(GIFTS).map(id => { const g = GIFTS[id]; return { t: `${g.n.split(' ')[0]} · ${g.price}`, v: id, off: st.coins < g.price }; });
+    talk([{ who, text: `Presentes deixam a sua dupla mais unida: Suco +3, Bolo +8 e Buquê +14 de vínculo. Entregue pelo menu, na aba Vínculos. Você tem ${st.coins} moedas.`, choices: opts.concat({ t: 'Voltar', v: 0 }) }], id => {
+      if (!id) return shopMenu(who, hello, equip);
+      const g = GIFTS[id];
+      if (st.coins < g.price) return talk(say(who, `Faltam ${g.price - st.coins} moedas.`), () => giftShop(who, hello, equip));
+      st.coins -= g.price; st.gifts[id] = (st.gifts[id] || 0) + 1;
+      R.Audio.sfx(1320, 0.1, 0.06); hud(); save();
+      talk(say(who, `${g.n} embrulhado! Você tem ${st.gifts[id]}.`), () => giftShop(who, hello, equip));
+    });
+  }
   function shopOf(who, list, hello) {
     const opts = list.map(id => { const it = ITEMS[id], own = st.inv.includes(id); return { t: `${it.n} · ${own ? 'comprado' : it.price + ' moedas'}`, v: id, off: own || st.coins < it.price }; });
-    talk([{ who, text: `${hello} Você tem ${st.coins} moedas.`, choices: opts.concat({ t: 'Sair', v: 0 }) }], id => {
+    talk([{ who, text: `${hello} Você tem ${st.coins} moedas.`, choices: opts.concat({ t: 'Poderes e presentes', v: '_pw' }, { t: 'Sair', v: 0 }) }], id => {
       if (!id) return;
+      if (id === '_pw') return shopMenu(who, hello, () => shopOf(who, list, hello));
       const it = ITEMS[id];
       if (st.inv.includes(id) || st.coins < it.price) return talk(say(who, st.inv.includes(id) ? 'Você já tem esse!' : `Faltam ${it.price - st.coins} moedas.`), () => shopOf(who, list, hello));
       st.coins -= it.price; st.inv.push(id); if (!st.eq[it.slot]) st.eq[it.slot] = id;
@@ -705,7 +773,7 @@
         st.ze.tinta = 1; save(); R.Audio.sfx(990, 0.08);
         return talk(say('lojista', 'Tinta para o barco do Seu Zé? Esse homem... Pode levar, é presente. Diz que mandei um beijo!'), () => toast('Pegou: lata de tinta azul'));
       }
-      shopTalk();
+      shopMenu('lojista', 'Bem-vinda à Loja!', shopTalk);
     },
     capita: () => talkRival('capita'),
     ze() {
@@ -1032,7 +1100,20 @@
   // ---------- matches ----------
   // match HUD avatars: the art-pack portrait when the character has one, else the pixel face
   const avatar = look => { const id = Object.keys(LOOK).find(k => LOOK[k] === look); return id && PORTRAIT[id] ? 'assets/hr/' + PORTRAIT[id] + '.png' : look ? R.charCache(look).face : ''; };
+  let coinMark = null, bondNote = '';
   function enterMatch(c, cb, music) {
+    const story = !c.p2 && c.mode !== 'training', pa = st.partner, team = story && !c.singles && c.partner === PARTNERS[pa];
+    if (story) c.pw = st.pwEq.filter(id => POWERS[id]);
+    if (team) { const l = bondLv(pa) - 1, p0 = c.partner; c.partner = { ...p0, spd: p0.spd * (1 + 0.025 * Math.min(l, 3)), pow: p0.pow * (1 + 0.025 * Math.min(l, 3)), err: p0.err * (l >= 3 ? 0.7 : l >= 2 ? 0.8 : 1) }; }
+    const cb0 = cb;
+    cb = res => {
+      bondNote = ''; coinMark = story ? st.coins : null;
+      if (team && !res.forfeit) {
+        const up = addBond(pa, res.win ? 4 : 2);
+        if (up) bondNote = `<p class="up">Vínculo com ${NAME[pa]}: nível ${up} · ${BOND_N[up - 1]}!</p><p>${NAME[pa]}: “${BOND_LINE[up - 1]}”</p>` + (up === 5 ? `<p class="up">Novo golpe em dupla: ${SPECS['b_' + pa].n}! Escolha no menu, em Status.</p>` : '');
+      }
+      cb0(res);
+    };
     fade(() => {
       setScene('match'); matchCfg = c;
       $('#av0').src = avatar(c.meLook); $('#av1').src = avatar(c.opp && c.opp[0]);
@@ -1070,6 +1151,11 @@
   function gainXP(n) { let ups = 0; st.xp += n; while (st.xp >= need(st.lv)) { st.xp -= need(st.lv); st.lv++; st.pts += 3; ups++; } return ups; }
   let resultCb = null;
   function showResult(win, title, html, after) {
+    if (coinMark !== null) {
+      const got = st.coins - coinMark;
+      if (got > 0 && st.pwEq.includes('sorte')) { const extra = Math.round(got * 0.5); st.coins += extra; html += `<p class="xp">Sorte Grande: +${extra} moedas</p>`; }
+      html += bondNote; coinMark = null; bondNote = '';
+    }
     $('#rTitle').textContent = title; $('#rTitle').className = win ? 'win' : 'lose';
     $('#rBody').innerHTML = html.replace(/\+(\d+) (XP|moedas)/g, '+<span class="cnt" data-to="$1">0</span> $2'); $('#result').hidden = false;
     const t0 = performance.now(), cs = $('#rBody').querySelectorAll('.cnt');
@@ -1165,7 +1251,7 @@
 
   // ---------- menu (tabs) ----------
   let menuOpen = false, msel = 0, tab = 0;
-  const TABS = ['Status', 'Equipamento', 'Missões', 'Mapa', 'Opções', 'Ranking', 'Conquistas'];
+  const TABS = ['Status', 'Equipamento', 'Missões', 'Mapa', 'Opções', 'Ranking', 'Conquistas', 'Vínculos'];
   function bar(v, b) { return Array.from({ length: 18 }, (_, j) => `<i class="${j < v ? 'on' : j < v + b ? 'bn' : ''}"></i>`).join(''); }
   function renderMenu() {
     $('#mStore').appendChild($('#mOpts')); // options row lives in a hidden store between renders
@@ -1190,8 +1276,14 @@
         if (!own.length) rows.push('<p class="note">Nada ainda. Visite a Loja da Dona Cida.</p>');
         own.forEach(id => rows.push(`<div class="item${st.eq[slot] === id ? ' on' : ''}"><div><b>${ITEMS[id].n}</b><small>${ITEMS[id].d}</small></div><button data-id="${id}">${st.eq[slot] === id ? 'Tirar' : 'Equipar'}</button></div>`));
       });
+      const slots = pwSlots();
+      rows.push(`<h3>Poderes · ${st.pwEq.length} de ${slots} equipados</h3>`);
+      if (!st.pw.length) rows.push('<p class="note">Nenhum ainda. Compre na Loja, na opção Poderes.</p>');
+      st.pw.forEach(id => { const on = st.pwEq.includes(id), full = !on && st.pwEq.length >= slots; rows.push(`<div class="item${on ? ' on' : ''}"><div><b>${POWERS[id].n}</b><small>${POWERS[id].d}</small></div><button data-pw="${id}" ${full ? 'disabled' : ''}>${on ? 'Tirar' : full ? 'Cheio' : 'Equipar'}</button></div>`); });
+      if (st.pw.length) rows.push(`<p class="note">${slots < 4 ? 'Mais encaixes: vínculo nível 3 com alguém (+1) e nível 5 (+1).' : 'Todos os 4 encaixes liberados!'}</p>`);
       body.innerHTML = rows.join('');
-      body.querySelectorAll('.item button').forEach(b => b.addEventListener('click', () => { const it = ITEMS[b.dataset.id]; st.eq[it.slot] = st.eq[it.slot] === b.dataset.id ? null : b.dataset.id; R.Audio.sfx(990, 0.05); save(); renderMenu(); }));
+      body.querySelectorAll('[data-pw]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.pw; st.pwEq = st.pwEq.includes(id) ? st.pwEq.filter(x => x !== id) : st.pwEq.concat(id).slice(0, pwSlots()); R.Audio.sfx(990, 0.05); save(); renderMenu(); }));
+      body.querySelectorAll('.item button[data-id]').forEach(b => b.addEventListener('click', () => { const it = ITEMS[b.dataset.id]; st.eq[it.slot] = st.eq[it.slot] === b.dataset.id ? null : b.dataset.id; R.Audio.sfx(990, 0.05); save(); renderMenu(); }));
     } else if (tab === 2) {
       body.innerHTML = '<h3>Circuito Ciano</h3><ol id="mRiv">' + ALL.concat(st.qZe >= 2 ? ['capita'] : []).map(k => `<li class="${st.beat[k] ? 'ok' : rivalReady(k) ? 'next' : ''}"><span>${NAME[k]}</span><small>${k === 'capita' ? (st.capita ? 'vencida' : 'só à noite, na praia') : st.beat[k] ? 'vencido' + (st.single[k] ? ' · simples também' : '') : rivalReady(k) ? 'próximo desafio' : 'bloqueado'} · ${R.Match.SURF[RIVALS[k].surface].name}</small></li>`).join('') + '</ol>' +
         `<h3>Bolas da Dona Lurdes</h3><p class="note">${st.quest === 2 ? 'Concluída! Você ganhou os Tênis Nuvem.' : st.quest === 1 ? `Achadas: ${st.balls.length} de 6. Leve todas para a casa dela, ao lado da Academia.` : st.balls.length ? `Você achou ${st.balls.length} bolas antigas. Quem será a dona?` : 'Converse com a Dona Lurdes, na casinha roxa ao lado da Academia.'}</p>` +
@@ -1222,6 +1314,21 @@
           `<h3>Torneios</h3><ol id="mRiv">${TOURS.map(t => `<li class="${st.titles[t.id] ? 'ok' : tourOpen(t) ? 'next' : ''}"><span>${t.n}</span><small>${TIERS[t.t].n} · ${R.Match.SURF[t.surface].name}${t.dbl ? ' · duplas' : ''} · ${st.titles[t.id] ? `${st.titles[t.id]} título${st.titles[t.id] > 1 ? 's' : ''}` : tourOpen(t) ? 'aberto' : t.arch && !st.arch ? 'visite o Arquipélago' : `até o nº ${TIERS[t.t].need}`}</small></li>`).join('')}</ol>` +
           `<p class="note">Inscrições com a Locutora Bel: na porta da Arena Ciano ou no Estádio Coroa.</p>`;
       }
+    } else if (tab === 7) {
+      const gifts = Object.keys(GIFTS).filter(g => st.gifts[g] > 0);
+      body.innerHTML = `<p class="note">Jogar em dupla aumenta o vínculo (+4 na vitória, +2 na derrota). Presentes da Loja também. ${gifts.length ? 'Seus presentes: ' + gifts.map(g => `${GIFTS[g].n} ×${st.gifts[g]}`).join(', ') + '.' : 'Você não tem presentes.'}</p>` +
+        unlockedPartners().map(k => {
+          const lv = bondLv(k), pts = bondPts(k), next = BOND[lv], pc = lv >= 5 ? 100 : Math.round((pts - BOND[lv - 1]) / (next - BOND[lv - 1]) * 100);
+          const perks = BOND_D.slice(1, lv).filter(Boolean).join(' · ');
+          return `<div class="item bond${st.partner === k ? ' on' : ''}"><img class="bface" src="${avatar(LOOK[k])}" alt=""><div><b>${NAME[k]} · nível ${lv}</b><span class="hearts" aria-label="${lv} de 5">${'♥'.repeat(lv)}<s>${'♥'.repeat(5 - lv)}</s></span><small>${BOND_N[lv - 1]}${st.partner === k ? ' · sua dupla' : ''} · ${lv >= 5 ? 'vínculo máximo' : `${pts}/${next} para o nível ${lv + 1}`}</small><i class="bbar"><i style="width:${pc}%"></i></i><small>${perks || 'Próximo: ' + BOND_D[1]}${lv < 5 && perks ? ' · próximo: ' + BOND_D[lv] : ''}</small></div>` +
+            `<span class="gifts">${gifts.map(g => `<button data-gift="${g}" data-to="${k}" ${lv >= 5 ? 'disabled' : ''} aria-label="Dar ${GIFTS[g].n} para ${NAME[k]}">${GIFTS[g].n.split(' ')[0]}</button>`).join('')}</span></div>`;
+        }).join('') + '<p class="note">Troque de dupla com a Treinadora Marta ou com a Dona Rosa, na Pousada.</p>';
+      body.querySelectorAll('[data-gift]').forEach(b => b.addEventListener('click', () => {
+        const g = b.dataset.gift, k = b.dataset.to; if (!(st.gifts[g] > 0)) return;
+        st.gifts[g]--; const up = addBond(k, GIFTS[g].b); save(); R.Audio.sfx(1175, 0.08, 0.05);
+        toast(up ? `${NAME[k]}: vínculo nível ${up}! ${BOND_LINE[up - 1]}` : `${NAME[k]} adorou o ${GIFTS[g].n.toLowerCase()}! +${GIFTS[g].b} de vínculo`);
+        renderMenu();
+      }));
     } else if (tab === 6) {
       const n = ACH.filter(a => st.ach[a[0]]).length;
       body.innerHTML = `<h3>Conquistas: ${n} de ${ACH.length}</h3><ol id="mRiv">${ACH.map(([id, nm, d, c]) => `<li class="${st.ach[id] ? 'ok' : ''}"><span>${st.ach[id] ? '★ ' : ''}${id === 'sombra' && !st.ach[id] ? '???' : nm}</span><small>${d} · ${c} moedas</small></li>`).join('')}</ol>`;
