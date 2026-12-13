@@ -729,17 +729,24 @@ RP.Match = (() => {
       if (p.off) continue;
       const set = p.team === 1 ? p.tex.match.front : p.tex.match.back;
       const step = [1, 4, 0, 5, 2, 5, 0, 4][Math.floor(p.walk * 8.4) % 8];
-      const f = p.dive ? 9 : S.cel && S.cel.t === p.team ? 8 : S.toss && S.srvP === p ? 7 : p.sw > 0.12 ? 3 : p.sw > 0 ? 10 : p.prep ? 6 : p.mv ? step : 0;
+      let f = p.dive ? 9 : S.cel && S.cel.t === p.team ? 8 : S.toss && S.srvP === p ? 7 : p.sw > 0.12 ? 3 : p.sw > 0 ? 10 : p.prep ? 6 : p.mv ? step : 0;
+      if (p.tex.sheet) {
+        // sheet characters: forehand or backhand by the ball's side when the swing starts, overhead for serves and high balls, slump on a lost match
+        if (p.sw > 0) { if (!p.hand) p.hand = S.srvP === p && !S.rally ? 14 : b.z > 2.3 ? 12 : b.x < p.x - 0.2 ? 11 : 3; if (f === 3 || f === 10) f = p.hand === 3 ? f : p.hand; }
+        else p.hand = 0;
+        if (S.st === 'over' && S.win >= 0 && S.win !== p.team) f = 13;
+      }
       p.spr.material.map = set[f];
       // hop when the team wins a point, swing punch, running bob, idle breathing
       let lift = p.mv && f === 0 ? 0.07 : 0, sx = 2.5, sy = 2.5;
       if (S.cel && S.cel.t === p.team) lift = Math.abs(Math.sin((now / 1000) * 9 + (p.back ? 0 : 1.2))) * 0.45;
       if (p.sw > 0.12) { const k = 1 + (p.sw - 0.12) * 0.9; sx *= k; sy *= k; }
       else if (!p.mv) { const br = Math.sin(now / 380 + p.x) * 0.025; sx *= 1 - br * 0.5; sy *= 1 + br; }
+      if (p.tex.k) { sx *= p.tex.k; sy *= p.tex.k; if (p.dive && (p.dive.dx || 0) < 0) sx = -sx; }
       p.spr.scale.set(sx, sy, 1);
       // dive: the sprite tilts toward the dive direction (screen x), then lies on the ground
       const dv = p.dive, lean = dv ? -Math.sign(dv.dx || 1) * Math.min(1, Math.abs(dv.dx) * 1.5 + 0.35) : 0;
-      p.spr.material.rotation = !dv ? 0 : p.down > 0 ? lean * 1.45 : lean * 1.05;
+      p.spr.material.rotation = !dv || p.tex.sheet ? 0 : p.down > 0 ? lean * 1.45 : lean * 1.05;
       if (dv && !(p.down > 0)) lift = 0.35;
       const charging = p.ctl && p.prep && p.pt > 0.35 && p.rel < 0;
       if (charging && Math.floor(now / 70) % 2) p.spr.material.color.set(S.sp[p.team] >= 1 ? '#ff9a5a' : '#fff27a'); else p.spr.material.color.copy(tint);

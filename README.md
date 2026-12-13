@@ -105,6 +105,12 @@ Projeto original: os personagens, nomes, arte e música foram criados para este 
 - **Vínculos**: cada parceira ou parceiro tem 5 níveis (Conhecidos, Colegas de treino, Amigos, Dupla afinada, Alma gêmea). Sobe jogando em dupla (+4 na vitória, +2 na derrota) e com presentes da loja (Suco +3, Bolo +8, Buquê +14), entregues na nova aba Vínculos do menu.
 - Cada nível deixa a dupla melhor em quadra (até +7,5% de velocidade e força e 30% menos erros); no nível 5 ela ensina um golpe especial em dupla, um para cada personagem (Sintonia, Foguete Duplo, Vendaval, Muro Duplo, Pôr do Sol, Faísca Dupla, Brasa Viva, Cinza Ardente, Véu de Névoa, Reflexo Real e Coroa Dupla).
 
+### Versão 23: novos sprites dos personagens
+
+- Tuca, Lia, Pipo, Bia e Otávio usam os sprites desenhados à mão (`assets/chars/`): andar em 4 direções no mapa e, na quadra, prontidão, saque (lançamento e golpe), forehand, backhand, smash, mergulho, comemoração e derrota.
+- Forehand ou backhand conforme o lado da bola; golpe por cima no saque e em bolas altas; mergulho espelhado para o lado do salto.
+- Rostos novos no diálogo, no HUD e na tela de título. Os outros personagens continuam com o visual gerado até chegarem sprites para eles.
+
 ### Versão 22: câmeras da quadra
 
 - Quatro câmeras na partida: **2D** (padrão), **Alta** (quase de cima), **Perto** (segue você e a bola) e **TV 3D** (a câmera clássica em perspectiva).

@@ -72,7 +72,7 @@
   };
   Object.keys(LOOK).forEach(k => { LOOK[k].id = k; });
   // high-res portraits from the v4 art pack (assets/hr), matched to the cast by hair and style
-  const PORTRAIT = { tuca: 'p3', lia: 'p7', pipo: 'p11', bia: 'p8', otavio: 'p9', gael: 'p2', kenji: 'p5', iara: 'p10', zara: 'p4', bento: 'p1', rosa: 'p12', ravi: 'p0' };
+  const PORTRAIT = { gael: 'p2', kenji: 'p5', iara: 'p10', zara: 'p4', bento: 'p1', rosa: 'p12', ravi: 'p0' };
   const NAME = { tuca: 'Tuca', lia: 'Lia', marta: 'Treinadora Marta', bento: 'Bento', pipo: 'Pipo', nino: 'Nino', duda: 'Duda', zara: 'Zara', kenji: 'Kenji', rafa: 'Rafa', iara: 'Iara', davi: 'Davi', bia: 'Bia Faísca', teo: 'Téo', otavio: 'Otávio Trovão', vera: 'Vera', guarda: 'Guarda Rui', lurdes: 'Dona Lurdes', caio: 'Caio', nina: 'Nina', lojista: 'Dona Cida', ze: 'Seu Zé', tome: 'Velho Tomé', capita: 'Capitã Maré', sign: 'Placa',
     gael: 'Gael', tita: 'Tita', jade: 'Jade', fogareu: 'Mestre Fogaréu', cinza: 'Cinza', lis: 'Lis', bruma: 'Bruma', oto: 'Oto', neblina: 'Sábia Neblina',
     ravi: 'Duque Ravi', sora: 'Lady Sora', kai: 'Kai', ivo: 'Barão Ivo', elis: 'Rainha Elis', noa: 'Noa', leandro: 'Rei Leandro', sombra: 'Sombra',
@@ -1498,6 +1498,6 @@
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
   window.claude?.hot?.snapshot?.(() => ({ st }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
-  $('#cast').innerHTML = ['p3', 'p7', 'p11', 'p8', 'p5', 'p10', 'p9', 'p2', 'p4', 'p1', 'p12', 'p0'].map(p => `<img src="assets/hr/${p}.png" alt="">`).join('');
+  $('#cast').innerHTML = ['chars/tuca_f', 'chars/lia_f', 'chars/pipo_f', 'chars/bia_f', 'hr/p5', 'hr/p10', 'chars/otavio_f', 'hr/p2', 'hr/p4', 'hr/p1', 'hr/p12', 'hr/p0'].map(p => `<img src="assets/${p}.png" alt=""${p.startsWith('chars') ? ' class="px"' : ''}>`).join('');
   RP.debug = { talk: id => TALK[id](), get st() { return st; }, startMatch, startTraining, start2P, press, release, get scene() { return scene; }, get mode() { return mode; }, openMenu, closeMenu, set tab(v) { tab = v; renderMenu(); }, travel, myRank, myPts, pro, TOURS, startTour, startLiga, checkAch, syncWorld };
 }

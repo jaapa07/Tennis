@@ -548,7 +548,7 @@ RP.World = (() => {
     } else if (look) {
       e.tex = R.charCache(look);
       e.spr = new T3.Mesh(PERSON, new T3.MeshBasicMaterial({ map: e.tex.walk[e.dir][0], alphaTest: 0.5 }));
-      e.spr.scale.set(1.55, 1.55 * UP, 1);
+      e.spr.scale.set(1.55 * (e.tex.k || 1), 1.55 * (e.tex.k || 1) * UP, 1);
       e.sh = blob(x, y, 0.8);
     } else {
       e.sign = true;
@@ -575,8 +575,8 @@ RP.World = (() => {
       const ph = Math.floor(e.walk * 9.2) % 8, f = e.mv ? STEP[ph] : 0;
       e.spr.material.map = e.tex.walk[e.dir][f];
       e.sh.position.set(e.x, 0.02, e.y);
-      if (e.mv) { lift = Math.abs(Math.sin(e.walk * 5.2 * Math.PI / 2)) * 0.065; e.spr.scale.set(1.55 * (1 - lift * 0.25), 1.55 * UP * (1 + lift * 0.25), 1); }
-      else { const br = Math.sin(t * 2.6 + e.x * 1.3) * 0.022; e.spr.scale.set(1.55 * (1 - br * 0.5), 1.55 * UP * (1 + br), 1); }
+      if (e.mv) { lift = Math.abs(Math.sin(e.walk * 5.2 * Math.PI / 2)) * 0.065; e.spr.scale.set(1.55 * (e.tex.k || 1) * (1 - lift * 0.25), 1.55 * (e.tex.k || 1) * UP * (1 + lift * 0.25), 1); }
+      else { const br = Math.sin(t * 2.6 + e.x * 1.3) * 0.022; e.spr.scale.set(1.55 * (e.tex.k || 1) * (1 - br * 0.5), 1.55 * (e.tex.k || 1) * UP * (1 + br), 1); }
       e.sh.scale.setScalar(1 - lift * 2);
     }
     e.spr.position.set(e.x, lift, e.y);

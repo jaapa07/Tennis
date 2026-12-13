@@ -234,8 +234,31 @@
     return {walk,match,face:studioChar(L,'down',0,false).url(12,0,40,40)};
   };
   R.drawChar = drawChar;
+  // Hand-drawn sprite sheets (assets/chars/<id>.png): 112px cells, 5 per row; cells 0-11 walk (0-1 front, 2-5 back,
+  // 6-11 side facing left), 12-24 match poses. Standing height in px per sheet sets the size multiplier k.
+  R.SHEETS = { bia: 77, tuca: 78, lia: 76, pipo: 76, otavio: 76 };
+  const SC = 112, P0 = 12;
+  function sheetChar(id) {
+    const img = new Image(), jobs = [];
+    const fr = (i, flip) => {
+      const c = document.createElement('canvas'); c.width = c.height = SC;
+      const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+      jobs.push(() => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (flip) { g.translate(SC, 0); g.scale(-1, 1); } g.drawImage(img, (i % 5) * SC, Math.floor(i / 5) * SC, SC, SC, 0, 0, SC, SC); t.needsUpdate = true; });
+      return t;
+    };
+    const p = k => fr(P0 + k), side = [6, 7, 9, 8, 10];
+    const walk = { down: [fr(0), fr(1), fr(1, true), fr(0), fr(1)], up: [fr(4), fr(3), fr(5), fr(4), fr(2)], left: side.map(i => fr(i)), right: side.map(i => fr(i, true)) };
+    // 0 stand, 1/2/4/5 run, 3 forehand, 6 ready, 7 toss, 8 win, 9 dive, 10 follow-through, 11 backhand, 12 smash, 13 lost, 14 serve swing
+    const act = { 3: p(3), 7: p(1), 8: p(11), 9: p(8), 10: p(4), 11: p(5), 12: p(7), 13: p(12), 14: p(2) };
+    const stand = p(6), front = [], back = [];
+    const bk = [fr(4), fr(3), fr(5), null, fr(4), fr(2), fr(4)];
+    for (let f = 0; f < 15; f++) { front[f] = act[f] || (f === 6 ? p(0) : stand); back[f] = act[f] || bk[f]; }
+    img.onload = () => jobs.forEach(j => j());
+    img.src = 'assets/chars/' + id + '.png';
+    return { walk, match: { front, back }, face: 'assets/chars/' + id + '_f.png', k: 0.89 * SC / R.SHEETS[id], sheet: true };
+  }
   const cache = {};
-  R.charCache = L => cache[L.id] || (cache[L.id] = R.makeChar(L));
+  R.charCache = L => cache[L.id] || (cache[L.id] = R.SHEETS[L.id] ? sheetChar(L.id) : R.makeChar(L));
 
   // ---------- vegetation ----------
   R.treeTex = (seed, kind = 0) => {
