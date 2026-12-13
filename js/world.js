@@ -374,10 +374,11 @@ RP.World = (() => {
     });
 
     // plants
-    const mats = tx => tx.map(t => new T3.SpriteMaterial({ map: t, alphaTest: 0.5 }));
-    const treeM = mats([R.treeTex(21, 0), R.treeTex(33, 1), R.treeTex(45, 2)]), pineM = mats([R.pineTex(5), R.pineTex(9)]), palmM = mats([R.palmTex(3), R.palmTex(8)]);
+    // high-res trees from the art pack; each material remembers its width/height so sprites keep the drawing's shape
+    const mats = names => names.map(n => { const m = new T3.SpriteMaterial({ map: R.hr(n), alphaTest: 0.5 }); m.userData.as = R.HR_AS[n]; return m; });
+    const treeM = mats(['tree', 'tree', 'cherry']), pineM = mats(['pine', 'pine2']), palmM = mats(['palm', 'palm']);
     const tr = R.seed(17);
-    const plant = (m, x, y, sx, sy, sh) => { const s = new T3.Sprite(m); s.center.set(0.5, 0.02); s.scale.set(sx, sy, 1); s.position.set(x, 0, y); scene.add(s); if (sh) blob(x, y - 0.05, sx * 0.8); };
+    const plant = (m, x, y, sx, sy, sh) => { const s = new T3.Sprite(m); s.center.set(0.5, 0.02); sy *= 1.12; if (m.userData.as) sx = sy * m.userData.as; s.scale.set(sx, sy, 1); s.position.set(x, 0, y); scene.add(s); if (sh) blob(x, y - 0.05, sx * 0.8); };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const c = map[y][x];
       if (c === 'T') plant(treeM[Math.floor(tr() * 3)], x + 0.5, y + 0.75, 2.3, 3.15, true);

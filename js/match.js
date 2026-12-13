@@ -101,12 +101,17 @@ RP.Match = (() => {
     for (let k = 0; k < 4; k++) box(0.06, 0.7, 0.06, chairM, 7.0, 0, 0.35 + k * 0.45); // ladder rungs on the court side
     const shM = R.shadowMat();
     const blob = s => { const m = new T3.Mesh(new T3.PlaneGeometry(s, s * 0.55), shM); m.rotation.x = -Math.PI / 2; scene.add(m); return m; };
-    const spriteMats = tx => tx.map(t => new T3.SpriteMaterial({ map: t, alphaTest: 0.5 }));
-    const trees = spriteMats([R.treeTex(21, 0), R.treeTex(33, 1), R.treeTex(45, 2)]), pines = spriteMats([R.pineTex(5), R.pineTex(9)]), palms = spriteMats([R.palmTex(3), R.palmTex(8)]);
+    // high-res art pack sprites (assets/hr): trees, palms, pines and props stand up as billboards
+    const hrMat = n => { const m = new T3.SpriteMaterial({ map: R.hr(n), alphaTest: 0.5 }); m.userData.as = R.HR_AS[n]; return m; };
+    const spriteMats = names => names.map(hrMat);
+    const trees = spriteMats(['tree', 'tree', 'autumn', 'tree', 'cherry']), pines = spriteMats(['pine', 'pine2']), palms = spriteMats(['palm']);
+    const prop = (g, name, x, y, h) => { const s = new T3.Sprite(hrMat(name)); s.center.set(0.5, 0.03); s.scale.set(h * R.HR_AS[name], h, 1); pos(s, x, y, 0); g.add(s); return s; };
+    // a painted scene from the pack stands far behind each venue, like a backdrop
+    const backdrop = (g, name, w = 64) => { const m = new T3.MeshBasicMaterial({ map: R.hr(name), fog: false }); m.userData.noTint = true; const h = w / R.HR_AS[name]; const bd = new T3.Mesh(new T3.PlaneGeometry(w, h), m); pos(bd, 0, -46, h / 2 - 6); g.add(bd); };
     const tr = R.seed(4);
     const ring = (g, mats, n, sx, sy) => {
       for (let i = 0; i < n; i++) {
-        const s = new T3.Sprite(mats[i % mats.length]); s.center.set(0.5, 0.02); s.scale.set(sx, sy, 1);
+        const s = new T3.Sprite(mats[i % mats.length]); s.center.set(0.5, 0.02); const h = sy * 1.15, as = mats[i % mats.length].userData.as; s.scale.set(as ? h * as : sx, h, 1);
         if (i < n * 0.4) pos(s, -14 + (i / (n * 0.4)) * 28 + tr(), -19.5 - tr() * 2, 0);
         else { const sd = i % 2 ? 1 : -1; pos(s, sd * (12.5 + tr() * 3), -17 + ((i - n * 0.4) / (n * 0.6)) * 34, 0); }
         g.add(s);
@@ -125,14 +130,17 @@ RP.Match = (() => {
     { const m = new T3.Mesh(new T3.PlaneGeometry(9, 0.95), banner('RALLY PIXEL', '#1f4fb0', '#ffd23f')); pos(m, 0, -16.94, 0.7); park.add(m); }
     const wood = lam('#b07a45'), woodD = lam('#7a4f2a');
     const bench = (g, x, y, sd) => { box(0.6, 2.4, 0.1, wood, x, y, 0.45, g); box(0.1, 2.4, 0.35, woodD, x - sd * 0.3, y, 0.7, g); [-1, 1].forEach(k => box(0.5, 0.1, 0.45, woodD, x, y + k * 1.05, 0.22, g)); };
-    bench(park, -8.2, 4, 1); bench(park, -8.2, -4, 1);
     const stripe = new R.Buf(16, 2); for (let i = 0; i < 16; i++) stripe.rect(i, 0, 1, 2, i % 4 < 2 ? '#ffffff' : '#2b62b8');
     const parasolM = new T3.MeshLambertMaterial({ map: stripe.tex(), flatShading: true });
     const parasol = (g, x, y) => {
       box(0.06, 0.06, 2.3, chairM, x, y, 1.15, g); box(1, 1, 0.08, lam('#f2f6f7'), x, y, 0.75, g); box(0.1, 0.1, 0.75, chairM, x, y, 0.37, g);
       const u = new T3.Mesh(new T3.ConeGeometry(1.5, 0.6, 16), parasolM); pos(u, x, y, 2.35); g.add(u);
     };
-    parasol(park, -8.4, -11.5); parasol(park, 8.6, 11);
+    prop(park, 'bench', -8.3, 3.5, 0.95); prop(park, 'bench', -8.3, -5, 0.95); prop(park, 'bench2', 8.6, -9, 1.2);
+    prop(park, 'umbrella', -8.4, -11.5, 2.6); prop(park, 'umbrella', 8.7, 11, 2.6);
+    [-15, -5, 5, 15].forEach(y => { prop(park, 'lamp', -9.4, y, 2.6); prop(park, 'lamp', 9.4, y, 2.6); });
+    prop(park, 'bin', -8.6, 9, 0.8); prop(park, 'fountain', -13, -23, 2.2); prop(park, 'statue', 13, -22, 3.2);
+    backdrop(park, 'sc_town');
     { const ct = [R.crowdTex(3), R.crowdTex(11)];
       [0, 1].forEach(k => { const h = 0.9 + k * 0.8, y = -18.6 - k * 1.1; box(16, 1.1, h, lam(k ? '#2b62b8' : '#3a78d0'), 0, y, h / 2, park);
         const t = ct[k].clone(); t.needsUpdate = true; t.repeat.set(16 / 3, 1);
@@ -142,10 +150,12 @@ RP.Match = (() => {
     for (let y = -16; y <= 16; y += 2) [-9.8, 9.8].forEach(x => { const p = new T3.Mesh(new T3.BoxGeometry(0.15, 0.8, 0.15), lam('#8a5a32')); pos(p, x, y, 0.4); meadow.add(p); });
     [-9.8, 9.8].forEach(x => { const r = new T3.Mesh(new T3.BoxGeometry(0.1, 0.1, 33), lam('#b07a45')); pos(r, x, 0, 0.65); meadow.add(r); });
     ring(meadow, trees, 22, 3.2, 4.4);
+    backdrop(meadow, 'sc_park'); prop(meadow, 'bench', -11, 4, 0.95); prop(meadow, 'bike', 11, -3, 1.1);
     sideBan(meadow, -9, [-8, 8], banner('RALLY', '#2f8a3a', '#ffffff'), 3, 0.8, 0.02); sideBan(meadow, 9, [-8, 8], banner('RALLY', '#2f8a3a', '#ffffff'), 3, 0.8, 0.02);
     // beach: palms, umbrellas, sea
     const beach = venues.beach = new T3.Group();
     ring(beach, palms, 18, 4, 5.2);
+    backdrop(beach, 'sc_beach', 80);
     const sb = new R.Buf(32, 32), sr = R.seed(6); for (let i = 0; i < 1024; i++) sb.px(i % 32, i >> 5, ['#2a78c8', '#2f80d0', '#2672c0'][Math.floor(sr() * 3)]); for (let k = 0; k < 8; k++) sb.rect(Math.floor(sr() * 28), Math.floor(sr() * 30), 4, 1, '#bfe6ff');
     seaT = sb.tex(true); seaT.repeat.set(30, 6);
     flat(240, 60, new T3.MeshBasicMaterial({ map: seaT }), -0.03, 0, -52, beach);
@@ -157,6 +167,7 @@ RP.Match = (() => {
     // mountain: pines, rocks, distant peaks
     const mountain = venues.mountain = new T3.Group();
     ring(mountain, pines, 28, 2.6, 4.6);
+    backdrop(mountain, 'sc_snow', 80);
     const rockM = new T3.MeshLambertMaterial({ color: '#8f9a94', flatShading: true });
     for (let i = 0; i < 14; i++) { const r = new T3.Mesh(new T3.IcosahedronGeometry(0.5 + tr() * 0.8, 0), rockM); pos(r, (i % 2 ? 1 : -1) * (9.5 + tr() * 2), -16 + i * 2.4, 0.3); r.rotation.set(tr() * 3, tr() * 3, 0); mountain.add(r); }
     [[-30, -60, 18, 22], [5, -70, 22, 28], [38, -62, 17, 20], [-60, -50, 14, 16], [62, -55, 15, 18]].forEach(([x, y, r, h]) => {
@@ -175,6 +186,7 @@ RP.Match = (() => {
     // forest: dense pines in the mist
     const forest = venues.forest = new T3.Group();
     ring(forest, pines, 40, 2.8, 5);
+    backdrop(forest, 'sc_temple', 80);
     ring(forest, pines, 30, 2.2, 4);
     // stadiums: Arena Ciano (blue) and Estádio Coroa (navy and gold)
     const stadium = (name, c1, c2, flagsC) => {
@@ -197,6 +209,8 @@ RP.Match = (() => {
     };
     stadium('arena', '#2c5f8f', '#244f78', ['#ff5d4f', '#ffd23f', '#36c46e']);
     stadium('royal', '#2a2f6a', '#3a3f86', ['#ffd23f', '#ffffff', '#ffd23f']);
+    backdrop(venues.arena, 'sc_stadium', 90); backdrop(venues.royal, 'sc_city', 70);
+    prop(venues.royal, 'trophy2', -8.6, -12, 1.4); prop(venues.arena, 'trophy', -8.6, -12, 1.1);
     Object.values(venues).forEach(g => { g.visible = false; scene.add(g); });
 
     // ball machine for training
@@ -250,7 +264,15 @@ RP.Match = (() => {
   }
   // match moments sheet (8 frames a row): 0 confetti, 1 trophy, 4 ring, 7 star
   const moment = (x, y, z, row, size, dur, vz = 0) => fx(x, y, z, row, size, dur, 8, 'mo', vz);
+  // one-shot high-res bursts (special shots): a few sprites that grow and fade
+  const bursts = [];
+  function bigBurst(x, y, z, name, size) {
+    let b = bursts.find(q => q.life <= 0);
+    if (!b) { if (bursts.length >= 4) return; const m = new T3.SpriteMaterial({ map: R.hr(name), transparent: true, depthWrite: false }); m.userData.noTint = true; b = { sp: new T3.Sprite(m), life: 0 }; scene.add(b.sp); bursts.push(b); }
+    b.sp.material.map = R.hr(name); Object.assign(b, { x, y, z, size, name, life: 0.45 }); b.sp.visible = true;
+  }
   function stepFx(dt) {
+    for (const b of bursts) { if (b.life <= 0) continue; if ((b.life -= dt) <= 0) { b.sp.visible = false; continue; } const k = 1 - b.life / 0.45; pos(b.sp, b.x, b.y, b.z); { const sc = b.size * (0.5 + k * 0.8); b.sp.scale.set(sc * (R.HR_AS[b.name] || 1), sc, 1); } b.sp.material.opacity = 1 - k * k; }
     for (const f of fxs) {
       if (f.life <= 0) continue;
       if ((f.life -= dt) <= 0) { f.sp.visible = false; continue; }
@@ -341,7 +363,7 @@ RP.Match = (() => {
     sfx(kind === 'sm' ? 880 : kind === 'sl' ? 520 : 660, 0.05 + power * 0.06);
     spawn(b.x, b.y, b.z, KIND[kind].c, 5 + Math.round(power * 10), 2.4);
     { const vz = b.z + Math.min(b.z, 0.5) * 0.8 + 0.2;
-      if (isSp(kind)) { fx(b.x, b.y, vz, FX.perfect, 3, 0.45); fx(b.x, b.y, vz, FX.elec, 2.6, 0.6); }
+      if (isSp(kind)) { fx(b.x, b.y, vz, FX.perfect, 3, 0.45); fx(b.x, b.y, vz, FX.elec, 2.6, 0.6); bigBurst(b.x, b.y, vz, kind === 'spT' ? 'burstW' : kind === 'spC' ? 'burstP' : 'burstO', 4); }
       else if (kind === 'sm') fx(b.x, b.y, vz, FX.smash, 2.6, 0.4);
       else if (serve) fx(b.x, b.y, vz, FX.serve, 1.5 + power, 0.3);
       else if (power > 0.6) fx(b.x, b.y, vz, FX.heavy, 1.6 + power, 0.32);
@@ -470,6 +492,7 @@ RP.Match = (() => {
       small = 'Game de ' + cfg.names[w] + '!';
       if (S.games[w] >= cfg.games) {
         S.st = 'over'; S.win = w; S.t = 1; S.cel = { t: w, k: 1e9 }; renderScore();
+        $('#gsm').hidden = !(w === 0 || cfg.p2);
         active().filter(q => q.team === w).forEach(q => { fx(q.x, q.y, 1.6, FX.victory, 3, 0.7); moment(q.x, q.y, q.ctl ? 3.4 : 2.75, 1, 1.1, 1e9); });
         say(cfg.p2 ? (w === 0 ? 'Vitória do J1!' : 'Vitória do J2!') : w === 0 ? 'Vitória!' : 'Derrota', `${S.games[0]} a ${S.games[1]} · maior rally: ${Math.max(S.best, S.rally)} golpes`, 1e9);
         tip('A para continuar');
@@ -698,6 +721,7 @@ RP.Match = (() => {
     start(c, cb) {
       if (!built) build();
       fxs.forEach(f => { f.life = 0; f.sp.visible = false; });
+      $('#gsm').hidden = true;
       cfg = { partner: { spd: 1, err: 0.05, pow: 1 }, me2: { f: 5, v: 5, c: 5, s: 5 }, spec: [{ n: 'Raio Solar', k: 'spF' }, { n: 'Trovão', k: 'spT' }], hour: 12, rain: false, ...c };
       done = cb;
       const training = c.mode === 'training';

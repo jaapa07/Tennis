@@ -104,6 +104,18 @@ window.RP = {};
     shT = b.tex();
     return shT;
   };
+  // high-resolution art (assets/hr, cut from the v4 high-res pack): textures load once and are shared; HR_AS gives
+  // width/height so sprites keep their proportions before the image arrives
+  const hrCache = {};
+  R.HR_AS = { tree: 0.64, cherry: 0.73, pine: 0.62, pine2: 0.62, palm: 0.75, autumn: 0.83, bench: 2.23, bench2: 1.49, lamp: 0.38, lamp2: 0.59, bin: 0.7,
+    fountain: 1.3, umbrella: 0.82, statue: 0.47, trophy: 1.11, trophy2: 0.75, bike: 0.89, burstW: 0.98, burstP: 1.81, burstO: 0.96, comet: 1.89, gsm: 4.31,
+    sc_beach: 1.42, sc_stadium: 1.33, sc_temple: 1.34, sc_snow: 1.29, sc_harbor: 0.94, sc_town: 1.02, sc_park: 1.0, sc_city: 0.86 };
+  R.hr = name => {
+    if (hrCache[name]) return hrCache[name];
+    const t = new THREE.TextureLoader().load('assets/hr/' + name + '.png');
+    t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+    return (hrCache[name] = t);
+  };
   R.shadowMat = () => new THREE.MeshBasicMaterial({ map: R.shadowTex(), transparent: true, opacity: 0.42, depthWrite: false });
 
   // short vibration on phones (can be turned off in the menu)

@@ -80,3 +80,10 @@ prototipo/        primeira versão (só a partida)
 O design completo e as referências estão em [`docs/RALLY-PIXEL.md`](docs/RALLY-PIXEL.md).
 
 Projeto original: os personagens, nomes, arte e música foram criados para este jogo.
+
+### Pack v4 alta resolução (versão 17)
+- Retratos ilustrados dos 12 personagens no diálogo, no placar (HUD) e na tela de título.
+- Árvores, pinheiros, palmeiras e cerejeiras ilustradas no mundo e ao redor das quadras.
+- Props do parque (bancos, postes, fonte, estátua, guarda-sóis, lixeira, bicicleta, troféus).
+- Cenários de fundo ilustrados atrás de cada quadra (cidade, praia, neve, templo, estádio).
+- Botões A/B/Balão/Mergulho, direcional e pausa com a arte do pack; faixa "Game, Set e Match!" e explosões nos especiais.

@@ -71,6 +71,8 @@
     p2b: { skin: '#8d5a3b', hair: '#1b1b2a', style: 'buns', shirt: '#36c46e', trim: '#ffd23f', shorts: '#1f5a3a', skirt: true, racket: '#36c46e' }
   };
   Object.keys(LOOK).forEach(k => { LOOK[k].id = k; });
+  // high-res portraits from the v4 art pack (assets/hr), matched to the cast by hair and style
+  const PORTRAIT = { tuca: 'p3', lia: 'p7', pipo: 'p11', bia: 'p8', otavio: 'p9', gael: 'p2', kenji: 'p5', iara: 'p10', zara: 'p4', bento: 'p1', rosa: 'p12', ravi: 'p0' };
   const NAME = { tuca: 'Tuca', lia: 'Lia', marta: 'Treinadora Marta', bento: 'Bento', pipo: 'Pipo', nino: 'Nino', duda: 'Duda', zara: 'Zara', kenji: 'Kenji', rafa: 'Rafa', iara: 'Iara', davi: 'Davi', bia: 'Bia Faísca', teo: 'Téo', otavio: 'Otávio Trovão', vera: 'Vera', guarda: 'Guarda Rui', lurdes: 'Dona Lurdes', caio: 'Caio', nina: 'Nina', lojista: 'Dona Cida', ze: 'Seu Zé', tome: 'Velho Tomé', capita: 'Capitã Maré', sign: 'Placa',
     gael: 'Gael', tita: 'Tita', jade: 'Jade', fogareu: 'Mestre Fogaréu', cinza: 'Cinza', lis: 'Lis', bruma: 'Bruma', oto: 'Oto', neblina: 'Sábia Neblina',
     ravi: 'Duque Ravi', sora: 'Lady Sora', kai: 'Kai', ivo: 'Barão Ivo', elis: 'Rainha Elis', noa: 'Noa', leandro: 'Rei Leandro', sombra: 'Sombra',
@@ -381,7 +383,7 @@
     D.shown = 0; D.sel = 0;
     $('#dname').textContent = p.who ? NAME[p.who] || p.who : '';
     const face = $('#dface');
-    if (p.who && LOOK[p.who]) { face.src = R.charCache(LOOK[p.who]).face; face.hidden = false; } else face.hidden = true;
+    if (p.who && LOOK[p.who]) { const hr = PORTRAIT[p.who]; face.src = hr ? 'assets/hr/' + hr + '.png' : R.charCache(LOOK[p.who]).face; face.classList.toggle('hr', !!hr); face.hidden = false; } else face.hidden = true;
     $('#dtext').textContent = '';
     $('#dchoices').innerHTML = '';
     $('#dnext').hidden = true;
@@ -1028,9 +1030,12 @@
   }
 
   // ---------- matches ----------
+  // match HUD avatars: the art-pack portrait when the character has one, else the pixel face
+  const avatar = look => { const id = Object.keys(LOOK).find(k => LOOK[k] === look); return id && PORTRAIT[id] ? 'assets/hr/' + PORTRAIT[id] + '.png' : look ? R.charCache(look).face : ''; };
   function enterMatch(c, cb, music) {
     fade(() => {
       setScene('match'); matchCfg = c;
+      $('#av0').src = avatar(c.meLook); $('#av1').src = avatar(c.opp && c.opp[0]);
       document.body.dataset.p2 = c.p2 ? '1' : '';
       R.Match.start(c, cb);
       R.Audio.play(music || 'match');
@@ -1378,5 +1383,6 @@
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
   window.claude?.hot?.snapshot?.(() => ({ st }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+  $('#cast').innerHTML = ['p3', 'p7', 'p11', 'p8', 'p5', 'p10', 'p9', 'p2', 'p4', 'p1', 'p12', 'p0'].map(p => `<img src="assets/hr/${p}.png" alt="">`).join('');
   RP.debug = { talk: id => TALK[id](), get st() { return st; }, startMatch, startTraining, start2P, press, release, get scene() { return scene; }, get mode() { return mode; }, openMenu, closeMenu, set tab(v) { tab = v; renderMenu(); }, travel, myRank, myPts, pro, TOURS, startTour, startLiga, checkAch, syncWorld };
 }
