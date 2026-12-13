@@ -39,7 +39,7 @@ RP.Match = (() => {
   function useCam(m) {
     camMode = CAMS[m] ? m : 'flat'; if (!built) return;
     cam = camMode === 'tv' ? camP : camO;
-    const tv = camMode === 'tv'; scene.fog.near = tv ? 40 : 100; scene.fog.far = tv ? 90 : 200;
+    const tv = camMode === 'tv'; scene.fog.near = tv ? 58 : 100; scene.fog.far = tv ? 125 : 200;
   }
   // camera at a fixed distance along the pitch, looking at (x, y, z) in three.js coordinates
   function view(cx, shake, e, zm) {
@@ -307,10 +307,10 @@ RP.Match = (() => {
 
     P = [{ team: 0, back: true }, { team: 0, back: false }, { team: 1, back: true }, { team: 1, back: false }]
       .map(p => ({ ...p, x: 0, y: 0, gx: 0, gy: 0, chase: false, sw: 0, walk: 0, mv: false, prep: null, pt: 0, rel: -1, spd: 4.6, ctl: 0 }));
-    P.forEach(p => { p.spr = new T3.Sprite(new T3.SpriteMaterial({ alphaTest: 0.5 })); p.spr.material.userData.noTint = true; p.spr.center.set(0.5, 0.05); p.spr.scale.set(2.5, 2.5, 1); scene.add(p.spr); p.sh = blob(1.3); });
+    P.forEach(p => { p.spr = new T3.Sprite(new T3.SpriteMaterial({ alphaTest: 0.5, fog: false })); p.spr.material.userData.noTint = true; p.spr.center.set(0.5, 0.05); p.spr.scale.set(2.5, 2.5, 1); scene.add(p.spr); p.sh = blob(1.3); });
     const mkArrow = c => { const ab = new R.Buf(7, 5); [[0, 0, 7], [1, 1, 5], [2, 2, 3], [3, 3, 1]].forEach(([x, y, w]) => ab.rect(x, y, w, 1, c)); ab.outline('#1b1f3a'); const a = new T3.Sprite(new T3.SpriteMaterial({ map: ab.tex(), alphaTest: 0.5 })); a.scale.set(0.6, 0.43, 1); scene.add(a); return a; };
     arrows = [mkArrow('#ffd23f'), mkArrow('#5ab8ff')];
-    ballM = new T3.Mesh(new T3.SphereGeometry(0.2, 12, 8), new T3.MeshLambertMaterial({ color: '#e9ff4a', emissive: '#3a4a00' })); scene.add(ballM);
+    ballM = new T3.Mesh(new T3.SphereGeometry(0.2, 12, 8), new T3.MeshLambertMaterial({ color: '#e9ff4a', emissive: '#3a4a00', fog: false })); scene.add(ballM);
     ballSh = blob(0.5); ballSh.material = R.shadowMat();
     trail = Array.from({ length: 7 }, (_, i) => { const m = new T3.Mesh(new T3.SphereGeometry(0.17 - i * 0.018, 6, 5), new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 - i * 0.07, depthWrite: false })); m.visible = false; scene.add(m); return m; });
     const mkRing = (r0, r1, color) => { const m = new T3.Mesh(new T3.RingGeometry(r0, r1, 20), new T3.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m; };

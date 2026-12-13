@@ -105,6 +105,10 @@ Projeto original: os personagens, nomes, arte e música foram criados para este 
 - **Vínculos**: cada parceira ou parceiro tem 5 níveis (Conhecidos, Colegas de treino, Amigos, Dupla afinada, Alma gêmea). Sobe jogando em dupla (+4 na vitória, +2 na derrota) e com presentes da loja (Suco +3, Bolo +8, Buquê +14), entregues na nova aba Vínculos do menu.
 - Cada nível deixa a dupla melhor em quadra (até +7,5% de velocidade e força e 30% menos erros); no nível 5 ela ensina um golpe especial em dupla, um para cada personagem (Sintonia, Foguete Duplo, Vendaval, Muro Duplo, Pôr do Sol, Faísca Dupla, Brasa Viva, Cinza Ardente, Véu de Névoa, Reflexo Real e Coroa Dupla).
 
+### Versão 30: adversários sem névoa
+
+- Na câmera TV, a névoa de distância deixava os jogadores do outro lado claros, quase transparentes. Agora jogadores e bola ignoram a névoa, e ela só começa bem depois da quadra.
+
 ### Versão 29: opção de qualidade
 
 - Menu → Opções → Qualidade: Alta (padrão, até 2x a densidade da tela), Média ou Baixa (leve, a resolução antiga) para celulares mais fracos. A escolha fica salva.
