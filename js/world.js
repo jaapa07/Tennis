@@ -211,7 +211,15 @@ RP.World = (() => {
   const scene = new T3.Scene();
   scene.background = new T3.Color('#2d7a3e');
   scene.fog = new T3.Fog('#2d7a3e', 18, 38);
-  const cam = new T3.PerspectiveCamera(40, 1, 0.5, 140);
+  // orthographic camera, tilted 60°: no perspective, so lines stay parallel and everything keeps its size, like a 2D
+  // top-down game; view() sets the visible height in world units and the look-at point
+  const cam = new T3.OrthographicCamera(-1, 1, 1, -1, 0.5, 260); cam.aspect = 1;
+  const PITCH = 60 * Math.PI / 180, CD = 60;
+  let viewH = 0;
+  function view(h, x, y, z, pitch = PITCH) {
+    if (Math.abs(h - viewH) > 1e-3 || cam.userData.a !== cam.aspect) { viewH = h; cam.userData.a = cam.aspect; cam.top = h / 2; cam.bottom = -h / 2; cam.left = -h / 2 * cam.aspect; cam.right = h / 2 * cam.aspect; cam.updateProjectionMatrix(); }
+    cam.position.set(x, y + CD * Math.sin(pitch), z + CD * Math.cos(pitch)); cam.lookAt(x, y, z);
+  }
   scene.add(new T3.HemisphereLight(0xffffff, 0x507a50, 0.85));
   const sun = new T3.DirectionalLight(0xfff3dc, 0.75); sun.position.set(-8, 16, 10); scene.add(sun);
   const shadowM = R.shadowMat();
@@ -529,8 +537,8 @@ RP.World = (() => {
   const signTx = () => (signTx.t = signTx.t || R.signTex());
   // People and signs stand upright (a vertical plane facing the camera's side) rather than as camera-facing sprites:
   // a sprite leans back with the camera and its head went into the wall when someone stood by a house.
-  // The camera looks down at about 45°, so the plane is stretched by UP to keep the same look on screen.
-  const UP = 1.42, PERSON = new T3.PlaneGeometry(1, 1).translate(0, 0.45, 0), SIGNP = new T3.PlaneGeometry(1, 1).translate(0, 0.48, 0);
+  // The camera looks down at 60°, so the plane is stretched by UP to keep the same look on screen.
+  const UP = 0.95 / Math.cos(PITCH), PERSON = new T3.PlaneGeometry(1, 1).translate(0, 0.45, 0), SIGNP = new T3.PlaneGeometry(1, 1).translate(0, 0.48, 0);
   function ent(look, x, y, dir, ghost) {
     const e = { look, x, y, dir: dir || 'down', walk: 0, mv: false };
     if (ghost) {
@@ -658,7 +666,7 @@ RP.World = (() => {
         if (player.x >= RX - 4) { const r = roomOf(player.x); if (r && v.y > 0 && player.y > r.oz + r.rh - 1.75 && Math.abs(player.x - r.door - 0.5) < 0.9) onDoor(r.id, false); }
         else if (v.y < 0) for (const r of ROOMS) { const B = r.B; if (Math.abs(player.x - (B.x + B.w / 2)) < 0.6 && player.y > B.y + B.h && player.y < B.y + B.h + 0.34) { onDoor(r.id, true); break; } }
       }
-      const tgt = trail.length > 16 ? trail[trail.length - 16] : null;
+      const tgt = trail.length > 22 ? trail[trail.length - 22] : null; // a step and a half behind, so the two sprites don't overlap
       if (tgt) {
         const dx = tgt[0] - follower.x, dy = tgt[1] - follower.y, d = Math.hypot(dx, dy);
         follower.mv = d > 0.02 && player.mv;
@@ -738,19 +746,16 @@ RP.World = (() => {
       camY = R.lerp(camY, cg[1], 0.1);
       // rooms wider than the view (on a narrow phone) get a little more distance
       const rr = player.x >= RX - 4 && roomOf(player.x), k = rr ? Math.max(aspectK, (rr.rw + 0.6) / (11 * cam.aspect)) : aspectK;
-      cam.position.set(camX, 10.5 * k, camY + 9.4 * k);
-      cam.lookAt(camX, 0.4, camY - 0.5);
+      view(10.4 * k, camX, 0.4, camY - 0.4);
       // fog follows the camera distance (a tall phone screen pulls the camera back): the mist of Ilha Névoa thickens
       // the distance but never swallows the player
-      const cd = 14.1 * k;
-      scene.fog.near = indoor ? 60 : cd + 4 - fogK * 7; scene.fog.far = indoor ? 90 : cd + 24 - fogK * 12;
+      scene.fog.near = indoor ? 300 : CD + 4 - fogK * 6; scene.fog.far = indoor ? 400 : CD + 26 - fogK * 15;
     },
     titleCam(tt) {
       t += 1 / 60;
       const a = tt * 0.06;
-      cam.position.set(32 + Math.sin(a) * 10, 19 * aspectK, 37 + Math.cos(a) * 4);
-      cam.lookAt(32, 0, 23);
-      scene.fog.near = 28; scene.fog.far = 62;
+      view(22 * aspectK, 32 + Math.sin(a) * 4, 0, 23 + Math.cos(a) * 2, 50 * Math.PI / 180);
+      scene.fog.near = CD + 6; scene.fog.far = CD + 40;
       flags.forEach((fl, i) => { if (!fl.isGroup) fl.rotation.y = Math.sin(t * 3 + i) * 0.35; });
       waters.forEach((w, i) => { w.m.material.map.offset.set(t * 0.03 * (w.dir || 0.5), Math.sin(t * 0.6 + i) * 0.04); });
       spray.forEach(p => { const k = (t * 0.9 + p.t) % 1; p.s.position.set(32 + Math.cos(p.a) * k * 0.7, 1.25 + k * 0.9 - k * k * 1.3, 24 + Math.sin(p.a) * k * 0.7); });
