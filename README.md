@@ -105,6 +105,13 @@ Projeto original: os personagens, nomes, arte e música foram criados para este 
 - **Vínculos**: cada parceira ou parceiro tem 5 níveis (Conhecidos, Colegas de treino, Amigos, Dupla afinada, Alma gêmea). Sobe jogando em dupla (+4 na vitória, +2 na derrota) e com presentes da loja (Suco +3, Bolo +8, Buquê +14), entregues na nova aba Vínculos do menu.
 - Cada nível deixa a dupla melhor em quadra (até +7,5% de velocidade e força e 30% menos erros); no nível 5 ela ensina um golpe especial em dupla, um para cada personagem (Sintonia, Foguete Duplo, Vendaval, Muro Duplo, Pôr do Sol, Faísca Dupla, Brasa Viva, Cinza Ardente, Véu de Névoa, Reflexo Real e Coroa Dupla).
 
+### Versão 32: Torneio Relâmpago
+
+- Na tela inicial: Torneio Relâmpago, só por diversão (não mexe no save da história). Chave de 8 duplas: quartas, semifinal e final na Arena, à noite.
+- 1 jogador (duplas com a Lia ou simples) ou 2 jogadores juntos na mesma dupla (J1 Tuca, J2 Lia, no teclado). Níveis Fácil, Normal e Difícil.
+- Tela de chave entre as partidas e contador de troféus relâmpago.
+- Ícones do app renomeados para o celular trocar a logo antiga guardada em cache.
+
 ### Versão 31: logo nova e menu reformulado
 
 - Ícone do app novo (raquetes cruzadas, bola e o nome RALLY PIXEL em pixel art) e logo nova na tela inicial.

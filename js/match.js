@@ -827,8 +827,8 @@ RP.Match = (() => {
       const training = c.mode === 'training';
       const looks = [c.meLook, c.partnerLook, c.opp[0], c.opp[1]];
       P.forEach((p, i) => { p.tex = R.charCache(looks[i]); p.spr.material.map = p.tex.match.back[0]; p.off = (training && i > 0) || (c.singles && !p.back); p.ctl = 0; });
-      P[0].ctl = 1; if (c.p2) P[2].ctl = 2;
-      P[0].spd = (4.4 + 0.15 * cfg.me.v) * (pw('mola') ? 1.08 : 1); P[1].spd = 4.7 * cfg.partner.spd;
+      P[0].ctl = 1; if (c.p2) P[2].ctl = 2; if (c.coop) P[1].ctl = 2;
+      P[0].spd = (4.4 + 0.15 * cfg.me.v) * (pw('mola') ? 1.08 : 1); P[1].spd = c.coop ? 4.4 + 0.15 * cfg.me2.v : 4.7 * cfg.partner.spd;
       P[2].spd = c.p2 ? 4.4 + 0.15 * cfg.me2.v : 4.6 * c.ai.spd; P[3].spd = 4.7 * c.ai.spd;
       const s = SURF[c.surface], v = VENUE[c.venue] || VENUE.park;
       courtM.map = surfTex(c.surface); courtM.needsUpdate = true;

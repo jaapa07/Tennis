@@ -330,7 +330,7 @@
   // in 2P: P1 = WASD + F/G/H, P2 = arrows + K/L/O (or numpad 1/2/3)
   const K2P1 = { KeyW: 'u', KeyS: 'd', KeyA: 'l', KeyD: 'r', KeyF: 'a', KeyG: 'b', KeyH: 'lob', KeyR: 'dive', Space: 'a' };
   const K2P2 = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', KeyK: 'a', KeyL: 'b', KeyO: 'lob', KeyP: 'dive', Numpad1: 'a', Numpad2: 'b', Numpad3: 'lob', Numpad4: 'dive', Enter: 'a' };
-  const twoP = () => scene === 'match' && matchCfg && matchCfg.p2;
+  const twoP = () => scene === 'match' && matchCfg && (matchCfg.p2 || matchCfg.coop);
   addEventListener('keydown', e => {
     if (twoP()) {
       const k1 = K2P1[e.code], k2 = K2P2[e.code];
@@ -1111,7 +1111,7 @@
   const avatar = look => { const id = Object.keys(LOOK).find(k => LOOK[k] === look); return id && PORTRAIT[id] ? 'assets/hr/' + PORTRAIT[id] + '.png' : look ? R.charCache(look).face : ''; };
   let coinMark = null, bondNote = '';
   function enterMatch(c, cb, music) {
-    const story = !c.p2 && c.mode !== 'training', pa = st.partner, team = story && !c.singles && c.partner === PARTNERS[pa];
+    const story = !c.p2 && !c.cup && c.mode !== 'training', pa = st.partner, team = story && !c.singles && c.partner === PARTNERS[pa];
     if (story) c.pw = st.pwEq.filter(id => POWERS[id]);
     if (team) { const l = bondLv(pa) - 1, p0 = c.partner; c.partner = { ...p0, spd: p0.spd * (1 + 0.025 * Math.min(l, 3)), pow: p0.pow * (1 + 0.025 * Math.min(l, 3)), err: p0.err * (l >= 3 ? 0.7 : l >= 2 ? 0.8 : 1) }; }
     const cb0 = cb;
@@ -1258,6 +1258,50 @@
     }, venue === 'arena' || venue === 'royal' ? 'arena' : 'match');
   }
 
+  // ---------- quick tournament from the title (just for fun: nothing is saved but the trophy count) ----------
+  const CUP_ROUND = ['Quartas de final', 'Semifinal', 'Final'], CUP_DIF = ['Fácil', 'Normal', 'Difícil'];
+  const CUP_AI = [{ spd: 0.9, err: 0.14, pow: 0.92 }, { spd: 1, err: 0.09, pow: 1 }, { spd: 1.08, err: 0.06, pow: 1.08 }];
+  const CUP_DM = [{ spd: 0.92, err: 1.4, pow: 0.95 }, { spd: 1, err: 1, pow: 1 }, { spd: 1.06, err: 0.7, pow: 1.05 }];
+  const cupSet = { pl: 1, single: false, dif: 1 };
+  let cup = null;
+  const cupWins = () => { try { return +localStorage.getItem('rally-cup-wins') || 0; } catch (e) { return 0; } };
+  const teamName = (a, b, single) => single ? NAME[a] : `${NAME[a]} e ${NAME[b]}`;
+  function newCup() {
+    const pairs = Object.values(RIVALS).filter(r => r.order !== undefined && LOOK[r.id] && LOOK[r.partner]).map(r => [r.id, r.partner]);
+    for (let i = pairs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pairs[i], pairs[j]] = [pairs[j], pairs[i]]; }
+    const field = pairs.slice(0, 7);
+    const courts = COURTS2.map((c, i) => i).filter(i => COURTS2[i][1] !== 'arena').sort(() => Math.random() - 0.5);
+    cup = { ...cupSet, single: cupSet.pl === 2 ? false : cupSet.single, round: 0, field, opp: [field[0], field[1], field[3]], courts: [courts[0], courts[1], COURTS2.findIndex(c => c[1] === 'arena')], res: [] };
+    startCupMatch();
+  }
+  function cupBracket() {
+    const me = cup.pl === 2 ? 'J1 e J2' : teamName('tuca', 'lia', cup.single);
+    return '<div class="cupB">' + CUP_ROUND.map((r, i) => {
+      const o = cup.opp[i], st2 = cup.res[i];
+      return `<div class="${i === cup.round && st2 === undefined ? 'now' : st2 ? 'ok' : st2 === false ? 'ko' : ''}"><small>${r}</small><b>${me} × ${teamName(o[0], o[1], cup.single)}</b>${st2 !== undefined ? `<i>${cup.score[i]}</i>` : ''}</div>`;
+    }).join('') + '</div>';
+  }
+  function backTitle() { cup = null; mode = 'title'; titleSky = 0; document.body.dataset.mode = 'title'; $('#title').hidden = false; tview = 'main'; tsel = 0; renderTitle(); R.Audio.play('town'); }
+  function startCupMatch() {
+    const r = cup.round, [a, b] = cup.opp[r], [surface, venue] = COURTS2[cup.courts[r]], base = { f: 6, v: 6, c: 6, s: 6 };
+    const ai = CUP_AI[r], dm = CUP_DM[cup.dif], coop = cup.pl === 2;
+    mode = 'play'; document.body.dataset.mode = 'play'; $('#title').hidden = true;
+    enterMatch({ p2: false, coop, cup: true, singles: cup.single, spec: [SPECS.fogo, rspec(a)], hour: r === 2 ? 20 : 14, me: base, me2: base, meLook: LOOK.tuca, partnerLook: LOOK.lia, opp: [LOOK[a], LOOK[b]],
+      names: [coop ? 'J1 e J2' : teamName('tuca', 'lia', cup.single), teamName(a, b, cup.single)], partner: PARTNERS.lia, surface, venue, games: r === 2 ? 3 : 2,
+      ai: { spd: ai.spd * dm.spd, err: Math.min(0.3, ai.err * dm.err), pow: ai.pow * dm.pow }, auto: false }, res => {
+      if (res.forfeit) return fade(() => { matchCfg = null; setScene('world'); backTitle(); });
+      cup.res[r] = res.win; (cup.score = cup.score || [])[r] = `${res.games[0]} × ${res.games[1]}`;
+      if (!res.win) return showResult(false, 'Fim do torneio', `<p>${CUP_ROUND[r]}: ${res.games[0]} × ${res.games[1]}</p>${cupBracket()}<p>Foi por diversão! Tente de novo na tela inicial.</p>`, backTitle);
+      if (r === 2) {
+        const n = cupWins() + 1; try { localStorage.setItem('rally-cup-wins', n); } catch (e) {}
+        return showResult(true, 'Campeões!', `<img class="cupT" src="assets/hr/trophy.png" alt="" onerror="this.remove()"><p>Vocês venceram o Torneio Relâmpago (${CUP_DIF[cup.dif]})!</p>${cupBracket()}<p class="xp">Troféus relâmpago: ${n}</p>`, backTitle);
+      }
+      cup.round++;
+      const [na, nb] = cup.opp[cup.round];
+      showResult(true, 'Vitória!', `${cupBracket()}<p>Próxima: <b>${CUP_ROUND[cup.round]}</b> contra ${teamName(na, nb, cup.single)} em ${COURTS2[cup.courts[cup.round]][2]}.</p>`, () => setTimeout(startCupMatch, 450));
+    }, venue === 'arena' || venue === 'royal' ? 'arena' : 'match');
+  }
+
   // ---------- menu (tabs) ----------
   let menuOpen = false, msel = 0, tab = 0;
   const TAB_ICO = ['t_status', 't_equip', 't_quest', 't_map', 't_opts', 't_rank', 't_ach', 't_bond'];
@@ -1390,23 +1434,28 @@
   let tsel = 0, tview = 'main';
   function titleOpts() {
     if (tview === '2p') return [['mode', p2single ? 'Modo: Simples 1×1' : 'Modo: Duplas']].concat(COURTS2.map((c, i) => [i, c[2]]), [['back', 'Voltar']]);
-    return (hasSave() ? [['cont', 'Continuar'], ['new', 'Novo jogo']] : [['new', 'Novo jogo']]).concat([['2p', '2 jogadores']]);
+    if (tview === 'cup') return [['cpl', cupSet.pl === 2 ? 'Jogadores: 2 (juntos)' : 'Jogadores: 1']].concat(cupSet.pl === 1 ? [['cmode', cupSet.single ? 'Modo: Simples' : 'Modo: Duplas']] : [], [['cdif', 'Nível: ' + CUP_DIF[cupSet.dif]], ['cgo', 'Começar torneio'], ['back', 'Voltar']]);
+    return (hasSave() ? [['cont', 'Continuar'], ['new', 'Novo jogo']] : [['new', 'Novo jogo']]).concat([['cup', 'Torneio Relâmpago'], ['2p', '2 jogadores']]);
   }
   function renderTitle() {
-    $('#tSub').textContent = tview === '2p' ? 'Exibição · escolha a quadra' : 'Circuito Ciano · Arquipélago Solar';
+    $('#tSub').textContent = tview === '2p' ? 'Exibição · escolha a quadra' : tview === 'cup' ? `Só por diversão · 3 partidas${cupWins() ? ` · troféus: ${cupWins()}` : ''}` : 'Circuito Ciano · Arquipélago Solar';
     $('#tOpts').innerHTML = titleOpts().map(([v, t], i) => `<button class="${i === tsel ? 'sel' : ''}" data-v="${v}">${t}</button>`).join('');
     $('#tOpts').querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { tsel = i; titlePress('a'); }));
-    $('#tKeys').innerHTML = tview === '2p' ? '<b>J1</b> WASD · F topspin · G slice · H balão · R mergulho<br><b>J2</b> setas · K topspin · L slice · O balão · P mergulho' : '<b>Setas/WASD</b> andar · <b>J</b> ou <b>Espaço</b> A · <b>K</b> B · <b>L</b> balão · <b>V</b> mergulho · <b>Esc</b> menu';
+    $('#tKeys').innerHTML = tview === '2p' || (tview === 'cup' && cupSet.pl === 2) ? '<b>J1</b> WASD · F topspin · G slice · H balão · R mergulho<br><b>J2</b> setas · K topspin · L slice · O balão · P mergulho' : '<b>Setas/WASD</b> andar · <b>J</b> ou <b>Espaço</b> A · <b>K</b> B · <b>L</b> balão · <b>V</b> mergulho · <b>Esc</b> menu';
   }
   function titlePress(k) {
     const o = titleOpts();
     if (k === 'u') { tsel = (tsel + o.length - 1) % o.length; renderTitle(); return; }
     if (k === 'd') { tsel = (tsel + 1) % o.length; renderTitle(); return; }
-    if (k === 'b' && tview === '2p') { tview = 'main'; tsel = 0; renderTitle(); return; }
+    if (k === 'b' && tview !== 'main') { tview = 'main'; tsel = 0; renderTitle(); return; }
     if (k !== 'a') return;
     R.Audio.init();
     const v = o[tsel][0];
-    if (v === '2p') { tview = '2p'; tsel = 0; renderTitle(); return; }
+    if (v === '2p' || v === 'cup') { tview = v; tsel = 0; renderTitle(); return; }
+    if (v === 'cpl') { cupSet.pl = cupSet.pl === 1 ? 2 : 1; renderTitle(); return; }
+    if (v === 'cmode') { cupSet.single = !cupSet.single; renderTitle(); return; }
+    if (v === 'cdif') { cupSet.dif = (cupSet.dif + 1) % 3; renderTitle(); return; }
+    if (v === 'cgo') return newCup();
     if (v === 'back') { tview = 'main'; tsel = 0; renderTitle(); return; }
     if (v === 'mode') { p2single = !p2single; renderTitle(); return; }
     if (typeof v === 'number') return start2P(v);

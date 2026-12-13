@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rally Pixel">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192-v2.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
 <title>Rally Pixel</title>
 <meta name="claude:search" content="RPG de tênis em pixel art 2.5D feito em three.js. O jogador explora a Vila Raquete, a Praia Coral, o Pico Ventania e o Campo do Lago, conversa com moradores, desafia seis duplas rivais, ganha XP e moedas, compra raquetes e tênis, troca de parceira, faz missões e treino de alvos até a final na Arena Ciano. Quadras de piso duro, saibro, grama, areia e montanha, modo 2 jogadores local, música chiptune e controles por teclado ou toque.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -305,6 +305,12 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
 #tOpts button{background:linear-gradient(#3654c8,#22349a);border:2px solid #6b8cf0;color:#fff;border-radius:12px;box-shadow:0 4px #070c2c}
 #tOpts button.sel,#tOpts button:hover{background:linear-gradient(#ffe878,#f4a92c);border-color:#fff;color:#3a1c00;box-shadow:0 4px #8d482d}
 #ver{color:#8fa6e8}
+.cupB{display:grid;gap:6px;margin:10px 0;text-align:left}
+.cupB div{background:linear-gradient(115deg,#2a3fa8,#1a2878);border:2px solid #3e5cd0;border-radius:10px;padding:7px 10px;box-shadow:0 3px #070c2c;position:relative}
+.cupB small{display:block;font:8px "Press Start 2P",monospace;color:#b9cdfb;margin-bottom:4px}.cupB b{font-size:13px}
+.cupB i{position:absolute;right:10px;top:8px;font:9px "Press Start 2P",monospace;font-style:normal}
+.cupB .now{border-color:#ffe16b}.cupB .ok{border-color:#7cf2a0}.cupB .ok i{color:#7cf2a0}.cupB .ko{border-color:#ff6a5a;opacity:.85}.cupB .ko i{color:#ff6a5a}
+.cupT{width:96px;image-rendering:pixelated;display:block;margin:4px auto 8px;animation:float 2.6s ease-in-out infinite}
 @media (max-width:380px){#mTabs button{font-size:6px;min-height:52px}#mFace{width:48px;height:48px}}
 </style>
 </head>
@@ -373,7 +379,7 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
       <div id="cast" aria-hidden="true"></div>
       <div id="tOpts"></div>
       <div class="keys" id="tKeys"></div>
-      <div id="ver">versão 31</div>
+      <div id="ver">versão 32</div>
     </div>
   </section>
 
