@@ -105,6 +105,11 @@ Projeto original: os personagens, nomes, arte e música foram criados para este 
 - **Vínculos**: cada parceira ou parceiro tem 5 níveis (Conhecidos, Colegas de treino, Amigos, Dupla afinada, Alma gêmea). Sobe jogando em dupla (+4 na vitória, +2 na derrota) e com presentes da loja (Suco +3, Bolo +8, Buquê +14), entregues na nova aba Vínculos do menu.
 - Cada nível deixa a dupla melhor em quadra (até +7,5% de velocidade e força e 30% menos erros); no nível 5 ela ensina um golpe especial em dupla, um para cada personagem (Sintonia, Foguete Duplo, Vendaval, Muro Duplo, Pôr do Sol, Faísca Dupla, Brasa Viva, Cinza Ardente, Véu de Névoa, Reflexo Real e Coroa Dupla).
 
+### Versão 22: câmeras da quadra
+
+- Quatro câmeras na partida: **2D** (padrão), **Alta** (quase de cima), **Perto** (segue você e a bola) e **TV 3D** (a câmera clássica em perspectiva).
+- Troque durante o jogo na **Pausa → Câmera** (A ou ◀ ▶ com o item selecionado) ou no **Menu → Opções → Câmera da quadra**. A escolha fica salva no aparelho.
+
 ### Versão 21: visual 2D
 - Câmeras ortográficas no mundo (60°) e nas partidas (50°): sem perspectiva, as linhas das quadras ficam retas e paralelas, árvores e pessoas têm o mesmo tamanho em qualquer ponto da tela e nada perto da câmera cresce sobre os controles.
 - Personagens do mundo com a altura compensada para a nova inclinação; a dupla segue um passo e meio atrás para não sobrepor a Tuca.

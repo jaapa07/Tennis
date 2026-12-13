@@ -1341,6 +1341,7 @@
     }
     $('#mMute').textContent = 'Som: ' + (R.Audio.muted ? 'desligado' : 'ligado');
     $('#mAuto').textContent = 'Golpe automático: ' + (st.auto ? 'ligado' : 'desligado');
+    $('#mCam').textContent = 'Câmera da quadra: ' + R.Match.CAMS[R.Match.cam].n;
     $('#mBuzz').textContent = 'Vibração: ' + (R.haptics ? 'ligada' : 'desligada'); $('#mBuzz').hidden = !navigator.vibrate;
   }
   function addStat(k) { if (st.pts > 0 && st[k] < CAP) { st[k]++; st.pts--; R.Audio.sfx(990, 0.06); save(); hud(); renderMenu(); } }
@@ -1415,22 +1416,29 @@
     if (menuOpen) return menuPress(k);
     if (scene === 'world') { if (k === 'a') interact(); else if (k === 'menu') openMenu(); return; }
     if (scene === 'match') {
-      if (k === 'menu') return R.Match.setPause(!R.Match.paused);
+      if (k === 'menu') { psel = 0; renderPause(); return R.Match.setPause(!R.Match.paused); }
       if (R.Match.paused) return pausePress(k);
       R.Match.press(k, who);
     }
   }
   // pause overlay in matches: A continues, B (or the button) gives up
   let psel = 0;
+  const CAM_ORDER = ['flat', 'alta', 'perto', 'tv'];
+  function setCam(m) { R.Match.setCam(m); try { localStorage.setItem('rally-cam', m); } catch (e) {} }
+  function cycleCam() { const i = CAM_ORDER.indexOf(R.Match.cam); setCam(CAM_ORDER[(i + 1) % CAM_ORDER.length]); R.Audio.sfx(560, 0.05); renderPause(); }
+  setCam((() => { try { return localStorage.getItem('rally-cam') || 'flat'; } catch (e) { return 'flat'; } })());
   function pausePress(k) {
-    if (k === 'u' || k === 'd') { psel = 1 - psel; renderPause(); return; }
-    if (k === 'a') return psel ? R.Match.forfeit() : R.Match.setPause(false);
+    if (k === 'u' || k === 'd') { psel = (psel + (k === 'd' ? 1 : 2)) % 3; renderPause(); return; }
+    if (k === 'l' || k === 'r') { if (psel === 1) cycleCam(); return; }
+    if (k === 'a') return psel === 2 ? R.Match.forfeit() : psel === 1 ? cycleCam() : R.Match.setPause(false);
     if (k === 'b') R.Match.setPause(false);
   }
-  function renderPause() { $('#pause').querySelectorAll('button').forEach((b, i) => b.classList.toggle('sel', i === psel)); }
+  function renderPause() { $('#pCam').textContent = 'Câmera: ' + R.Match.CAMS[R.Match.cam].n; $('#pause').querySelectorAll('button').forEach((b, i) => b.classList.toggle('sel', i === psel)); }
   $('#result').addEventListener('click', () => { if (busy || !resultCb) return; const c = resultCb; resultCb = null; c(); });
   $('#pResume').addEventListener('click', () => R.Match.setPause(false));
   $('#pQuit').addEventListener('click', () => R.Match.forfeit());
+  $('#pCam').addEventListener('click', () => { psel = 1; cycleCam(); });
+  $('#mCam').addEventListener('click', () => { const i = CAM_ORDER.indexOf(R.Match.cam); setCam(CAM_ORDER[(i + 1) % CAM_ORDER.length]); renderMenu(); });
   $('#pauseBtn').addEventListener('click', () => { R.Audio.init(); if (scene === 'match' && !busy) { psel = 0; renderPause(); R.Match.setPause(!R.Match.paused); } });
   // phone switched apps / tab hidden: pause the match and save
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play') save(); if (scene === 'match' && !R.Match.paused) R.Match.setPause(true); } });

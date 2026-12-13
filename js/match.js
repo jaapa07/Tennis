@@ -32,9 +32,32 @@ RP.Match = (() => {
   const LIT = { arena: 1, royal: 1 }; // floodlit stadiums
   const $ = s => document.querySelector(s);
   const pos = (m, x, y, z = 0) => m.position.set(x, z, y); // game (x, depth y, height z) -> three
-  let scene, cam, built = false, P, ball, S, cfg, done, aspectK = 1, CZ = 1.2;
+  let scene, cam, camO, camP, built = false, P, ball, S, cfg, done, aspectK = 1, CZ = 1.2, camMode = 'flat', fitH = 29;
   const PITCH = 50 * Math.PI / 180;
+  // court camera modes (Pause / Menu > Opções): flat 2D, high top-down, close follow, classic 3D broadcast
+  const CAMS = { flat: { n: '2D', pitch: 50, k: 1 }, alta: { n: 'Alta', pitch: 72, k: 1.2 }, perto: { n: 'Perto', pitch: 46, k: 0.68 }, tv: { n: 'TV 3D', pitch: 0, k: 1 } };
+  function useCam(m) {
+    camMode = CAMS[m] ? m : 'flat'; if (!built) return;
+    cam = camMode === 'tv' ? camP : camO;
+    const tv = camMode === 'tv'; scene.fog.near = tv ? 40 : 100; scene.fog.far = tv ? 90 : 200;
+  }
   // camera at a fixed distance along the pitch, looking at (x, y, z) in three.js coordinates
+  function view(cx, shake, e, zm) {
+    const c = CAMS[camMode], sx = rnd(-shake, shake), sy = rnd(-shake, shake);
+    if (camMode === 'tv') {
+      camP.position.set(cx + e * 14 + sx, 24 * aspectK * zm + e * 16, 23.5 * aspectK * zm - e * 6);
+      camP.lookAt(cx * 0.6, 0, 2 - (aspectK - 1) * 4.5 - e * 3); return;
+    }
+    let x = cx * 0.6, z = CZ;
+    if (camMode === 'perto' && P && P[0]) {
+      // follows the player's side of the court, eased so the frame does not jitter
+      const p = P.find(q => q.ctl === 1) || P[0];
+      S.fx = R.lerp(S.fx ?? p.x, R.clamp(p.x * 0.7 + (ball ? ball.x * 0.3 : 0), -5, 5), 0.08);
+      S.fz = R.lerp(S.fz ?? 6, R.clamp(p.y * 0.55 + (ball ? ball.y * 0.45 : 0), -6, 9), 0.06);
+      x = S.fx; z = S.fz;
+    }
+    look(x + sx + e * 5, sy, z - e * 4, (1 + e * 0.45) / zm, c.pitch * Math.PI / 180 + e * 0.25);
+  }
   function look(x, y, z, zoom, pitch) {
     cam.position.set(x, y + 80 * Math.sin(pitch), z + 80 * Math.cos(pitch)); cam.lookAt(x, y, z);
     if (Math.abs(cam.zoom - zoom) > 1e-4) { cam.zoom = zoom; cam.updateProjectionMatrix(); }
@@ -82,7 +105,8 @@ RP.Match = (() => {
     scene = new T3.Scene();
     scene.fog = new T3.Fog('#8fd0ff', 100, 200); // the camera sits 80 away; only the far scenery fades
     // orthographic camera, as in the world: the court keeps straight lines and both teams the same size (2D look)
-    cam = new T3.OrthographicCamera(-1, 1, 1, -1, 0.5, 400); cam.aspect = 1;
+    camO = new T3.OrthographicCamera(-1, 1, 1, -1, 0.5, 400); camO.aspect = 1;
+    camP = new T3.PerspectiveCamera(42, 1, 0.5, 240); cam = camO; useCam(camMode);
     scene.add(new T3.HemisphereLight(0xffffff, 0x406070, 0.95));
     const sun = new T3.DirectionalLight(0xffffff, 0.65); sun.position.set(-6, 14, 8); scene.add(sun);
     const flat = (w, d, mat, h, x = 0, y = 0, parent = scene) => { const m = new T3.Mesh(new T3.PlaneGeometry(w, d), mat); m.rotation.x = -Math.PI / 2; pos(m, x, y, h); parent.add(m); return m; };
@@ -773,7 +797,7 @@ RP.Match = (() => {
     const shake = S.shake > 0 ? S.shake * 0.5 : 0;
     const cx = R.lerp(S.camX || 0, b.x * 0.18, 0.06); S.camX = cx;
     const it = S.intro > 0 ? S.intro / 1.6 : 0, e = it * it * (3 - 2 * it), zm = 1 - 0.07 * Math.sin(Math.min(1, S.zoom) * Math.PI);
-    look(cx * 0.6 + rnd(-shake, shake) + e * 5, rnd(-shake, shake), CZ - e * 4, (1 + e * 0.45) / zm, PITCH + e * 0.25);
+    view(cx, shake, e, zm);
     renderer.render(scene, cam);
   }
 
@@ -805,7 +829,7 @@ RP.Match = (() => {
       paused = false; $('#pause').hidden = true;
       S = { intro: 1.6, hold: 0, camX: 0, sp: [pw('largada') ? 0.5 : 0, 0], flash: 0, pts: [0, 0], games: [0, 0], srv: 0, faults: 0, st: 'wait', t: 1, srvP: null, idle: 0, win: -1, msgT: 0, rally: 0, best: 0, clock: 0, cheer: 0, shake: 0, toss: false };
       $('#msg').classList.remove('on');
-      look(0, 0, CZ, 1, PITCH);
+      view(0, 0, 0, 1);
       if (training) {
         Object.assign(S, { training: true, hits: 0, balls: 15, st: 'intro', t: 1.6, level: c.level || 0 });
         put(P[0], 0, 10); targets.forEach(placeTarget); renderScore(); tip('');
@@ -818,6 +842,9 @@ RP.Match = (() => {
     update,
     draw,
     get paused() { return paused; },
+    CAMS,
+    get cam() { return camMode; },
+    setCam(m) { useCam(m); if (built && camO.aspect) this.fit(camO.aspect); },
     setPause(on) { if (!S || S.st === 'over') return; paused = on; $('#pause').hidden = !on; R.Audio.sfx(on ? 440 : 660, 0.06); },
     forfeit() {
       if (!S) return;
@@ -826,10 +853,12 @@ RP.Match = (() => {
       S = null; done(r);
     },
     fit(aspect) {
-      if (!built) build(); aspectK = Math.max(1, 0.8 / aspect); cam.aspect = aspect;
+      if (!built) build(); aspectK = Math.max(1, 0.8 / aspect); camO.aspect = aspect;
+      camP.aspect = aspect; camP.updateProjectionMatrix();
       // visible height: the whole court lengthwise, and its width plus the side lines on a narrow phone
-      const h = aspect > 1 ? 26.5 : Math.max(29, 18 / aspect);
-      cam.top = h / 2; cam.bottom = -h / 2; cam.left = -h / 2 * aspect; cam.right = h / 2 * aspect; cam.updateProjectionMatrix();
+      fitH = aspect > 1 ? 26.5 : Math.max(29, 18 / aspect);
+      const h = fitH * CAMS[camMode].k;
+      camO.top = h / 2; camO.bottom = -h / 2; camO.left = -h / 2 * aspect; camO.right = h / 2 * aspect; camO.updateProjectionMatrix();
       // a tall phone has the controls over the bottom of the screen: the view centre moves toward the near team
       CZ = aspect < 0.8 ? 2.2 : 1.2;
     },
