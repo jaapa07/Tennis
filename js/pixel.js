@@ -167,22 +167,71 @@
       const ax = walk;
       b.rect(15, 17, 2, 2, T[2]); b.rect(15, 18, 2, 1, TR); b.rect(15 + ax, 19, 2, 2, S[1]); b.rect(15 + ax, 21, 2, 1, S[2]);
     }
+    // Fine costume accents, distinct from skin and hair, on every animation frame.
+    if (dir === 'down') {
+      b.px(13, 19, T[0]); b.px(17, 19, TR); b.px(17, 20, T[2]);
+      b.px(13, 22, P[0]); b.px(18, 22, P[2]);
+      b.px(14, 15, S[0]); b.px(17, 15, S[2]);
+    } else if (dir === 'up') { b.rect(15, 19, 2, 2, TR); b.px(13, 20, T[0]); }
+    else { b.px(18, 19, TR); b.px(17, 20, T[0]); }
     b.outline(OUT);
     return b;
   }
 
+  // Edge-aware 2x pixel reconstruction. No blurred sampling or changes to anchors.
+  function hdChar(src) {
+    const out = new R.Buf(64, 64);
+    const at = (x,y) => x<0 || y<0 || x>=32 || y>=32 ? [0,0,0,0] : Array.from(src.d.subarray((y*32+x)*4,(y*32+x)*4+4));
+    const eq = (a,b) => a[3]===0 && b[3]===0 || a.every((v,i)=>v===b[i]);
+    for(let y=0;y<32;y++) for(let x=0;x<32;x++) {
+      const e=at(x,y), n=at(x,y-1), w=at(x-1,y), r=at(x+1,y), z=at(x,y+1);
+      const smooth=!eq(n,z)&&!eq(w,r);
+      const q=[smooth&&eq(w,n)?w:e,smooth&&eq(n,r)?r:e,smooth&&eq(w,z)?w:e,smooth&&eq(z,r)?r:e];
+      q.forEach((c,i)=>out.px(x*2+i%2,y*2+(i>>1),c));
+    }
+    return out;
+  }
+  R.hdChar = hdChar;
+  // Native 64px character art: articulated limbs, layered fabric, hair strands and racket strings.
+  function studioChar(L, dir, pose, racketOn) {
+    const b = new R.Buf(64,64), S=tri(L.skin), H=tri(L.hair), T=tri(L.shirt), P=tri(L.shorts), W=tri(L.shoes||'#f4f4f4'), A=L.trim;
+    const side=dir==='side', back=dir==='up', stride=pose===1?1:pose===2?-1:pose===4?0.5:pose===5?-0.5:0;
+    const swing=pose===3, ready=pose===6, serve=pose===7, win=pose===8, dive=pose===9, follow=pose===10;
+    const cx=32, headY=20+(ready?3:0)+(dive?4:0), waist=43+(ready?2:0);
+    const oval=(x,y,rx,ry,p)=>ell(b,x,y,rx,ry,p);
+    const line=(x,y,X,Y,r,p)=>{const n=Math.max(1,Math.ceil(Math.hypot(X-x,Y-y)*1.5));for(let i=0;i<=n;i++)oval(x+(X-x)*i/n,y+(Y-y)*i/n,r,r,p);};
+    // rear hair silhouette, ponytails and individual locks
+    if(L.style==='long') {oval(22,26,5,15,H);oval(42,26,5,15,H);}
+    if(L.style==='pony') {oval(side?18:44,20,5,12,H);oval(side?19:43,12,4,4,tri(A));}
+    if(L.style==='buns'){oval(18,9,6,6,H);oval(45,9,6,6,H);}
+    if(L.style==='afro')oval(32,16,18,15,H);
+    // knees, socks, shoes; pose-dependent stride and crouch
+    for(const k of [-1,1]){const x=cx+k*(side?3:6), foot=x+k*stride*5+(dive?k*5:0), fy=57-Math.max(0,k*stride)*3;
+      line(x,waist,foot,fy-4,3,S);line(foot,fy-5,foot,fy-2,3,W);oval(foot+(side?3:k*2),fy,5,3,W);b.rect(foot-3,fy+2,7,1,W[2]);}
+    if(L.skirt){for(let y=waist-3;y<waist+6;y++){const w=9+Math.floor((y-waist+3)/3);b.rect(cx-w,y,w*2,1,P[1]);b.px(cx-w,y,P[0]);b.px(cx+w-1,y,P[2]);}for(let x=24;x<42;x+=5)b.rect(x,waist+3,1,2,P[2]);}
+    else {oval(27,waist,6,6,P);oval(37,waist,6,6,P);b.rect(31,waist+2,2,4,P[2]);}
+    oval(cx,37,side?8:11,10,T);b.rect(24,42,16,2,A);b.rect(29,29,6,3,S[2]);
+    if(!back){b.rect(29,32,6,1,A);b.px(31,33,A);b.rect(35,35,3,3,A);b.px(36,36,'#ffffff');}else{b.rect(29,34,6,5,A);b.rect(31,35,2,3,T[2]);}
+    const lx=win?17:serve?19:ready?22:20, ly=win?17:serve?13:ready?40:44+stride*3;
+    const rx=win?47:serve?45:swing?48:follow?19:ready?43:44, ry=win?17:serve?13:swing?34:follow?30:ready?40:43-stride*3;
+    line(23,34,lx,ly,3,S);line(41,34,rx,ry,3,S);oval(23,34,4,4,T);oval(41,34,4,4,T);oval(lx,ly,3,3,S);oval(rx,ry,3,3,S);
+    oval(cx,headY,13,13,S);oval(19,headY+2,3,4,S);oval(45,headY+2,3,4,S);
+    if(!back){for(const x of (side?[39]:[25,38])){oval(x,headY+1,3,4,tri('#26324a'));b.rect(x-1,headY,2,4,L.eye||'#76513b');b.px(x-1,headY-1,'#ffffff');b.px(x,headY+2,'#ffffff');b.rect(x-3,headY-5,5,1,H[2]);}b.rect(side?39:30,headY+8,4,1,'#9f4850');b.px(side?42:32,headY+5,S[0]);b.rect(21,headY+5,3,1,R.mix(S[1],'#ff7b8a',0.4));}
+    const hp=L.style==='cap'?tri(L.cap||A):H;
+    for(let y=3;y<headY+11;y++)for(let x=15;x<50;x++)if(inEl(x,y,32,headY-3,15,13)&&(back||y<headY-5+(Math.sin(x*0.65)*2)||x<21||(!side&&x>43))){b.px(x,y,inEl(x,y,27,headY-11,7,3)?hp[0]:x>41||(back&&(y>headY+6||(y>headY-3&&x%6===2)))?hp[2]:hp[1]);}
+    if(L.style==='spiky')for(let k=0;k<5;k++){const x=21+k*5;line(x,headY-11,x-2+(k%2)*4,Math.max(2,headY-19+(k%2)*3),2,H);}
+    if(L.style==='cap'){b.rect(side?34:18,headY-7,side?17:29,3,hp[2]);b.rect(29,headY-14,6,3,tri(A)[0]);}
+    if(L.band){b.rect(20,headY-8,24,2,L.band);b.rect(30,headY-8,4,2,'#ffffff');}
+    if(racketOn){const tx=serve?47:swing?56:follow?9:ready?48:48, ty=serve?5:swing?30:follow?20:ready?29:25;line(rx,ry,tx,ty+6,1.5,tri('#62483a'));const rc=tri(L.racket||A);for(let y=ty-8;y<=ty+8;y++)for(let x=tx-6;x<=tx+6;x++){if(!inEl(x,y,tx,ty,6,8))continue;if(!inEl(x,y,tx,ty,4,6))b.px(x,y,x<tx?rc[0]:rc[2]);else if(x%2===0||y%2===0)b.px(x,y,'#dce8ef');}}
+    b.outline(OUT);return b;
+  }
+  R.studioChar=studioChar;
   R.makeChar = L => {
-    const walk = {};
-    for (const d of ['down', 'up']) walk[d] = [0, 1, 2].map(f => drawChar(L, d, f, false).tex());
-    const side = [0, 1, 2].map(f => drawChar(L, 'side', f, false));
-    walk.right = side.map(b => b.tex());
-    walk.left = side.map(b => b.flipX().tex());
-    const match = {
-      front: [0, 1, 2, 3].map(f => drawChar(L, 'down', f, true).tex()),
-      back: [0, 1, 2, 3].map(f => drawChar(L, 'up', f, true).tex())
-    };
-    const face = drawChar(L, 'down', 0, false).url(6, 0, 20, 20);
-    return { walk, match, face };
+    const frames=(dir,poses,r)=>poses.map(f=>studioChar(L,dir,f,r));
+    const walk={};for(const d of ['down','up'])walk[d]=frames(d,[0,1,2,4,5],false).map(b=>b.tex());
+    const side=frames('side',[0,1,2,4,5],false);walk.right=side.map(b=>b.tex());walk.left=side.map(b=>b.flipX().tex());
+    const match={front:frames('down',[0,1,2,3,4,5,6,7,8,9,10],true).map(b=>b.tex()),back:frames('up',[0,1,2,3,4,5,6,7,8,9,10],true).map(b=>b.tex())};
+    return {walk,match,face:studioChar(L,'down',0,false).url(12,0,40,40)};
   };
   R.drawChar = drawChar;
   const cache = {};

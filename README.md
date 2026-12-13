@@ -91,3 +91,11 @@ Projeto original: os personagens, nomes, arte e música foram criados para este 
 ### Cena do campeonato (versão 18)
 - A Arena Ciano segue a imagem de referência "Tennis Championship": entorno verde, arquibancada do fundo ilustrada com a faixa TENNIS CHAMPIONSHIP, muretas azuis com faixas TENNIS, telão, refletores, palmeiras, canteiros de flores, coolers, guarda-sol no juiz e mureta na frente.
 - Placar no estilo da referência: moldura azul, game em célula escura, pontos em amarelo e bolinha marcando quem saca.
+
+### Versão 19 (junção com a "Championship Edition")
+- Personagens desenhados em 64×64, com poses novas na partida: preparação, saque, golpe com finalização, mergulho e vitória; caminhada em 8 passos com balanço suave. Cabelo com luz no alto e sombra lateral (sem a hachura diagonal da versão recebida).
+- Música com melodia em camadas, baixo e percussão; torcida que se mexe de leve o tempo todo; abertura da partida com "time × time".
+- Menus e título com novo acabamento; quadras com textura 128×256 e contorno duplo; refletores no Estádio Coroa.
+- Árvores, palmeira, pinheiro, cerejeira e fonte sem fragmentos de recorte.
+- Resolução interna até 540 px de altura (meio-termo entre nitidez e desempenho no celular).
+- Mantidos da versão 18: a Arena Ciano do campeonato e o placar novo.

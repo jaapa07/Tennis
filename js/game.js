@@ -1336,7 +1336,7 @@
   function fit() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
-    const ih = Math.round(R.clamp(h / 2, 240, 420));
+    const ih = Math.round(Math.min(R.clamp(h * 0.66, 280, 540), Math.floor(1600 * h / w)));
     renderer.setSize(Math.round(ih * w / h), ih, false);
     R.World.fit(w / h); R.Match.fit(w / h);
   }
@@ -1374,7 +1374,7 @@
     if (data && data.st && typeof data.st.lv === 'number') { st = { ...fresh(), ...data.st }; try { localStorage.setItem(SAVE, JSON.stringify(st)); } catch (e) {} }
     R.World.init(LOOK.tuca, LOOK.lia, NPCS, BALLS.concat(SELOS), { region: onRegion, pickup: onPickup, door: onDoor });
     R.World.show('capita', false);
-    $('#hudFace').src = R.charCache(LOOK.tuca).face;
+    $('#hudFace').src = avatar(LOOK.tuca);
     $('#load').remove();
     fit(); setScene('world'); renderTitle(); hud();
     requestAnimationFrame(frame);

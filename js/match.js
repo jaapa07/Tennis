@@ -51,10 +51,10 @@ RP.Match = (() => {
 
   function surfTex(kind) {
     if (surfCache[kind]) return surfCache[kind];
-    const s = SURF[kind], b = new R.Buf(64, 128), rn = R.seed(5), c = R.rgb(s.court);
-    for (let y = 0; y < 128; y++) for (let x = 0; x < 64; x++) {
-      let k = (rn() - 0.5) * 0.06;
-      k += y % 8 < 4 ? 0.03 : -0.02; // broad horizontal bands, as on the art pack's court panels
+    const s = SURF[kind], b = new R.Buf(128, 256), rn = R.seed(5), c = R.rgb(s.court);
+    for (let y = 0; y < 256; y++) for (let x = 0; x < 128; x++) {
+      let k = (rn() - 0.5) * 0.045 + 0.025 * Math.sin(y / 32) + 0.015 * Math.cos(x / 19);
+      k += y % 16 < 8 ? 0.018 : -0.012; // broad horizontal bands, as on the art pack's court panels
       if (kind === 'grass') k += Math.floor(y / 16) % 2 ? 0.05 : -0.03;
       if (kind === 'clay' && rn() < 0.05) k -= 0.08;
       if (kind === 'sand') k += (rn() - 0.5) * 0.08 + (Math.sin(x * 0.7 + y * 0.3) > 0.8 ? -0.05 : 0);
@@ -62,6 +62,10 @@ RP.Match = (() => {
       if (kind === 'brasa' && rn() < 0.04) k += 0.12;
       if (kind === 'musgo') k += (Math.sin(x * 0.4) + Math.cos(y * 0.3)) * 0.03;
       if (kind === 'real' && (x % 8 === 0 || y % 8 === 0)) k += 0.03;
+      // fine court grain and directional highlights; never changes physics
+      k += Math.sin(x/128*Math.PI)*0.035 - Math.pow(Math.abs(x-64)/64,2)*0.025;
+      if(kind==='clay' && (x+y*3)%47===0) k-=0.055;
+      if(kind==='grass' && (x*7+y*11)%29===0) k+=0.055;
       b.px(x, y, R.shade(c, k));
     }
     return (surfCache[kind] = b.tex());
@@ -93,6 +97,9 @@ RP.Match = (() => {
     const net = new T3.Mesh(new T3.PlaneGeometry(12, NETH), new T3.MeshBasicMaterial({ map: netT, alphaTest: 0.5, side: T3.DoubleSide })); pos(net, 0, 0, NETH / 2); netG.add(net);
     const tape = new T3.Mesh(new T3.BoxGeometry(12, 0.08, 0.05), new T3.MeshBasicMaterial({ color: '#ffffff' })); pos(tape, 0, 0, NETH); netG.add(tape);
     [-6.05, 6.05].forEach(x => { const p = new T3.Mesh(new T3.CylinderGeometry(0.06, 0.06, 1.07, 8), lam('#13202a')); pos(p, x, 0, 0.535); scene.add(p); });
+    // premium court trim: double perimeter, corner markers and sideline lights.
+    const trimM=new T3.MeshBasicMaterial({color:'#c4dbe6',transparent:true,opacity:0.42});
+    [-1,1].forEach(k=>{flat(0.055,32,trimM,0.006,k*9.1,0);flat(18.2,0.055,trimM,0.006,0,k*16.1);});
     // umpire's high chair: white frame, ladder, blue seat and backrest
     const chairM = lam('#f2f6f7'), seatM = lam('#2b62b8');
     const box = (w, d, h, m, x, y, z, parent = scene) => { const o = new T3.Mesh(new T3.BoxGeometry(w, h, d), m); pos(o, x, y, z); parent.add(o); return o; };
@@ -253,6 +260,10 @@ RP.Match = (() => {
       for (let x = -12; x <= 12; x += 4) box(0.3, 0.6, 0.95, lam('#8aa0c0'), x, 17.2, 0.48, g);
     }
     prop(venues.royal, 'trophy2', -8.6, -12, 1.4); prop(venues.arena, 'trophy', -8.6, -12, 1.1);
+    // Venue-specific illuminated court furniture; shared geometry keeps the draw cost small.
+    const poleGeo=new T3.BoxGeometry(0.13,4.2,0.13), lampGeo=new T3.BoxGeometry(0.75,0.24,0.35);
+    const poleMat=lam('#34485c'), lampMat=new T3.MeshBasicMaterial({color:'#e9f7ff'});lampMat.userData.noTint=true;
+    for(const key of ['royal'])for(const x of [-12,12])for(const y of [-13,13]){const pole=new T3.Mesh(poleGeo,poleMat),lamp=new T3.Mesh(lampGeo,lampMat);pos(pole,x,y,2.1);pos(lamp,x,y,4.2);venues[key].add(pole,lamp);}
     Object.values(venues).forEach(g => { g.visible = false; scene.add(g); });
 
     // ball machine for training
@@ -684,8 +695,8 @@ RP.Match = (() => {
       p.spr.visible = p.sh.visible = !p.off;
       if (p.off) continue;
       const set = p.team === 1 ? p.tex.match.front : p.tex.match.back;
-      const step = [1, 0, 2, 0][Math.floor(p.walk * 4.2) % 4];
-      const f = p.sw > 0 ? 3 : p.mv ? step : 0;
+      const step = [1, 4, 0, 5, 2, 5, 0, 4][Math.floor(p.walk * 8.4) % 8];
+      const f = p.dive ? 9 : S.cel && S.cel.t === p.team ? 8 : S.toss && S.srvP === p ? 7 : p.sw > 0.12 ? 3 : p.sw > 0 ? 10 : p.prep ? 6 : p.mv ? step : 0;
       p.spr.material.map = set[f];
       // hop when the team wins a point, swing punch, running bob, idle breathing
       let lift = p.mv && f === 0 ? 0.07 : 0, sx = 2.5, sy = 2.5;
@@ -748,7 +759,7 @@ RP.Match = (() => {
     const sm = showLand && b.kind === 'lob'; smashMk.visible = !!sm;
     if (sm) { pos(smashMk, b.land.x, b.land.y, 0.035); smashMk.scale.setScalar(1 + 0.12 * Math.sin(now / 90)); }
     targets.forEach((t, i) => { t.m.visible = !!S.training; if (S.training) t.m.scale.setScalar(1 + 0.08 * Math.sin(now / 150 + i)); });
-    crowd.forEach(c => { c.m.position.y = c.base + (S.cheer > 0 ? Math.abs(Math.sin(now / 90 + c.k)) * 0.18 : 0); });
+    crowd.forEach(c => { c.m.position.y = c.base + (S.cheer > 0 ? Math.abs(Math.sin(now / 90 + c.k)) * 0.18 : Math.sin(now / 420 + c.k) * 0.025); });
     if (seaT) seaT.offset.x = now / 40000;
     const shake = S.shake > 0 ? S.shake * 0.5 : 0;
     const cx = R.lerp(S.camX || 0, b.x * 0.18, 0.06); S.camX = cx;
@@ -793,7 +804,7 @@ RP.Match = (() => {
         say('Treino de alvos', 'Devolva as bolas da máquina nos alvos coloridos', 1.8);
       } else {
         setupServe();
-        say(s.name + (c.singles ? ' · Simples' : ''), `Melhor de ${c.games * 2 - 1} games: vence quem fizer ${c.games}` + (cfg.rain ? ' · Chuva: a bola escorrega' : cfg.hour >= 19.5 || cfg.hour < 5.5 ? ' · Jogo noturno' : ''), 2.2);
+        say(c.names[0] + ' × ' + c.names[1], `${s.name} · Melhor de ${c.games * 2 - 1} games: vence quem fizer ${c.games}` + (cfg.rain ? ' · Chuva: a bola escorrega' : cfg.hour >= 19.5 || cfg.hour < 5.5 ? ' · Jogo noturno' : ''), 2.2);
       }
     },
     update,

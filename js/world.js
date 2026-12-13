@@ -187,6 +187,13 @@ RP.World = (() => {
         for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) b.px(ox + x, oy + y, c === 'g' ? pal[(tx % 2)] : pal[rn() < 0.5 ? 0 : 1]);
       }
     }
+    // Region-specific ground decoration, deterministic and separate from collision data.
+    for(let ty=0;ty<H;ty++)for(let tx=0;tx<W;tx++){
+      const c=at(tx,ty), x=tx*TS,y=ty*TS, k=(tx*37+ty*71)%11;
+      if('.,TfeNdrnv'.includes(c)&&k<4){const col=tx>=100?'#b8c8a0':tx>=64?(ty<29?'#9ccdb9':'#aa7770'):tx<17?'#b9d5a0':'#a2d46d';b.px(x+4,y+5,col);b.px(x+5,y+4,col);b.px(x+11,y+11,col);}
+      if('pBF'.includes(c)&&k===0){b.rect(x+3,y+3,3,1,'#eee8da');b.rect(x+11,y+11,2,1,'#a59a88');}
+      if(c==='h'&&k<4)b.rect(x+3,y+7,7,1,'#ffd071');
+    }
     // court markings
     COURTS.forEach(c => {
       const wl = c.t === 'a' ? '#2f6fb5' : c.t === 'k' ? '#f8efe2' : c.t === 'z' ? '#ffd23f' : c.t === 'x' ? '#ffe2a0' : '#f4fbff';
@@ -226,6 +233,7 @@ RP.World = (() => {
     const w = Math.round((front ? B.w : B.h) * TS), h = Math.round(B.hgt * TS), b = new R.Buf(w, h);
     const Wc = R.rgb(B.wall), Wd = R.shade(Wc, -0.1), Tr = R.rgb(B.trim), Trd = R.shade(Tr, -0.3);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) b.px(x, y, B.arena ? (Math.floor(x / 12) % 2 ? Wc : Wd) : B.log ? (y % 5 === 4 ? R.shade(Wc, -0.3) : y % 5 === 0 ? R.shade(Wc, 0.15) : Wc) : y % 6 === 5 ? Wd : Wc);
+    for(let y=5;y<h-4;y+=6)for(let x=4+(y%4)*3;x<w-2;x+=17)b.px(x,y,R.shade(Wc,0.16));
     b.rect(0, h - 4, w, 4, B.log ? '#6a5a4a' : '#8a8f9a'); b.rect(0, h - 4, w, 1, '#a8adb6'); b.rect(0, 0, w, 2, Tr);
     const win = (x, y) => { b.rect(x, y, 14, 12, Tr); b.rect(x + 2, y + 2, 10, 8, '#9ad8ff'); b.rect(x + 2, y + 2, 4, 2, '#e8f8ff'); b.rect(x + 6, y + 2, 2, 8, Tr); b.rect(x + 2, y + 6, 10, 1, Tr); };
     if (!front) { for (let x = 8; x < w - 14; x += 26) win(x, 10); return b.tex(); }
@@ -552,14 +560,14 @@ RP.World = (() => {
     for (const n of npcs) if (n !== self && !n.hidden && Math.hypot(n.x - x, n.y - y) < (n.sign ? 0.5 : 0.62)) return true;
     return false;
   }
-  const STEP = [1, 0, 2, 0];
+  const STEP = [1, 3, 0, 4, 2, 4, 0, 3];
   function setFrame(e) {
     let lift = 0;
     if (!e.sign) {
-      const ph = Math.floor(e.walk * 5.2) % 4, f = e.mv ? STEP[ph] : 0;
+      const ph = Math.floor(e.walk * 9.2) % 8, f = e.mv ? STEP[ph] : 0;
       e.spr.material.map = e.tex.walk[e.dir][f];
       e.sh.position.set(e.x, 0.02, e.y);
-      if (e.mv) { lift = f === 0 ? 0.05 : 0; e.spr.scale.set(1.55, 1.55 * UP, 1); }
+      if (e.mv) { lift = Math.abs(Math.sin(e.walk * 5.2 * Math.PI / 2)) * 0.065; e.spr.scale.set(1.55 * (1 - lift * 0.25), 1.55 * UP * (1 + lift * 0.25), 1); }
       else { const br = Math.sin(t * 2.6 + e.x * 1.3) * 0.022; e.spr.scale.set(1.55 * (1 - br * 0.5), 1.55 * UP * (1 + br), 1); }
       e.sh.scale.setScalar(1 - lift * 2);
     }

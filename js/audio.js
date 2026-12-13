@@ -45,7 +45,9 @@ RP.Audio = (() => {
       if (next < ac.currentTime) next = ac.currentTime + 0.02;
       if (T.once && step >= T.lead.length) { track = null; return; }
       const i = step % T.lead.length;
-      if (T.lead[i]) tone(hz(T.lead[i]), next, sp * 0.9, 'square', 0.035);
+      if (T.lead[i]) { tone(hz(T.lead[i]), next, sp * 0.85, 'triangle', 0.055); tone(hz(T.lead[i]+12), next, sp * 0.38, 'sine', 0.012); if(i%4===0) tone(hz(T.lead[i]-5),next,sp*1.6,'sine',0.019); }
+      if(i%4===0) tone(58,next,0.09,'sine',0.055);
+      if(i%4===2) tone(145,next,0.045,'triangle',0.018);
       if (T.bass[i]) tone(hz(T.bass[i]), next, sp * 1.7, 'triangle', 0.1);
       step++; next += sp;
     }
