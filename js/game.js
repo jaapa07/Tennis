@@ -1263,6 +1263,8 @@
   const TAB_ICO = ['t_status', 't_equip', 't_quest', 't_map', 't_opts', 't_rank', 't_ach', 't_bond'];
   const TABS = ['Status', 'Equipamento', 'Missões', 'Mapa', 'Opções', 'Ranking', 'Conquistas', 'Vínculos'];
   function bar(v, b) { return Array.from({ length: 18 }, (_, j) => `<i class="${j < v ? 'on' : j < v + b ? 'bn' : ''}"></i>`).join(''); }
+  const QUAL = { alta: { n: 'Alta', d: 2, max: 1500 }, media: { n: 'Média', d: 1.25, max: 1000 }, baixa: { n: 'Baixa (leve)', d: 0.66, max: 540 } };
+  let qual = (() => { try { const v = localStorage.getItem('rally-q'); return QUAL[v] ? v : 'alta'; } catch (e) { return 'alta'; } })();
   function renderMenu() {
     $('#mStore').appendChild($('#mOpts')); // options row lives in a hidden store between renders
     $('#mTabs').innerHTML = TABS.map((t, i) => `<button class="${i === tab ? 'sel' : ''}" data-t="${i}"><img class="tico" src="assets/hr/${TAB_ICO[i]}.png" alt="">${t}</button>`).join('');
@@ -1352,6 +1354,7 @@
     $('#mMute').textContent = 'Som: ' + (R.Audio.muted ? 'desligado' : 'ligado');
     $('#mAuto').textContent = 'Golpe automático: ' + (st.auto ? 'ligado' : 'desligado');
     $('#mCam').textContent = 'Câmera da quadra: ' + R.Match.CAMS[R.Match.cam].n;
+    $('#mQual').textContent = 'Qualidade: ' + QUAL[qual].n;
     $('#mBuzz').textContent = 'Vibração: ' + (R.haptics ? 'ligada' : 'desligada'); $('#mBuzz').hidden = !navigator.vibrate;
   }
   function addStat(k) { if (st.pts > 0 && st[k] < CAP) { st[k]++; st.pts--; R.Audio.sfx(990, 0.06); save(); hud(); renderMenu(); } }
@@ -1376,6 +1379,7 @@
     } catch (e) {}
   });
   $('#mMute').addEventListener('click', () => { R.Audio.toggle(); renderMenu(); });
+  $('#mQual').addEventListener('click', () => { const ks = Object.keys(QUAL); qual = ks[(ks.indexOf(qual) + 1) % ks.length]; try { localStorage.setItem('rally-q', qual); } catch (e) {} fit(); R.Audio.sfx(560, 0.05); renderMenu(); });
   $('#mBuzz').addEventListener('click', () => { R.haptics = !R.haptics; try { localStorage.setItem('rally-haptics', R.haptics ? '1' : '0'); } catch (e) {} R.buzz(30); renderMenu(); });
   $('#mAuto').addEventListener('click', () => { st.auto = !st.auto; save(); renderMenu(); });
   $('#mReset').addEventListener('click', () => { if ($('#mReset').dataset.sure) { try { localStorage.removeItem(SAVE); } catch (e) {} location.reload(); } else { $('#mReset').dataset.sure = 1; $('#mReset').textContent = 'Confirmar: apagar progresso'; } });
@@ -1462,9 +1466,9 @@
   function fit() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
-    // render near the screen's real pixel density so the hand-drawn sprites stay sharp (capped for weak phones)
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const ih = Math.round(Math.min(R.clamp(h * dpr, 280, 1500), Math.floor(2400 * h / w)));
+    // render near the screen's real pixel density so the hand-drawn sprites stay sharp; lower levels for weak phones
+    const q = QUAL[qual], dpr = Math.min(window.devicePixelRatio || 1, q.d);
+    const ih = Math.round(Math.min(R.clamp(h * dpr, 280, q.max), Math.floor(q.max * 1.6 * h / w)));
     renderer.setSize(Math.round(ih * w / h), ih, false);
     R.World.fit(w / h); R.Match.fit(w / h);
   }
