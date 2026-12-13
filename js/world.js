@@ -722,7 +722,6 @@ RP.World = (() => {
       spray.forEach(p => { const k = (t * 0.9 + p.t) % 1; p.s.position.set(32 + Math.cos(p.a) * k * 0.7, 1.25 + k * 0.9 - k * k * 1.3, 24 + Math.sin(p.a) * k * 0.7); });
       const mist = region === 'nevoa' ? 1 : 0; fogK = R.lerp(fogK, mist, 0.03);
       const indoor = player.x >= RX - 4;
-      scene.fog.near = indoor ? 60 : 18 - fogK * 8; scene.fog.far = indoor ? 90 : 38 - fogK * 12;
       rainAmt = R.clamp(rainAmt + Math.sign(rainTo - rainAmt) * dt * 0.4, 0, 1);
       rain.update(dt, camX, camY - 2, player.x >= RX - 4 ? 0 : rainAmt);
       const cg = camGoal();
@@ -732,6 +731,10 @@ RP.World = (() => {
       const rr = player.x >= RX - 4 && roomOf(player.x), k = rr ? Math.max(aspectK, (rr.rw + 0.6) / (11 * cam.aspect)) : aspectK;
       cam.position.set(camX, 10.5 * k, camY + 9.4 * k);
       cam.lookAt(camX, 0.4, camY - 0.5);
+      // fog follows the camera distance (a tall phone screen pulls the camera back): the mist of Ilha Névoa thickens
+      // the distance but never swallows the player
+      const cd = 14.1 * k;
+      scene.fog.near = indoor ? 60 : cd + 4 - fogK * 7; scene.fog.far = indoor ? 90 : cd + 24 - fogK * 12;
     },
     titleCam(tt) {
       t += 1 / 60;
