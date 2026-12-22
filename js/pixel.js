@@ -234,7 +234,7 @@
     return {walk,match,face:studioChar(L,'down',0,false).url(12,0,40,40)};
   };
   R.drawChar = drawChar;
-  // Hand-drawn sprite sheets (assets/chars/<id>.png): 112px cells, 5 per row; cells 0-11 walk (0-1 front, 2-5 back,
+  // Hand-drawn sprite sheets (assets/chars/<id>.png): 5 cells per row, built by tools/build_cast.py; cells 0-11 walk (0-1 front, 2-5 back,
   // 6-11 side facing left), 12-24 match poses. Standing height in px per sheet sets the size multiplier k.
   // id: [standing height px, cell px]; the 5 full sheets are hand-animated, the rest are built from front sprites (back view, racket poses)
   R.SHEETS = {"leandro":[90,136],"nino":[90,136],"jade":[87,136],"sora":[86,136],"ivo":[87,136],"iara":[88,136],"fogareu":[89,136],"gael":[90,136],"oto":[88,136],"elis":[85,136],"tome":[69,136],"kenji":[74,136],"lis":[68,136],"vera":[69,136],"caio":[70,136],"vito":[72,136],"rosa":[69,136],"ze":[68,136],"coco":[76,136],"guarda":[72,136],"marta":[70,136],"bento":[100,136],"duda":[72,136],"zara":[98,136],"rafa":[98,136],"davi":[100,136],"teo":[72,136],"lurdes":[69,136],"nina":[97,136],"lojista":[85,136],"capita":[70,136],"tita":[73,136],"cinza":[99,136],"bruma":[73,136],"neblina":[69,136],"ravi":[73,136],"kai":[102,136],"noa":[90,136],"sombra":[71,136],"bel":[85,136],"toni":[73,136],"pepe":[72,136],"flor":[69,136],"lu":[99,136],"vigia":[72,136],"sentinela":[72,136],"breno":[100,136],"dina":[69,136],"gil":[71,136],"beto":[72,136],"mila":[86,136],"monge":[69,136],"ume":[88,136],"p2":[90,136],"p2b":[86,136],"nara":[88,136],"bia":[77,112],"tuca":[78,112],"lia":[76,112],"pipo":[76,112],"otavio":[76,112]};
@@ -247,16 +247,21 @@
       jobs.push(() => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (flip) { g.translate(SC, 0); g.scale(-1, 1); } g.drawImage(img, (i % 5) * SC, Math.floor(i / 5) * SC, SC, SC, 0, 0, SC, SC); t.needsUpdate = true; });
       return t;
     };
-    const p = k => fr(P0 + k), side = [6, 7, 9, 8, 10];
+    const p = k => fr(P0 + k), side = [6, 7, 9, 8, 10], full = SC === 112; // full: hand-animated, no poses drawn from behind
     const walk = { down: [fr(0), fr(1), fr(1, true), fr(0), fr(1)], up: [fr(4), fr(3), fr(5), fr(4), fr(2)], left: side.map(i => fr(i)), right: side.map(i => fr(i, true)) };
+    // match frames are built on first use, so people who only walk around the map stay light
     // 0 stand, 1/2/4/5 run, 3 forehand, 6 ready, 7 toss, 8 win, 9 dive, 10 follow-through, 11 backhand, 12 smash, 13 lost, 14 serve swing
-    const act = { 3: p(3), 7: p(1), 8: p(11), 9: p(8), 10: p(4), 11: p(5), 12: p(7), 13: p(12), 14: p(2) };
-    const stand = p(6), front = [], back = [];
-    const bk = [fr(4), fr(3), fr(5), null, fr(4), fr(2), fr(4)];
-    for (let f = 0; f < 15; f++) { front[f] = act[f] || (f === 6 ? p(0) : stand); back[f] = act[f] || bk[f]; }
-    img.onload = () => jobs.forEach(j => j());
+    let mt = null;
+    const poses = () => {
+      const POSE = { 3: 3, 7: 1, 8: 11, 9: 8, 10: 4, 11: 5, 12: 7, 13: 12, 14: 2 }, front = [], back = [], rf = [fr(38), fr(39)], rb = [fr(40), fr(41)];
+      front[0] = p(6); front[6] = p(0); back[0] = fr(31); back[6] = full ? back[0] : fr(25);
+      front[1] = front[4] = rf[0]; front[2] = front[5] = rf[1]; back[1] = back[4] = rb[0]; back[2] = back[5] = rb[1];
+      for (const f in POSE) { front[f] = p(POSE[f]); back[f] = full ? front[f] : fr(25 + POSE[f]); }
+      return { front, back, left: [43, 42, 44, 42].map(i => fr(i)), right: [43, 42, 44, 42].map(i => fr(i, true)) };
+    };
+    img.onload = () => { jobs.splice(0).forEach(j => j()); };
     img.src = 'assets/chars/' + id + '.png';
-    return { walk, match: { front, back }, face: 'assets/chars/' + id + '_f.png', k: 0.89 * SC / R.SHEETS[id][0], sheet: true };
+    return { walk, get match() { if (!mt) { mt = poses(); if (img.complete && img.naturalWidth) jobs.splice(0).forEach(j => j()); } return mt; }, face: 'assets/chars/' + id + '_f.png', k: 0.89 * SC / R.SHEETS[id][0], sheet: true };
   }
   const cache = {};
   // looks without their own sprite (random ranking players) borrow one from the cast, picked by their id

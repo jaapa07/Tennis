@@ -54,7 +54,8 @@ RP.Match = (() => {
       const p = P.find(q => q.ctl === 1) || P[0];
       S.fx = R.lerp(S.fx ?? p.x, R.clamp(p.x * 0.7 + (ball ? ball.x * 0.3 : 0), -5, 5), 0.08);
       S.fz = R.lerp(S.fz ?? 6, R.clamp(p.y * 0.55 + (ball ? ball.y * 0.45 : 0), -6, 9), 0.06);
-      x = S.fx; z = S.fz;
+      // on a tall phone the controls cover the bottom: the player never drops behind them
+      x = S.fx; z = camO.aspect < 0.8 ? Math.max(S.fz, p.y - 8.5) : S.fz;
     }
     look(x + sx + e * 5, sy, z - e * 4, (1 + e * 0.45) / zm, c.pitch * Math.PI / 180 + e * 0.25);
   }
@@ -80,26 +81,41 @@ RP.Match = (() => {
 
   function surfTex(kind) {
     if (surfCache[kind]) return surfCache[kind];
-    const s = SURF[kind], b = new R.Buf(128, 256), rn = R.seed(5), c = R.rgb(s.court);
-    for (let y = 0; y < 256; y++) for (let x = 0; x < 128; x++) {
-      let k = (rn() - 0.5) * 0.045 + 0.025 * Math.sin(y / 32) + 0.015 * Math.cos(x / 19);
-      k += y % 16 < 8 ? 0.018 : -0.012; // broad horizontal bands, as on the art pack's court panels
-      if (kind === 'grass') k += Math.floor(y / 16) % 2 ? 0.05 : -0.03;
-      if (kind === 'clay' && rn() < 0.05) k -= 0.08;
-      if (kind === 'sand') k += (rn() - 0.5) * 0.08 + (Math.sin(x * 0.7 + y * 0.3) > 0.8 ? -0.05 : 0);
-      if (kind === 'peak' && (x + y) % 16 === 0) k += 0.04;
-      if (kind === 'brasa' && rn() < 0.04) k += 0.12;
-      if (kind === 'musgo') k += (Math.sin(x * 0.4) + Math.cos(y * 0.3)) * 0.03;
-      if (kind === 'real' && (x % 8 === 0 || y % 8 === 0)) k += 0.03;
-      // fine court grain and directional highlights; never changes physics
-      k += Math.sin(x/128*Math.PI)*0.035 - Math.pow(Math.abs(x-64)/64,2)*0.025;
-      if(kind==='clay' && (x+y*3)%47===0) k-=0.055;
-      if(kind==='grass' && (x*7+y*11)%29===0) k+=0.055;
-      b.px(x, y, R.shade(c, k));
+    // 256x512 for the whole court; play wears it down around the baselines and the service line
+    const W = 256, H = 512, s = SURF[kind], b = new R.Buf(W, H), rn = R.seed(5), c = R.rgb(s.court), loose = kind === 'clay' || kind === 'sand' || kind === 'brasa';
+    const worn = R.rgb({ grass: '#9a9a48', clay: '#e58a58', sand: '#f0d692', musgo: '#7ab08a', brasa: '#d0644a' }[kind] || s.court);
+    const spots = []; for (const e of [22, H - 22]) for (const x of [70, 128, 186]) spots.push([x, e, 46, 20]); for (const e of [150, H - 150]) spots.push([128, e, 60, 22]);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let k = (rn() - 0.5) * 0.05 + 0.02 * Math.sin(y / 64) + 0.012 * Math.cos(x / 38);
+      if (kind === 'grass') k += Math.floor(y / 32) % 2 ? 0.055 : -0.035;
+      else if (!loose) k += y % 32 < 16 ? 0.014 : -0.01;
+      if (kind === 'grass' && (x * 7 + y * 11) % 29 === 0) k += 0.08;
+      if (kind === 'clay' && rn() < 0.05) k -= 0.07;
+      if (kind === 'sand') k += (rn() - 0.5) * 0.06 + (Math.sin(y * 0.34 + Math.sin(x * 0.06) * 2.2) > 0.78 ? -0.05 : 0);
+      if (kind === 'peak' && (x + y) % 32 === 0) k += 0.05;
+      if (kind === 'brasa' && rn() < 0.03) k += 0.14;
+      if (kind === 'musgo') k += (Math.sin(x * 0.2) + Math.cos(y * 0.15)) * 0.03;
+      if (kind === 'real' && (x % 16 === 0 || y % 16 === 0)) k += 0.045;
+      let q = R.shade(c, k), w = 0;
+      for (const [sx, sy, rx, ry] of spots) w = Math.max(w, 1 - Math.hypot((x - sx) / rx, (y - sy) / ry));
+      if (w > 0 && worn && rn() < w * 1.5) { const a = kind === 'grass' ? 0.55 : loose ? 0.4 : 0.12; const t = loose || kind === 'grass' || kind === 'musgo' ? worn : R.shade(c, 0.12); q = [0, 1, 2].map(i => Math.round(q[i] * (1 - a) + t[i] * a)); }
+      b.px(x, y, q);
+    }
+    // slide marks on loose courts, faint ball marks on the others
+    for (let i = 0; i < (loose ? 34 : 16); i++) {
+      const [sx, sy, rx, ry] = spots[Math.floor(rn() * spots.length)], x0 = sx + (rn() - 0.5) * rx * 2, y0 = sy + (rn() - 0.5) * ry * 2, L = loose ? 8 + rn() * 16 : 3, a = (rn() - 0.5) * 0.7;
+      for (let t = 0; t < L; t++) { const col = R.shade(c, loose ? (t < L * 0.7 ? 0.12 : -0.12) : -0.07); b.px(x0 + t, y0 + t * a, col); b.px(x0 + t, y0 + t * a + 1, col); }
     }
     return (surfCache[kind] = b.tex());
   }
 
+  // neutral grain that multiplies the flat colour of the surround and of the ground outside
+  function grain(kind) {
+    const b = new R.Buf(64, 64), rn = R.seed(kind === 'ground' ? 21 : 9);
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const v = Math.round(255 * (0.955 + (rn() - 0.5) * 0.07)); b.px(x, y, [v, v, v]); }
+    if (kind === 'ground') for (let i = 0; i < 46; i++) { const x = Math.floor(rn() * 61), y = 2 + Math.floor(rn() * 60), d = i % 3 ? 212 : 255; b.px(x, y, [d, d, d]); b.px(x + 1, y - 1, [d, d, d]); b.px(x + 2, y, [d, d, d]); }
+    return b.tex(true);
+  }
   function build() {
     built = true;
     scene = new T3.Scene();
@@ -111,8 +127,8 @@ RP.Match = (() => {
     const sun = new T3.DirectionalLight(0xffffff, 0.65); sun.position.set(-6, 14, 8); scene.add(sun);
     const flat = (w, d, mat, h, x = 0, y = 0, parent = scene) => { const m = new T3.Mesh(new T3.PlaneGeometry(w, d), mat); m.rotation.x = -Math.PI / 2; pos(m, x, y, h); parent.add(m); return m; };
     const lam = c => new T3.MeshLambertMaterial({ color: c });
-    groundM = new T3.MeshBasicMaterial({ color: '#2a7a44' }); flat(260, 260, groundM, -0.05);
-    outM = new T3.MeshBasicMaterial({ color: '#35aed0' }); flat(19, 34, outM, -0.02);
+    { const t = grain('ground'); t.repeat.set(87, 87); groundM = new T3.MeshBasicMaterial({ color: '#2a7a44', map: t }); } flat(260, 260, groundM, -0.05);
+    { const t = grain('out'); t.repeat.set(7, 12.5); outM = new T3.MeshBasicMaterial({ color: '#35aed0', map: t }); } flat(19, 34, outM, -0.02);
     courtM = new T3.MeshBasicMaterial({ map: surfTex('hard') }); flat(CW * 2, CL * 2, courtM, 0);
     lineM = new T3.MeshBasicMaterial({ color: '#f4fbff' });
     const L = (x0, y0, x1, y1) => (x0 === x1 ? flat(0.13, Math.abs(y1 - y0) + 0.13, lineM, 0.012, x0, (y0 + y1) / 2) : flat(Math.abs(x1 - x0) + 0.13, 0.13, lineM, 0.012, (x0 + x1) / 2, y0));
@@ -122,26 +138,36 @@ RP.Match = (() => {
     const lb = new R.Buf(R.textW('RALLY') + 2, 7); R.text(lb, 'RALLY', 1, 1, '#ffffff');
     const logoM = new T3.MeshBasicMaterial({ map: lb.tex(), transparent: true, opacity: 0.35, depthWrite: false });
     flat(6.2, 2, logoM, 0.015, 0, 9.1); flat(6.2, 2, logoM, 0.015, 0, -9.1).rotateZ(Math.PI);
-    const nb = new R.Buf(2, 2); nb.px(0, 0, '#12202a'); nb.px(1, 1, '#12202a');
-    const netT = nb.tex(true); netT.repeat.set(110, 9);
+    // net: square mesh, white headband, centre strap, posts and a soft shadow on the court
+    const nb = new R.Buf(4, 4); nb.rect(0, 0, 4, 1, '#16222e'); nb.rect(0, 0, 1, 4, '#16222e');
+    const netT = nb.tex(true); netT.repeat.set(66, 5.5);
     netG = new T3.Group(); scene.add(netG);
+    const basic = c => new T3.MeshBasicMaterial({ color: c }), shade = new T3.MeshBasicMaterial({ color: '#061420', transparent: true, opacity: 0.2, depthWrite: false });
+    flat(12, 0.62, shade, 0.014, 0.15, 0.34);
+    const veil = new T3.Mesh(new T3.PlaneGeometry(12, NETH), new T3.MeshBasicMaterial({ color: '#0a1824', transparent: true, opacity: 0.22, depthWrite: false, side: T3.DoubleSide })); pos(veil, 0, -0.01, NETH / 2); netG.add(veil);
     const net = new T3.Mesh(new T3.PlaneGeometry(12, NETH), new T3.MeshBasicMaterial({ map: netT, alphaTest: 0.5, side: T3.DoubleSide })); pos(net, 0, 0, NETH / 2); netG.add(net);
-    const tape = new T3.Mesh(new T3.BoxGeometry(12, 0.08, 0.05), new T3.MeshBasicMaterial({ color: '#ffffff' })); pos(tape, 0, 0, NETH); netG.add(tape);
-    [-6.05, 6.05].forEach(x => { const p = new T3.Mesh(new T3.CylinderGeometry(0.06, 0.06, 1.07, 8), lam('#13202a')); pos(p, x, 0, 0.535); scene.add(p); });
-    // premium court trim: double perimeter, corner markers and sideline lights.
-    const trimM=new T3.MeshBasicMaterial({color:'#c4dbe6',transparent:true,opacity:0.42});
-    [-1,1].forEach(k=>{flat(0.055,32,trimM,0.006,k*9.1,0);flat(18.2,0.055,trimM,0.006,0,k*16.1);});
+    const strip = (w, h, c, x, z) => { const m = new T3.Mesh(new T3.BoxGeometry(w, h, 0.06), basic(c)); pos(m, x, 0.02, z); netG.add(m); };
+    strip(12, 0.17, '#ffffff', 0, NETH - 0.03); strip(12, 0.04, '#b9c8d8', 0, NETH - 0.13); strip(0.14, NETH - 0.1, '#f2f7fb', 0, (NETH - 0.1) / 2); strip(12, 0.05, '#dfe8f0', 0, 0.03);
+    [-6.05, 6.05].forEach(x => { const p = new T3.Mesh(new T3.BoxGeometry(0.18, 1.16, 0.18), lam('#2c4a78')); pos(p, x, 0, 0.58); scene.add(p); const c = new T3.Mesh(new T3.BoxGeometry(0.26, 0.12, 0.26), lam('#ffd23f')); pos(c, x, 0, 1.2); scene.add(c); });
+    // darker kerb around the surround
+    const kerb = new T3.MeshBasicMaterial({ color: '#061420', transparent: true, opacity: 0.22, depthWrite: false });
+    [-1, 1].forEach(k => { flat(0.35, 34, kerb, 0.004, k * 9.33, 0); flat(18.3, 0.35, kerb, 0.004, 0, k * 16.83); });
     // umpire's high chair: white frame, ladder, blue seat and backrest
     const chairM = lam('#f2f6f7'), seatM = lam('#2b62b8');
     const box = (w, d, h, m, x, y, z, parent = scene) => { const o = new T3.Mesh(new T3.BoxGeometry(w, h, d), m); pos(o, x, y, z); parent.add(o); return o; };
-    { const s = new T3.Sprite(new T3.SpriteMaterial({ map: R.hr('chair'), alphaTest: 0.5 })); s.center.set(0.5, 0.03); s.scale.set(3 * 39 / 69, 3, 1); pos(s, 7.5, 0.3, 0); scene.add(s); }
     const shM = R.shadowMat();
     const blob = s => { const m = new T3.Mesh(new T3.PlaneGeometry(s, s * 0.55), shM); m.rotation.x = -Math.PI / 2; scene.add(m); return m; };
+    { // umpire on the high chair and two ball kids
+      const s = new T3.Sprite(new T3.SpriteMaterial({ map: R.hr('umpire'), alphaTest: 0.5 })); s.center.set(0.5, 0.02); s.scale.set(3.74 * 78 / 172, 3.74, 1); pos(s, 7.5, 0.3, 0); scene.add(s); { const m = blob(1.9); pos(m, 7.55, 0.3, 0.02); }
+      [['toni', -6.95, -0.3], ['rosa', -7.4, -13.9]].forEach(([id, x, y]) => { const t = R.charCache({ id }), k = new T3.Sprite(new T3.SpriteMaterial({ map: t.walk.down[0], alphaTest: 0.5 })); k.center.set(0.5, 0.05); k.scale.set(2 * t.k, 2 * t.k, 1); pos(k, x, y, 0); scene.add(k); crowd.push({ m: k, base: 0, k: x }); const m = blob(1); pos(m, x, y, 0.02); }); }
     // high-res art pack sprites (assets/hr): trees, palms, pines and props stand up as billboards
     const hrMat = n => { const m = new T3.SpriteMaterial({ map: R.hr(n), alphaTest: 0.5 }); m.userData.as = R.HR_AS[n]; return m; };
     const spriteMats = names => names.map(hrMat);
     const trees = spriteMats(['tree', 'tree2', 'autumn', 'tree3', 'cherry2', 'tree5']), pines = spriteMats(['pine', 'pine2']), snowy = spriteMats(['pine', 'snowtree', 'pine2']), palms = spriteMats(['palm', 'palm2']);
-    const prop = (g, name, x, y, h) => { const s = new T3.Sprite(hrMat(name)); s.center.set(0.5, 0.03); s.scale.set(h * R.HR_AS[name], h, 1); pos(s, x, y, 0); g.add(s); return s; };
+    const prop = (g, name, x, y, h) => { const s = new T3.Sprite(hrMat(name)); s.center.set(0.5, 0.03); s.scale.set(h * R.HR_AS[name], h, 1); pos(s, x, y, 0); g.add(s); const w = Math.min(3.2, h * R.HR_AS[name] * 1.05), m = new T3.Mesh(new T3.PlaneGeometry(w, w * 0.4), shM); m.rotation.x = -Math.PI / 2; pos(m, x, y - 0.05, 0.018); g.add(m); return s; };
+    // drawn stand full of people behind the court, and small groups of fans beside it (they jump with every point)
+    const stand = (g, y = -18.3, n = 2, w = 10.4) => { for (let i = 0; i < n; i++) prop(g, 'stands', (i - (n - 1) / 2) * w, y, w / R.HR_AS.stands); };
+    const fans = (g, list) => list.forEach(([x, y], i) => { const n = 'fan' + (1 + (i * 5 + Math.round(Math.abs(x + y))) % 6), s = prop(g, n, x, y, 1.7); crowd.push({ m: s, base: 0, k: i * 1.7 + x }); });
     // a painted scene from the pack stands far behind each venue, like a backdrop
     const backdrop = (g, name, w = 64) => { const m = new T3.MeshBasicMaterial({ map: R.hr(name), fog: false }); m.userData.noTint = true; const h = w / R.HR_AS[name]; const bd = new T3.Mesh(new T3.PlaneGeometry(w, h), m); pos(bd, 0, -46, h / 2 - 6); g.add(bd); };
     const tr = R.seed(4);
@@ -176,11 +202,8 @@ RP.Match = (() => {
     prop(park, 'umbrella', -8.4, -11.5, 2.6); prop(park, 'umbrella', 8.7, 11, 2.6);
     [-15, -5, 5, 15].forEach(y => { prop(park, 'lamp', -9.4, y, 2.6); prop(park, 'lamp', 9.4, y, 2.6); });
     prop(park, 'bin', -8.6, 9, 0.8); prop(park, 'fountain', -13, -23, 2.2); prop(park, 'statue', 13, -22, 3.2);
-    backdrop(park, 'sc_town');
-    { const ct = [R.crowdTex(3), R.crowdTex(11)];
-      [0, 1].forEach(k => { const h = 0.9 + k * 0.8, y = -18.6 - k * 1.1; box(16, 1.1, h, lam(k ? '#2b62b8' : '#3a78d0'), 0, y, h / 2, park);
-        const t = ct[k].clone(); t.needsUpdate = true; t.repeat.set(16 / 3, 1);
-        const c = new T3.Mesh(new T3.PlaneGeometry(16, 1), new T3.MeshBasicMaterial({ map: t, alphaTest: 0.5 })); pos(c, 0, y, h + 0.5); park.add(c); crowd.push({ m: c, base: h + 0.5, k: 20 + k }); }); }
+    backdrop(park, 'sc_town'); fans(park, [[-8.3, 6.6], [-8.6, -7.6], [8.5, -5], [8.3, 5.6]]);
+    stand(park, -18.6);
     // meadow: low wooden fence, flowers, trees
     const meadow = venues.meadow = new T3.Group();
     for (let y = -16; y <= 16; y += 2) [-9.8, 9.8].forEach(x => { const p = new T3.Mesh(new T3.BoxGeometry(0.15, 0.8, 0.15), lam('#8a5a32')); pos(p, x, y, 0.4); meadow.add(p); });
@@ -188,6 +211,8 @@ RP.Match = (() => {
     ring(meadow, trees, 22, 3.2, 4.4);
     backdrop(meadow, 'sc_park'); prop(meadow, 'bench', -11, 4, 0.95); prop(meadow, 'bike', 11, -3, 1.1);
     sideBan(meadow, -9, [-8, 8], banner('RALLY', '#2f8a3a', '#ffffff'), 3, 0.8, 0.02); sideBan(meadow, 9, [-8, 8], banner('RALLY', '#2f8a3a', '#ffffff'), 3, 0.8, 0.02);
+    stand(meadow, -18); fans(meadow, [[-8.3, 6.4], [-8.7, -3.2], [8.4, -7], [8.6, 5]]); prop(meadow, 'bench', -8.3, 1.4, 0.95); prop(meadow, 'bench', 8.4, 1.6 + 2, 0.95);
+    [[-8.6, 11], [8.6, 10.6], [-8.6, -12.4], [8.6, -12]].forEach(([x, y]) => prop(meadow, 'flowers', x, y, 1.3)); [[-8.8, -7], [8.8, -3.4]].forEach(([x, y]) => prop(meadow, 'bush', x, y, 1.3));
     // beach: palms, umbrellas, sea
     const beach = venues.beach = new T3.Group();
     ring(beach, palms, 18, 4, 5.2);
@@ -197,20 +222,25 @@ RP.Match = (() => {
     flat(240, 60, new T3.MeshBasicMaterial({ map: seaT }), -0.03, 0, -52, beach);
     flat(240, 1.2, new T3.MeshBasicMaterial({ color: '#ffffff' }), -0.025, 0, -22.4, beach);
     [[-8, 6], [8.6, -5], [-8.5, -9], [8, 9]].forEach(([x, y]) => prop(beach, 'umb2', x, y, 3));
+    stand(beach, -18, 2); fans(beach, [[-8.2, -1.6], [-8.8, 1.2], [8.6, -9.4], [8.3, 4.6]]); prop(beach, 'banY', -8.6, -13, 1.7); prop(beach, 'banB', 8.6, -13, 1.7);
     // mountain: pines, rocks, distant peaks
     const mountain = venues.mountain = new T3.Group();
     ring(mountain, snowy, 28, 2.6, 4.6);
     backdrop(mountain, 'sc_snow', 80);
-    const rockM = new T3.MeshLambertMaterial({ color: '#8f9a94', flatShading: true });
-    for (let i = 0; i < 14; i++) { const r = new T3.Mesh(new T3.IcosahedronGeometry(0.5 + tr() * 0.8, 0), rockM); pos(r, (i % 2 ? 1 : -1) * (9.5 + tr() * 2), -16 + i * 2.4, 0.3); r.rotation.set(tr() * 3, tr() * 3, 0); mountain.add(r); }
+    { const rk = spriteMats(['rock', 'rock2']); for (let i = 0; i < 18; i++) { const r = new T3.Sprite(rk[i % 2]), h = 1.3 + tr() * 1.1; r.center.set(0.5, 0.05); r.scale.set(h * rk[i % 2].userData.as, h, 1); pos(r, (i % 2 ? 1 : -1) * (10 + tr() * 2), -16 + i * 1.95, 0); mountain.add(r); } }
     [[-30, -60, 18, 22], [5, -70, 22, 28], [38, -62, 17, 20], [-60, -50, 14, 16], [62, -55, 15, 18]].forEach(([x, y, r, h]) => {
       const m = new T3.Mesh(new T3.ConeGeometry(r, h, 6), new T3.MeshLambertMaterial({ color: '#6a86a8', flatShading: true })); pos(m, x, y, h / 2); mountain.add(m);
       const cap = new T3.Mesh(new T3.ConeGeometry(r * 0.32, h * 0.32, 6), new T3.MeshLambertMaterial({ color: '#f4f8ff', flatShading: true })); pos(cap, x, y, h - h * 0.16 + 0.05); mountain.add(cap);
     });
+    stand(mountain, -18.2); fans(mountain, [[-8.3, 6], [-8.7, -4], [8.4, -7], [8.5, 5.4]]); prop(mountain, 'bench', -8.4, 2, 0.95); prop(mountain, 'bench', 8.4, 8.4, 0.95);
+    [[-8.6, -9.6], [8.6, -11], [-8.6, 10.4], [8.6, 12.4]].forEach(([x, y]) => prop(mountain, 'banB', x, y, 1.7));
     // volcano: dark rocks, a smoking cone behind the court
     const volcano = venues.volcano = new T3.Group();
     const vrock = new T3.MeshLambertMaterial({ color: '#4a3c3a', flatShading: true });
-    for (let i = 0; i < 18; i++) { const r = new T3.Mesh(new T3.IcosahedronGeometry(0.6 + tr() * 0.9, 0), vrock); pos(r, (i % 2 ? 1 : -1) * (9.6 + tr() * 2.5), -17 + i * 2, 0.3); r.rotation.set(tr() * 3, tr() * 3, 0); volcano.add(r); }
+    const dark = ['rock', 'rock2'].map(n => { const m = hrMat(n); m.color = new T3.Color('#8d6f6c'); return m; });
+    for (let i = 0; i < 20; i++) { const r = new T3.Sprite(dark[i % 2]), h = 1.4 + tr() * 1.3; r.center.set(0.5, 0.05); r.scale.set(h * 1.18, h, 1); pos(r, (i % 2 ? 1 : -1) * (10 + tr() * 2.2), -17 + i * 1.8, 0); volcano.add(r); }
+    stand(volcano, -18.2); fans(volcano, [[-8.3, 5.4], [-8.7, -4.4], [8.4, -6.6], [8.5, 5.2]]); prop(volcano, 'bench', -8.4, 2, 0.95); prop(volcano, 'bench', 8.4, 8, 0.95);
+    [[-8.6, -9.6], [8.6, -10.4], [-8.6, 10], [8.6, 12]].forEach(([x, y]) => prop(volcano, 'banR', x, y, 1.7));
     ring(volcano, palms, 12, 3.4, 4.4);
     const cone = new T3.Mesh(new T3.ConeGeometry(26, 30, 7, 1, true), new T3.MeshLambertMaterial({ color: '#4a3436', flatShading: true })); pos(cone, 0, -78, 14); volcano.add(cone);
     const lavaM = new T3.MeshBasicMaterial({ color: '#ff7a2a' }); lavaM.userData.noTint = true;
@@ -221,6 +251,8 @@ RP.Match = (() => {
     ring(forest, pines, 40, 2.8, 5);
     backdrop(forest, 'sc_temple', 80);
     ring(forest, pines, 30, 2.2, 4);
+    stand(forest, -18.2); fans(forest, [[-8.3, 6], [-8.7, -4], [8.4, -7], [8.5, 5.4]]); prop(forest, 'bench', -8.4, 2, 0.95); prop(forest, 'bench', 8.4, 8.4, 0.95);
+    [[-8.7, -9.4], [8.7, -11], [-8.7, 11], [8.7, 12.4]].forEach(([x, y]) => prop(forest, 'lamp', x, y, 2.6)); [[-8.8, -13], [8.8, -3.4], [-8.8, 8.6]].forEach(([x, y]) => prop(forest, 'bush', x, y, 1.3));
     // stadiums: Arena Ciano (blue) and Estádio Coroa (navy and gold)
     const stadium = (name, c1, c2, flagsC, champ) => {
     const arena = venues[name] = new T3.Group();
@@ -277,6 +309,7 @@ RP.Match = (() => {
       box(26, 0.5, 0.7, lam('#2a4f8a'), 0, 17.2, 0.35, g); box(26, 0.56, 0.08, capM, 0, 17.2, 0.72, g);
       for (let x = -12; x <= 12; x += 4) box(0.3, 0.6, 0.95, lam('#8aa0c0'), x, 17.2, 0.48, g);
     }
+    fans(venues.arena, [[-8.8, 7], [8.7, -5.6], [8.8, 6]]); [[-8.4, -7], [8.4, -8], [-8.4, 8], [8.4, 7]].forEach(([x, y]) => prop(venues.royal, 'banY', x, y, 1.8)); prop(venues.royal, 'bench', -8.4, 3.4, 0.95); prop(venues.royal, 'bench', -8.4, -3, 0.95); [[-8.2, 12], [8.2, 12], [8.4, -13]].forEach(([x, y]) => prop(venues.royal, 'flowers', x, y, 1.3));
     prop(venues.royal, 'trophy2', -8.6, -12, 1.4); prop(venues.arena, 'trophy', -8.6, -12, 1.1);
     // Venue-specific illuminated court furniture; shared geometry keeps the draw cost small.
     const poleGeo=new T3.BoxGeometry(0.13,4.2,0.13), lampGeo=new T3.BoxGeometry(0.75,0.24,0.35);
@@ -395,7 +428,7 @@ RP.Match = (() => {
       // the first bounce must always read as a bounce (slices on grass/sand, dive returns, rain) - never a dead roll
       if (b.bn === 0 && !b.netted) b.vz = Math.max(b.vz, b.kind === 'spG' ? 1.7 : 3); else if (b.vz < 0.6) b.vz = 0;
       b.vx *= Math.min(1, k.f * s.f * wf); b.vy *= Math.min(1, k.f * s.f * wf); b.bn++; b.ax = 0; ev = 1;
-      if (real) { b.squash = 0.12; if (S) S.bmk = { x: b.x, y: b.y, t: 0.4 }; fx(b.x, b.y, 0.15, cfg.rain ? FX.splash : FX.dust, 1.1, 0.35); if (s.dust && !cfg.rain) spawn(b.x, b.y, 0.05, s.dust, 6, 1.6, 0.2); if (cfg.rain) spawn(b.x, b.y, 0.05, '#cfe3ff', 5, 1.4, 0.12); if (b.kind === 'spG') spawn(b.x, b.y, 0.05, '#dff8ff', 10, 1.2, 0.2); }
+      if (real) { b.squash = 0.12; if (S) { S.bmk = { x: b.x, y: b.y, t: 0.4 }; mark(b.x, b.y); } fx(b.x, b.y, 0.15, cfg.rain ? FX.splash : FX.dust, 1.1, 0.35); if (s.dust && !cfg.rain) spawn(b.x, b.y, 0.05, s.dust, 6, 1.6, 0.2); if (cfg.rain) spawn(b.x, b.y, 0.05, '#cfe3ff', 5, 1.4, 0.12); if (b.kind === 'spG') spawn(b.x, b.y, 0.05, '#dff8ff', 10, 1.2, 0.2); }
     }
     return ev;
   }
@@ -462,6 +495,12 @@ RP.Match = (() => {
     if (p.down > 0) return false; // on the ground after a dive
     const reach = (p.ctl ? (1.55 + 0.04 * stats(p).c) * (p.team === 0 && pw('ima') ? 1.2 : 1) : 1.25) + (p.dive ? 0.75 : 0);
     return Math.hypot(b.x - p.x, b.y - p.y) < reach && b.z < (p.dive ? 1.8 : p.ctl ? 2.9 : 2.4);
+  }
+  // ball marks stay on the court for a while, clearer on clay and sand
+  let marks = [], markI = 0;
+  function mark(x, y) {
+    if (!marks.length) for (let i = 0; i < 14; i++) { const m = new T3.Mesh(new T3.CircleGeometry(0.17, 10), new T3.MeshBasicMaterial({ color: '#1a1410', transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; scene.add(m); marks.push(m); }
+    const m = marks[markI++ % 14]; pos(m, x, y, 0.016); m.scale.set(1, 1.5, 1); m.material.opacity = SURF[cfg.surface].dust ? 0.42 : 0.2;
   }
   function humanShot(p, key, power, assist = false) {
     const b = ball, o = -side(p.team), v = inputOf(p).vec(), me = stats(p), fwd = v.y * o;
@@ -724,15 +763,17 @@ RP.Match = (() => {
       p.spr.visible = p.sh.visible = !p.off;
       if (p.off) continue;
       const set = p.team === 1 ? p.tex.match.front : p.tex.match.back;
-      const step = [1, 4, 0, 5, 2, 5, 0, 4][Math.floor(p.walk * 8.4) % 8];
-      let f = p.dive ? 9 : S.cel && S.cel.t === p.team ? 8 : S.toss && S.srvP === p ? 7 : p.sw > 0.12 ? 3 : p.sw > 0 ? 10 : p.prep ? 6 : p.mv ? step : 0;
+      const step = [1, 0, 2, 0][Math.floor(p.walk * 2.6) % 4];
+      // smoothed screen velocity picks the sideways run
+      p.vx = R.lerp(p.vx || 0, p.x - (p.lx ?? p.x), 0.3); p.vy = R.lerp(p.vy || 0, p.y - (p.ly ?? p.y), 0.3); p.lx = p.x; p.ly = p.y;
+      let f = p.dive ? 9 : S.cel && S.cel.t === p.team ? 8 : S.toss && S.srvP === p ? 7 : p.sw > 0.12 ? 3 : p.sw > 0 ? 10 : p.prep ? 6 : p.mv ? step : S.st === 'play' && !S.training ? 6 : 0;
       if (p.tex.sheet) {
         // sheet characters: forehand or backhand by the ball's side when the swing starts, overhead for serves and high balls, slump on a lost match
         if (p.sw > 0) { if (!p.hand) p.hand = S.srvP === p && !S.rally ? 14 : b.z > 2.3 ? 12 : b.x < p.x - 0.2 ? 11 : 3; if (f === 3 || f === 10) f = p.hand === 3 ? f : p.hand; }
         else p.hand = 0;
         if (S.st === 'over' && S.win >= 0 && S.win !== p.team) f = 13;
       }
-      p.spr.material.map = set[f];
+      p.spr.material.map = p.tex.sheet && p.mv && (f === step) && Math.abs(p.vx) > Math.abs(p.vy) * 1.2 ? p.tex.match[p.vx < 0 ? 'left' : 'right'][Math.floor(p.walk * 2.8) % 4] : set[f];
       // hop when the team wins a point, swing punch, running bob, idle breathing
       let lift = p.mv && f === 0 ? 0.07 : 0, sx = 2.5, sy = 2.5;
       if (S.cel && S.cel.t === p.team) lift = Math.abs(Math.sin((now / 1000) * 9 + (p.back ? 0 : 1.2))) * 0.45;
@@ -761,6 +802,7 @@ RP.Match = (() => {
       pos(aimMk, tx, ty, 0.04); aimMk.scale.setScalar(1.25 - ch * 0.35);
       aimMk.material.color.set(ch >= 1 && S.sp[me.team] >= 1 ? '#ff4a1a' : ch >= 1 ? '#ffd23f' : '#ffffff');
     }
+    marks.forEach(m => { m.material.opacity *= 0.9985; });
     netG.position.z = S.net > 0 ? Math.sin(now / 25) * S.net * 0.12 : 0;
     // confetti for the winners
     if (S.st === 'over' && (S.win === 0 || cfg.p2)) {

@@ -105,6 +105,14 @@ Projeto original: os personagens, nomes, arte e música foram criados para este 
 - **Vínculos**: cada parceira ou parceiro tem 5 níveis (Conhecidos, Colegas de treino, Amigos, Dupla afinada, Alma gêmea). Sobe jogando em dupla (+4 na vitória, +2 na derrota) e com presentes da loja (Suco +3, Bolo +8, Buquê +14), entregues na nova aba Vínculos do menu.
 - Cada nível deixa a dupla melhor em quadra (até +7,5% de velocidade e força e 30% menos erros); no nível 5 ela ensina um golpe especial em dupla, um para cada personagem (Sintonia, Foguete Duplo, Vendaval, Muro Duplo, Pôr do Sol, Faísca Dupla, Brasa Viva, Cinza Ardente, Véu de Névoa, Reflexo Real e Coroa Dupla).
 
+### Versão 36
+
+- Elenco refeito a partir dos desenhos de frente (`tools/build_cast.py`): 56 personagens agora mexem as pernas, correm de lado, têm costas desenhadas e golpes com braço e raquete, vistos de frente e de costas.
+- Tuca, Lia e os outros três animados à mão seguram a raquete também parados e correndo.
+- Correções de arte: cabelos de duas cores (Nara, Ume, Dina, Lurdes, Neblina, Flor) e a perna que faltava no Pepê.
+- Quadras: piso com o dobro de detalhe e desgaste nas linhas de fundo, marcas de deslize e de bola, rede nova com sombra, juiz na cadeira, gandulas, arquibancadas desenhadas, torcida, bandeiras e pedras desenhadas.
+- Câmera Perto: no celular em pé, o personagem não fica mais atrás do analógico.
+
 ### Versão 35
 
 - Botões A, B, Balão e Mergulho redesenhados em vetor (sem bordas serrilhadas); os de quadra somem quando você está no mapa.
