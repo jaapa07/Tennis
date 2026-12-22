@@ -281,8 +281,15 @@ RP.World = (() => {
     const spB = new R.Buf(32, 32), spR = R.seed(3);
     for (let k = 0; k < 7; k++) { const x = Math.floor(spR() * 30), y = Math.floor(spR() * 30); spB.rect(x, y, 2, 1, '#e6f6ff'); }
     const spT = spB.tex(true);
-    const wplane = (x, y, w, h, dir) => { const t = spT.clone(); t.needsUpdate = true; t.repeat.set(w / 2, h / 2); const m = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.7, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x + w / 2, 0.01, y + h / 2); scene.add(m); waters.push({ m, dir }); };
-    wplane(1, 11, 30, 2, 1); wplane(33, 11, 25, 2, 1); wplane(19.3, 46.3, 7.4, 5.4, 0); wplane(9.3, 45.3, 5.4, 5.4, 0); wplane(58, 0, 40, 80, -1); wplane(36, 53, 22, 30, -1); wplane(98, 0, 40, 80, -1); wplane(58, -30, 80, 30, -1);
+    // one mesh covers only the water cells (runs of 'w' and 'o'), so the glints never land on the islands
+    const wmesh = (quads, dir) => {
+      const ps = [], uv = [], ix = [];
+      quads.forEach(([x, y, w, h]) => { const n = ps.length / 3; ps.push(x, 0, y, x + w, 0, y, x + w, 0, y + h, x, 0, y + h); uv.push(x / 2, -y / 2, (x + w) / 2, -y / 2, (x + w) / 2, -(y + h) / 2, x / 2, -(y + h) / 2); ix.push(n, n + 2, n + 1, n, n + 3, n + 2); });
+      const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(ps, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
+      const m = new T3.Mesh(g, new T3.MeshBasicMaterial({ map: Object.assign(spT.clone(), { needsUpdate: true }), transparent: true, opacity: 0.7, depthWrite: false })); m.position.y = 0.01; scene.add(m); waters.push({ m, dir });
+    };
+    const runs = ch => { const out = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (map[y][x] === ch) { let n = 1; while (x + n < W && map[y][x + n] === ch) n++; out.push([x, y, n, 1]); x += n; } return out; };
+    wmesh(runs('w'), 1); wmesh(runs('o').concat([[36, H, 102, 24], [W, 0, 10, H], [58, -30, 80, 30]]), -1);
 
     // buildings
     const FACADE_AS = {"arena": [1.992, 0.355, 0.598, 24, 92], "acad": [1.731, 0.44], "lurdes": [0.793, 0.44], "cafe": [0.774, 0.19], "loja": [0.766, 0.44], "c2": [1.049, 0.44], "c3": [0.793, 0.44], "c4": [1.049, 0.44], "kiosk": [0.727, 0.55], "cabin": [1.049, 0.44], "pousada": [1.731, 0.44], "loja2": [0.766, 0.44], "casa5": [0.793, 0.44], "templo": [1.731, 0.44], "cha": [0.745, 0.6], "estadio": [1.992, 0.355, 0.598, 24, 92], "boutique": [0.766, 0.44], "hotel": [1.731, 0.44]}; // id: [width/height, name plate height (fraction) or null]
@@ -381,10 +388,8 @@ RP.World = (() => {
     [[95.5, 4.4, 36, 3], [94.5, 0.4, 38.2, 1.8], [97, 0.4, 34.5, 1.6]].forEach(([x, y, z, k]) => { const g = new T3.Sprite(lavaS); g.scale.set(k, k, 1); g.position.set(x, y, z); scene.add(g); });
     lavaGlow = lavaS;
     // a stone fountain and gold statues for Ilha Coroa
-    add(new T3.CylinderGeometry(0.9, 1, 0.4, 16), stoneM, 115, 0.2, 31.5);
-    add(new T3.CylinderGeometry(0.75, 0.75, 0.05, 16), new T3.MeshLambertMaterial({ color: '#5ab8ff', emissive: '#103a5a' }), 115, 0.4, 31.5);
-    const goldM = new T3.MeshLambertMaterial({ color: '#e8b830', emissive: '#3a2a00' });
-    [[112.5, 26.5], [117.5, 26.5]].forEach(([x, z]) => { add(new T3.BoxGeometry(0.8, 0.6, 0.8), stoneM, x, 0.3, z); add(new T3.SphereGeometry(0.32, 8, 6), goldM, x, 0.95, z); add(new T3.TorusGeometry(0.32, 0.05, 6, 12), goldM, x, 1.1, z + 0.1); });
+    { const f = new T3.Sprite(new T3.SpriteMaterial({ map: R.hr('fountain'), alphaTest: 0.5 })); f.center.set(0.5, 0.12); f.scale.set(2.6 * R.HR_AS.fountain, 2.6, 1); f.position.set(115, 0, 32.2); scene.add(f); }
+    [[112.5, 26.5], [117.5, 26.5]].forEach(([x, z]) => { const s = new T3.Sprite(new T3.SpriteMaterial({ map: R.hr('trophy2'), alphaTest: 0.5 })); s.center.set(0.5, 0.03); s.scale.set(1.9 * R.HR_AS.trophy2, 1.9, 1); s.position.set(x, 0, z + 0.4); scene.add(s); });
     [[25.6, 21.6], [38.4, 21.6], [25.6, 26.4], [21.4, 9.6], [42.6, 9.6], [17.6, 34.6], [45.4, 34.6], [30.4, 44.6], [11.4, 27.6], [52.6, 28.4],
       [74.6, 43.4], [83.4, 41.6], [86.6, 46.6], [96.6, 43.4], [83.4, 14.6], [86.6, 10.6], [76, 11.4], [97, 11.4],
       [112.4, 11], [117.6, 11], [112.4, 22], [117.6, 22], [112.4, 38.5], [117.6, 38.5], [106, 25.2], [124, 25.2]].forEach(([x, z]) => { { const l = new T3.Sprite(lampS); l.center.set(0.5, 0.02); l.scale.set(2.3 * R.HR_AS.lamp, 2.3, 1); l.position.set(x, 0, z); scene.add(l); } blob(x, z, 0.6); const g = new T3.Sprite(glowS); g.scale.set(1.5, 1.5, 1); g.position.set(x, 1.9, z); scene.add(g); glows.push(g); });
@@ -401,10 +406,18 @@ RP.World = (() => {
     });
     const mkBoat = (bx, bz) => {
     const boat = new T3.Group();
-    const hull = new T3.Mesh(new T3.BoxGeometry(1.2, 0.45, 2.8), lam('#ffffff')); hull.position.y = 0.15; boat.add(hull);
-    const stripe = new T3.Mesh(new T3.BoxGeometry(1.22, 0.12, 2.82), lam('#ff5d4f')); stripe.position.y = 0.3; boat.add(stripe);
-    const mast = new T3.Mesh(new T3.CylinderGeometry(0.04, 0.04, 2.2, 6), woodM); mast.position.y = 1.3; boat.add(mast);
-    const sail = new T3.Mesh(new T3.PlaneGeometry(1, 1.5), new T3.MeshLambertMaterial({ color: '#fdf6e3', side: T3.DoubleSide })); sail.position.set(0, 1.4, 0.5); sail.rotation.y = Math.PI / 2; boat.add(sail);
+    { // drawn sailboat: outlined sails, mast, white hull with a red stripe and foam at the waterline
+      const b = new R.Buf(48, 52), K = '#1b2440';
+      for (let y = 2; y < 36; y++) {
+        const l = Math.round((y - 2) * 0.55), r = Math.round((y - 6) * 0.42);
+        for (let x = 0; x <= l; x++) b.px(23 - x, y, x === l || y === 35 ? K : x > l - 4 ? '#e4d6b4' : y > 22 && y < 27 ? '#f2503c' : '#fff8e6');
+        if (y > 6) for (let x = 0; x <= r; x++) b.px(27 + x, y, x === r || y === 35 ? K : x > r - 3 ? '#a9c9ee' : '#dcecff');
+      }
+      b.rect(24, 0, 3, 40, K); b.rect(25, 1, 1, 39, '#b07a45');
+      for (let y = 38; y < 49; y++) { const a = 3 + Math.floor((y - 38) * 0.8), z = 45 - Math.floor((y - 38) * 0.6); b.rect(a, y, z - a, 1, y === 38 || y === 48 ? K : y < 41 ? '#c98a4e' : y < 44 ? '#ffffff' : y < 46 ? '#f2503c' : '#cfd8ea'); b.px(a, y, K); b.px(z - 1, y, K); }
+      b.rect(6, 49, 36, 1, '#e6f6ff'); b.rect(2, 50, 14, 1, '#bfe6ff'); b.rect(24, 50, 20, 1, '#bfe6ff');
+      const s = new T3.Sprite(new T3.SpriteMaterial({ map: b.tex(), alphaTest: 0.5 })); s.center.set(0.5, 0.05); s.scale.set(3.4, 3.7, 1); boat.add(s);
+    }
     boat.position.set(bx, 0, bz); scene.add(boat); flags.push(boat);
     };
     mkBoat(60.5, 47); mkBoat(66.6, 46.8);
@@ -633,6 +646,8 @@ RP.World = (() => {
       // no trees right in front of a door (the start spot is at the academy's)
       BLD.forEach(B => { const dx0 = Math.floor(B.x + B.w / 2), dy0 = Math.ceil(B.y + B.h); for (let dx = -2; dx <= 2; dx++) for (let dy = 0; dy <= 2; dy++) keep(dx0 + dx, dy0 + dy); });
       scatter(70, '.,', 'T'); scatter(55, 'de', 'N'); scatter(26, 'de', 'r'); scatter(24, 's', 'P');
+      // Praia Coral: palms at least three cells apart, so the umbrellas and people stay visible
+      { const kp = []; for (let y = 13; y < 53; y++) for (let x = 36; x < 58; x++) if (map[y][x] === 'P') { if (kp.some(([a, c]) => Math.abs(a - x) < 3 && Math.abs(c - y) < 3)) map[y][x] = 's'; else kp.push([x, y]); } }
       scatter(34, '.', 'P', 1, 73, 92); scatter(10, '.', 'T', 1, 73, 99); scatter(16, 'v', 'r', 0, 92, 99);
       scatter(70, 'n', 'N', 1, 73, 99); scatter(12, 'n', 'r', 1, 73, 99);
       scatter(26, '.', 'T', 1, 105, 126); scatter(14, 's', 'P', 1, 104, 127);

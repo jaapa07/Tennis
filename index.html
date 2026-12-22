@@ -311,19 +311,59 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
 .cupB i{position:absolute;right:10px;top:8px;font:9px "Press Start 2P",monospace;font-style:normal}
 .cupB .now{border-color:#ffe16b}.cupB .ok{border-color:#7cf2a0}.cupB .ok i{color:#7cf2a0}.cupB .ko{border-color:#ff6a5a;opacity:.85}.cupB .ko i{color:#ff6a5a}
 .cupT{width:96px;image-rendering:pixelated;display:block;margin:4px auto 8px;animation:float 2.6s ease-in-out infinite}
-/* 2 players on one phone: player 2's pad sits upside down along the top edge */
+/* 2 players on one phone. Portrait: player 2's pad sits upside down along the top edge and the court fits between the pads.
+   Landscape: one half of the bottom edge each */
 .pad2{display:none!important}
-  body[data-touch="1"][data-p2="1"][data-scene=match] .pad2{display:block!important;position:absolute;left:0;right:0;top:0;height:calc(176px + var(--st));transform:rotate(180deg);z-index:7}
-  body[data-touch="1"][data-p2="1"][data-scene=match] .pad2 .dpad.stick{width:128px;height:128px}body[data-p2="1"][data-scene=match] .pad2 .dpad.stick .knob{width:56px;height:56px;margin:-28px 0 0 -28px}
-  body[data-touch="1"] .p2tag{position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);font:10px "Press Start 2P",monospace;color:#fff;background:#e2453c;border:2px solid #fff;border-radius:6px;padding:4px 7px;box-shadow:0 2px #070c2c}
-  body[data-touch="1"][data-p2="1"][data-scene=match] .pad:not(.pad2)::after{content:"J1";position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);font:10px "Press Start 2P",monospace;color:#fff;background:#1d48c8;border:2px solid #fff;border-radius:6px;padding:4px 7px;box-shadow:0 2px #070c2c}
-  body[data-touch="1"][data-p2="1"][data-scene=match] #gl{top:calc(232px + var(--st));height:calc(100% - 410px - var(--st) - var(--sb))}
+body[data-touch="1"][data-p2="1"][data-scene=match] .pad2{display:block!important}
+.p2tag{position:absolute;font:10px "Press Start 2P",monospace;color:#fff;border:2px solid #fff;border-radius:6px;padding:4px 7px;box-shadow:0 2px #070c2c;background:#e2453c;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sb))}
+body[data-touch="1"][data-p2="1"][data-scene=match] .pad:not(.pad2)::after{content:"J1";position:absolute;font:10px "Press Start 2P",monospace;color:#fff;border:2px solid #fff;border-radius:6px;padding:4px 7px;box-shadow:0 2px #070c2c;background:#1d48c8;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sb))}
+body[data-touch="1"][data-p2="1"][data-scene=match] #camBar{display:none}
+@media (orientation:portrait){
+  body[data-touch="1"][data-p2="1"][data-scene=match] .pad2{position:absolute;left:0;right:0;top:0;height:calc(176px + var(--st));transform:rotate(180deg);z-index:7;--sb:var(--st)}
+  body[data-touch="1"][data-p2="1"][data-scene=match] .pad2 .dpad.stick{width:128px;height:128px}body[data-touch="1"][data-p2="1"][data-scene=match] .pad2 .knob{width:56px;height:56px;margin:-28px 0 0 -28px}
+  body[data-touch="1"][data-p2="1"][data-scene=match] #gl{top:calc(236px + var(--st));height:calc(100% - 414px - var(--st) - var(--sb))}
   body[data-touch="1"][data-p2="1"][data-scene=match] #stage{background:#14206a}
-  body[data-touch="1"][data-p2="1"][data-scene=match] #score{top:calc(180px + var(--st));left:50%;transform:translateX(-50%) scale(.8);transform-origin:50% 0}
-  body[data-touch="1"][data-p2="1"][data-scene=match] #pauseBtn{top:50%;right:calc(6px + var(--sr));transform:translateY(-50%)}
-  body[data-touch="1"][data-p2="1"][data-scene=match] #camBar{display:none}
-  body[data-touch="1"][data-p2="1"][data-scene=match] #tip{top:44%}
+  body[data-touch="1"][data-p2="1"][data-scene=match] #score{top:calc(182px + var(--st));left:50%;transform:translateX(-50%) scale(.8);transform-origin:50% 0;width:max-content;max-width:none}
+  body[data-touch="1"][data-p2="1"][data-scene=match] #pauseBtn{top:50%;right:calc(4px + var(--sr));transform:translateY(-50%)}
+}
+@media (orientation:landscape){
+  body[data-touch="1"][data-p2="1"][data-scene=match] .pad{position:absolute;bottom:0;left:0;width:50%;height:1px;z-index:7}
+  body[data-touch="1"][data-p2="1"][data-scene=match] .pad2{left:50%}
+  body[data-touch="1"][data-p2="1"][data-scene=match] .dpad.stick{width:116px;height:116px}body[data-touch="1"][data-p2="1"][data-scene=match] .knob{width:52px!important;height:52px!important;margin:-26px 0 0 -26px!important}
+  body[data-touch="1"][data-p2="1"][data-scene=match] .btns{right:auto;left:calc(138px + var(--sl));bottom:calc(16px + var(--sb));grid-template-columns:repeat(2,48px);gap:8px}
+  body[data-touch="1"][data-p2="1"][data-scene=match] #tip{bottom:auto;top:calc(8px + var(--st));left:calc(50% + 150px);max-width:220px;white-space:normal;text-align:center;font-size:8px}
+  body[data-touch="1"][data-p2="1"][data-scene=match] .btns button{width:48px;height:48px}body[data-touch="1"][data-p2="1"][data-scene=match] .btns button.l{width:50px;height:32px}
+  body[data-touch="1"][data-p2="1"][data-scene=match] .pad2 .dpad{left:auto;right:calc(12px + var(--sr))}body[data-touch="1"][data-p2="1"][data-scene=match] .pad2 .btns{left:auto;right:calc(138px + var(--sr))}
+  body[data-touch="1"][data-p2="1"][data-scene=match] .pad:not(.pad2)::after{left:calc(12px + var(--sl));transform:none;bottom:calc(136px + var(--sb))}body[data-touch="1"][data-p2="1"][data-scene=match] .p2tag{left:auto;right:calc(12px + var(--sr));transform:none;bottom:calc(136px + var(--sb))}
+}
 @media (max-width:380px){#mTabs button{font-size:6px;min-height:52px}#mFace{width:48px;height:48px}}
+
+/* v35: crisp vector buttons, world HUD in the scoreboard style, tips that never cover the players */
+.btns button,.btns .a,.btns .b,.btns .l,.btns .dv{background-image:none;font:15px/1 "Press Start 2P",monospace;color:#fff;border:3px solid #fff;padding:0;display:flex;align-items:center;justify-content:center;text-shadow:0 2px #0006;position:relative}
+.btns .a{background:radial-gradient(circle at 36% 28%,#ff9c8c 0 10%,#f23b33 46%,#c01f22);box-shadow:0 0 0 3px #181c48,0 6px 0 2px #6e1218}
+.btns .b{background:radial-gradient(circle at 36% 28%,#9cc8ff 0 10%,#2b6df0 46%,#1746b4);box-shadow:0 0 0 3px #181c48,0 6px 0 2px #0c2260}
+.btns button.l{border-radius:14px;font-size:7px;letter-spacing:-.04em;border-width:2px}
+.btns .l{background:linear-gradient(#58d873,#1d9a42);box-shadow:0 0 0 3px #181c48,0 5px 0 2px #0b4a20}
+.btns .dv{background:linear-gradient(#ffc64d,#ee8a12);box-shadow:0 0 0 3px #181c48,0 5px 0 2px #7a3f08}
+.btns button.l span{position:static;width:auto;height:auto;clip:auto;overflow:visible;top:0}
+.btns button.dn{transform:translateY(4px);filter:brightness(1.15)}
+.btns{gap:16px 12px}
+body:not([data-scene=match]) .btns .l{visibility:hidden}
+#hud,#trophies,#menuBtn{background:linear-gradient(170deg,#21359af2,#0f1a58f2);border:3px solid #3a9cff;border-radius:12px;box-shadow:0 0 0 2px #070b2a,inset 0 0 0 2px #1d2a7a,0 5px 0 2px #0004}
+#hud img{border:2px solid #d6ecff;border-radius:8px;background:#3a5bd8}
+#hud .nm b{color:#ffe16b}
+#xpbar{height:9px;background:#070c2c;border:1px solid #6b8cf0;border-radius:5px}#xpbar i{background:linear-gradient(#a4ffbf,#2fd06a)}
+#xpt,#clock{color:#b9cdfb}
+#menuBtn{color:#fff;text-shadow:0 2px #070c2c}
+.tr{background:#4560c8}.tr.on{background:#ffd23f}
+#score{max-width:calc(100% - 84px - var(--sl) - var(--sr));grid-template-columns:24px minmax(0,auto) 11px auto auto minmax(20px,40px)}
+#score .nm{overflow:hidden;text-overflow:ellipsis}
+#dialog{background:linear-gradient(170deg,#21359af5,#0f1a58f5);border:3px solid #d6ecff;border-radius:14px;box-shadow:0 0 0 3px #070c2c,inset 0 0 0 3px #1d48c8}
+#dchoices button{background:linear-gradient(#3654c8,#22349a);border-color:#6b8cf0;border-radius:10px;color:#fff}#dchoices button.sel{background:linear-gradient(#ffe878,#f4a92c);border-color:#fff;color:#3a1c00}
+@media (orientation:portrait){body[data-touch="1"] #tip{top:auto;bottom:calc(180px + var(--sb));font-size:8px;white-space:nowrap;padding:7px 10px;border-radius:8px;background:#0f1a58e6;border:2px solid #3a9cff;z-index:5}
+body[data-touch="1"] #tip.long{white-space:normal;width:calc(100% - 24px)}}
+.btns button.l{font-size:6.5px}
+@media (orientation:landscape){body[data-touch="1"][data-p2="1"][data-scene=match] .btns button.l{font-size:5.5px}}
 </style>
 </head>
 <body data-scene="world" data-mode="title">
@@ -391,7 +431,7 @@ body:not([data-scene="match"]) .btns .dv{visibility:hidden}
       <div id="cast" aria-hidden="true"></div>
       <div id="tOpts"></div>
       <div class="keys" id="tKeys"></div>
-      <div id="ver">versão 34</div>
+      <div id="ver">versão 35</div>
     </div>
   </section>
 

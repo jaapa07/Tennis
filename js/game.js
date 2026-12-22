@@ -363,13 +363,14 @@
   addEventListener('blur', () => { for (const k in held) held[k] = 0; for (const k in held2) held2[k] = 0; shift = bHeld = 0; });
   // touch analog stick: the knob follows the thumb, speed grows with the distance from the centre.
   // Player 2 gets a second pad, turned upside down at the top (2 players on one phone): screen-space input works for both.
-  function mkPad(root, H, who, flip) {
+  function mkPad(root, H, who) {
     const dp = root.querySelector('.dpad'), knob = dp.querySelector('.knob');
     let dpId = null;
     function dpSet(x, y) {
       const r = dp.getBoundingClientRect(), R0 = r.width / 2, max = R0 * 0.62;
       let dx = x - r.left - R0, dy = y - r.top - R0;
       const d = Math.hypot(dx, dy); if (d > max) { dx *= max / d; dy *= max / d; }
+      const flip = who === 2 && getComputedStyle(root).transform !== 'none'; // upside down only in portrait
       knob.style.transform = flip ? `translate(${-dx}px,${-dy}px)` : `translate(${dx}px,${dy}px)`;
       const nx = dx / max, ny = dy / max, m = Math.hypot(nx, ny), dead = 0.16;
       const g = m < dead ? 0 : Math.min(1, (m - dead) / (1 - dead) * 1.15) / m;
@@ -397,9 +398,10 @@
     });
   }
   // touch screens get the on-screen pads even when the browser doesn't report a coarse pointer
-  document.body.dataset.touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 || 'ontouchstart' in window ? '1' : '';
-  mkPad($('.pad'), held, 1, false);
-  mkPad($('.pad2'), held2, 2, true);
+  document.body.dataset.touch = matchMedia('(pointer:coarse)').matches ? '1' : '';
+  addEventListener('touchstart', () => { document.body.dataset.touch = '1'; }, { passive: true, capture: true }); // touch laptops: only once a finger is used
+  mkPad($('.pad'), held, 1);
+  mkPad($('.pad2'), held2, 2);
 
   // ---------- UI helpers ----------
   let mode = 'title', scene = 'world', busy = false, matchCfg = null;
@@ -1304,7 +1306,7 @@
       if (!res.win) return showResult(false, 'Fim do torneio', `<p>${CUP_ROUND[r]}: ${res.games[0]} × ${res.games[1]}</p>${cupBracket()}<p>Foi por diversão! Tente de novo na tela inicial.</p>`, backTitle);
       if (r === 2) {
         const n = cupWins() + 1; try { localStorage.setItem('rally-cup-wins', n); } catch (e) {}
-        return showResult(true, 'Campeões!', `<img class="cupT" src="assets/hr/trophy.png" alt="" onerror="this.remove()"><p>Vocês venceram o Torneio Relâmpago (${CUP_DIF[cup.dif]})!</p>${cupBracket()}<p class="xp">Troféus relâmpago: ${n}</p>`, backTitle);
+        return showResult(true, 'Campeões!', `<img class="cupT" src="assets/hr/trophy2.png" alt=""><p>Vocês venceram o Torneio Relâmpago (${CUP_DIF[cup.dif]})!</p>${cupBracket()}<p class="xp">Troféus relâmpago: ${n}</p>`, backTitle);
       }
       cup.round++;
       const [na, nb] = cup.opp[cup.round];
@@ -1524,6 +1526,15 @@
   const cv = $('#gl'), stage = $('#stage');
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false });
   renderer.setPixelRatio(1);
+  // installed on an iPhone, the page can come up shorter than the screen (a dark strip under the controls): use the real height
+  const app = navigator.standalone || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+  function appH() {
+    if (!app) return;
+    const a = Math.max(screen.width, screen.height), b = Math.min(screen.width, screen.height), full = innerHeight > innerWidth ? a : b, gap = full - innerHeight;
+    stage.style.height = navigator.standalone && gap > 0 && gap < 110 ? full + 'px' : '';
+    stage.style.bottom = stage.style.height ? 'auto' : '';
+  }
+  appH(); addEventListener('resize', appH); addEventListener('orientationchange', () => setTimeout(appH, 300));
   function fit() {
     const w = cv.clientWidth || stage.clientWidth, h = cv.clientHeight || stage.clientHeight;
     if (!w || !h) return;

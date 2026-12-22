@@ -38,6 +38,21 @@ RP.Audio = (() => {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.02);
   }
+  let nbuf = null;
+  function noise(freq, d, vol, q, att = 0.002) {
+    if (!ac || ac.state !== 'running') return;
+    if (!nbuf) { nbuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const a = nbuf.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+    const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = nbuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + att + d);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random() * 0.4); s.stop(t + att + d + 0.02);
+  }
+  function drop(f0, f1, d, vol) {
+    if (!ac || ac.state !== 'running') return;
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle';
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.02);
+  }
   function tick() {
     if (!ac || !track) return;
     const T = TR[track], sp = 60 / T.bpm / 2;
@@ -64,6 +79,10 @@ RP.Audio = (() => {
     },
     play(name) { if (track === name) return; track = name; step = 0; if (ac) next = ac.currentTime + 0.05; },
     sfx(f, d = 0.06, vol = 0.06, type = 'square') { if (!ac) return; try { tone(f, ac.currentTime, d, type, vol); } catch (e) {} },
+    // racket hit, court bounce and crowd: filtered noise plus a short falling tone
+    hit(k = 0.5) { noise(1500 + k * 1700, 0.05 + k * 0.03, 0.2 + k * 0.16, 1.1); drop(420 + k * 330, 170, 0.07, 0.13); },
+    bounce() { noise(620, 0.04, 0.1, 1.4); drop(190, 95, 0.06, 0.08); },
+    crowd(k = 0.5) { noise(900, 0.7 + k * 0.8, 0.05 + k * 0.09, 0.5, 0.14); noise(2300, 0.5 + k * 0.7, 0.015 + k * 0.035, 0.7, 0.2); },
     toggle() {
       muted = !muted;
       if (master) master.gain.value = muted ? 0 : 0.5;

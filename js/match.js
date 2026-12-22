@@ -134,9 +134,7 @@ RP.Match = (() => {
     // umpire's high chair: white frame, ladder, blue seat and backrest
     const chairM = lam('#f2f6f7'), seatM = lam('#2b62b8');
     const box = (w, d, h, m, x, y, z, parent = scene) => { const o = new T3.Mesh(new T3.BoxGeometry(w, h, d), m); pos(o, x, y, z); parent.add(o); return o; };
-    [[-0.32, -0.32], [0.32, -0.32], [-0.32, 0.32], [0.32, 0.32]].forEach(([dx, dy]) => box(0.09, 0.09, 2, chairM, 7.4 + dx, dy, 1));
-    box(0.84, 0.84, 0.16, seatM, 7.4, 0, 2.05); box(0.1, 0.84, 0.75, seatM, 7.78, 0, 2.5); box(0.7, 0.06, 0.06, chairM, 7.4, -0.32, 2.4); box(0.7, 0.06, 0.06, chairM, 7.4, 0.32, 2.4);
-    for (let k = 0; k < 4; k++) box(0.06, 0.7, 0.06, chairM, 7.0, 0, 0.35 + k * 0.45); // ladder rungs on the court side
+    { const s = new T3.Sprite(new T3.SpriteMaterial({ map: R.hr('chair'), alphaTest: 0.5 })); s.center.set(0.5, 0.03); s.scale.set(3 * 39 / 69, 3, 1); pos(s, 7.5, 0.3, 0); scene.add(s); }
     const shM = R.shadowMat();
     const blob = s => { const m = new T3.Mesh(new T3.PlaneGeometry(s, s * 0.55), shM); m.rotation.x = -Math.PI / 2; scene.add(m); return m; };
     // high-res art pack sprites (assets/hr): trees, palms, pines and props stand up as billboards
@@ -198,10 +196,7 @@ RP.Match = (() => {
     seaT = sb.tex(true); seaT.repeat.set(30, 6);
     flat(240, 60, new T3.MeshBasicMaterial({ map: seaT }), -0.03, 0, -52, beach);
     flat(240, 1.2, new T3.MeshBasicMaterial({ color: '#ffffff' }), -0.025, 0, -22.4, beach);
-    [[-8, 6], [8.5, -5], [-8.5, -9], [8, 9]].forEach(([x, y], i) => {
-      const pole = new T3.Mesh(new T3.CylinderGeometry(0.05, 0.05, 2.2, 6), lam('#f4f4f4')); pos(pole, x, y, 1.1); beach.add(pole);
-      const u = new T3.Mesh(new T3.ConeGeometry(1.4, 0.55, 8), new T3.MeshLambertMaterial({ color: ['#ff5d4f', '#ffd23f', '#3aa0ff', '#36c46e'][i], flatShading: true })); pos(u, x, y, 2.25); beach.add(u);
-    });
+    [[-8, 6], [8.6, -5], [-8.5, -9], [8, 9]].forEach(([x, y]) => prop(beach, 'umb2', x, y, 3));
     // mountain: pines, rocks, distant peaks
     const mountain = venues.mountain = new T3.Group();
     ring(mountain, snowy, 28, 2.6, 4.6);
@@ -252,7 +247,7 @@ RP.Match = (() => {
     backdrop(venues.arena, 'sc_stadium', 90); backdrop(venues.royal, 'sc_city', 70);
     // Arena Ciano dressed after the championship scene reference: green surround, illustrated back stand with the
     // TENNIS CHAMPIONSHIP sign, blue side walls with banners, LED scoreboard, floodlights, palms, flower beds,
-    // coolers, a parasol over the umpire and a low front wall
+    // benches with a parasol and a low front wall
     {
       const g = venues.arena;
       const bw = 26, bh = bw / R.HR_AS.champ_back, back = new T3.Mesh(new T3.PlaneGeometry(bw, bh), new T3.MeshBasicMaterial({ map: R.hr('champ_back') }));
@@ -260,17 +255,9 @@ RP.Match = (() => {
       const wallM = lam('#1f4fa8'), capM = lam('#e8f0ff');
       for (const sd of [-1, 1]) { box(0.3, 30, 0.85, wallM, sd * 9.5, -1, 0.42, g); box(0.34, 30, 0.06, capM, sd * 9.5, -1, 0.87, g); }
       const bm = banner('TENNIS', '#1f4fa8', '#ffffff'); sideBan(g, -9.5, [-11, -2, 7], bm, 3.6, 0.3, 0.9); sideBan(g, 9.5, [-11, -2, 7], bm, 3.6, 0.3, 0.9);
-      // flower beds: dark planter with a pixel texture of leaves and pink, white and yellow blossoms
-      const fb = new R.Buf(24, 8), fr = R.seed(11);
-      for (let y = 0; y < 8; y++) for (let x = 0; x < 24; x++) { const q = fr(); fb.px(x, y, q < 0.12 ? '#ff7ab8' : q < 0.17 ? '#ffffff' : q < 0.21 ? '#ffd23f' : R.shade(R.rgb('#2f9a3a'), (fr() - 0.5) * 0.3)); }
-      const flowerM = new T3.MeshLambertMaterial({ map: fb.tex() }), potM = lam('#3a4a5a');
-      const bed = (x, y, w, d) => { box(w, d, 0.4, potM, x, y, 0.2, g); const t = new T3.Mesh(new T3.PlaneGeometry(w, d), flowerM); t.rotation.x = -Math.PI / 2; pos(t, x, y, 0.42); g.add(t); };
-      bed(-7.2, -16.2, 3, 0.8); bed(6.4, -16.2, 3, 0.8); bed(-8.4, 15.6, 2.4, 0.8); bed(8.4, 15.6, 2.4, 0.8);
+      [[-7.4, -16], [-5.6, -16], [5.6, -16], [7.4, -16], [-7.6, 15.4], [7.6, 15.4]].forEach(([x, y]) => prop(g, 'flowers', x, y, 1.3));
       [[-9.4, -16.4, 4.6], [11.6, -16.8, 4.8], [-9.9, 15.8, 3.8], [9.9, 15.8, 3.8], [-9.3, 9.5, 3], [9.3, -8.5, 3]].forEach(([x, y, h]) => prop(g, 'palm', x, y, h));
-      // coolers and a bench on the left, opposite the umpire; parasol over the chair
-      const coolM = lam('#f4f8ff'), lidM = lam('#2b62b8');
-      [-1.3, 1.3].forEach(y => { box(0.75, 0.55, 0.55, coolM, -8.4, y, 0.28, g); box(0.79, 0.59, 0.1, lidM, -8.4, y, 0.6, g); });
-      prop(g, 'bench', -8.6, 4, 0.9); prop(g, 'umbrella', 7.4, -0.5, 3.7);
+      prop(g, 'bench', -8.5, 4, 0.95); prop(g, 'bench', -8.5, -4, 0.95); prop(g, 'umbrella', -8.5, 0.6, 2.8);
       // LED scoreboard on a post behind the right-hand corner
       const sb = new R.Buf(48, 28);
       for (let y = 0; y < 28; y++) for (let x = 0; x < 48; x++) sb.px(x, y, (x % 3 === 0 && y % 3 === 0) ? '#1d6a5a' : '#0a2438');
@@ -376,7 +363,7 @@ RP.Match = (() => {
   const sfx = (f, d, v) => R.Audio.sfx(f, d, v);
   // img: a drawn caption (assets/hr/tACE, tPONTO, tGAME, tWIN) shown instead of the big text
   function say(big, small = '', dur = 1.4, img) { const m = $('#msg'), mi = $('#msgImg'); mi.hidden = !img; if (img) mi.src = 'assets/hr/' + img + '.png'; $('#msg .big').textContent = img ? '' : big; $('#msg .small').textContent = small; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('on', 'pop'); S.msgT = dur; }
-  const tip = t => { $('#tip').textContent = t; };
+  const tip = t => { const e = $('#tip'); e.textContent = t; e.classList.toggle('long', t.length > 38); };
   function lab(t) { const a = S.pts[t], b = S.pts[1 - t]; if (a >= 3 && b >= 3) return a === b ? 'Iguais' : a > b ? 'Vant.' : ''; return ['0', '15', '30', '40'][Math.min(a, 3)]; }
   function renderScore() {
     if (S.training) { $('#n0').textContent = 'Acertos'; $('#g0').textContent = S.hits; $('#p0').textContent = ''; $('#n1').textContent = 'Bolas'; $('#g1').textContent = S.balls; $('#p1').textContent = ''; $('#s0').classList.remove('on'); $('#s1').classList.remove('on'); renderGauge(); return; }
@@ -447,7 +434,7 @@ RP.Match = (() => {
     Object.assign(b, { last: team, bn: 0, netted: false, kind, pow: power, serving: serve, ax });
     S.idle = 0; S.rally++;
     if (!S.training && !serve) gauge(team, isSp(kind) ? 0 : 0.11 + power * 0.06);
-    sfx(kind === 'sm' ? 880 : kind === 'sl' ? 520 : 660, 0.05 + power * 0.06);
+    R.Audio.hit(kind === 'sm' ? 1 : kind === 'sl' ? 0.25 : kind === 'lob' ? 0.2 : 0.5 + power * 0.4);
     spawn(b.x, b.y, b.z, KIND[kind].c, 5 + Math.round(power * 10), 2.4);
     { const vz = b.z + Math.min(b.z, 0.5) * 0.8 + 0.2;
       if (isSp(kind)) { fx(b.x, b.y, vz, FX.perfect, 3, 0.45); fx(b.x, b.y, vz, FX.elec, 2.6, 0.6); bigBurst(b.x, b.y, vz, kind === 'spT' ? 'burstW' : kind === 'spC' ? 'burstP' : 'burstO', 4); }
@@ -555,7 +542,8 @@ RP.Match = (() => {
     let tx, ty = -ss * rnd(4.4, 5.9), mult;
     if (s.ctl) {
       const v = inputOf(s).vec(), me = stats(s);
-      tx = S.box * clamp(2.1 + v.x * S.box * 1.5, 0.5, 3.7);
+      // serving from out wide opens the angle; from the centre it goes down the middle
+      tx = S.box * clamp(2.1 + v.x * S.box * 1.5 + (Math.abs(s.x) - 1.5) * 0.45, 0.5, 3.7);
       const sc = (1 - q) * Math.max(0.3, 1.4 - 0.09 * me.s);
       tx += rnd(-sc, sc); ty -= ss * rnd(0, sc);
       mult = (17 + 0.8 * me.s) / 21 * (0.85 + 0.3 * q);
@@ -570,7 +558,7 @@ RP.Match = (() => {
     shoot(s.team, tx, ty, kind, 0, mult, true);
   }
   function endPoint(w, why) {
-    S.st = 'dead'; S.t = 1.6; S.faults = 0; S.cheer = 1.3;
+    S.st = 'dead'; S.t = 1.6; S.faults = 0; S.cheer = 1.3; R.Audio.crowd(w === 0 || cfg.p2 ? 0.5 + Math.min(0.5, S.rally / 14) : 0.3);
     const l = 1 - w; S.pts[w]++; gauge(w, 0.08); gauge(l, 0.04); S.cel = { t: w, k: 1.1 };
     fx(ball.x, ball.y, 0.6, FX.point, 1.8, 0.5);
     let small = 'Ponto de ' + cfg.names[w], img = why === 'Ponto!' || why === 'Que rally!' ? 'tPONTO' : null;
@@ -712,7 +700,7 @@ RP.Match = (() => {
         if (b.serving) { if (!(onOpp && Math.abs(b.y) <= SB && Math.abs(b.x) <= SW && Math.sign(b.x) === S.box)) return fault(); }
         else if (!onOpp) return endPoint(1 - b.last, 'Rede!');
         else if (Math.abs(b.x) > halfW() || Math.abs(b.y) > CL) return endPoint(1 - b.last, 'Fora!');
-        sfx(300, 0.03, 0.03);
+        R.Audio.bounce();
       } else if (b.bn === 2) return endPoint(b.last, S.rally > 6 ? 'Que rally!' : 'Ponto!');
     }
     if ((S.idle += dt) > 9) return endPoint(1 - b.last, 'Ponto!');
